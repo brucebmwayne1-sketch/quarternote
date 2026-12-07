@@ -213,6 +213,27 @@ const STOCKS = [
       irUrl: "https://www.tdps.co.in/",
       screenerUrl: "https://www.screener.in/company/TDPOWERSYS/consolidated/"
     },
+    concallIndex: {
+      count: 45,
+      tone: "Bullish",
+      takeaways: {
+        positive: [
+          "Raised FY27 revenue guidance by ₹500+ Cr to ₹2,900–3,000 Cr.",
+          "Q2 order inflows surged +70% YoY on AI data-center & gas-turbine demand.",
+          "Siemens Energy two-pole generator JV is live with fresh bookings underway."
+        ],
+        negative: [
+          "Pre-operating costs for the new Siemens facility may trim near-term margins.",
+          "92% of H1 inflows came from exports, keeping FX and global capex risk high.",
+          "Domestic steam-turbine demand grew slower than overseas gas-turbine orders."
+        ],
+        neutral: [
+          "Put initial FY28 revenue floor on the board at ₹3,400–3,500 Cr.",
+          "Guided 19–20% EBITDA margin near term, rising >20% once new plant scales.",
+          "H2 FY27 quarterly run-rate projected around ₹725–750 Cr/quarter."
+        ]
+      }
+    },
     compareWith: ["mtar-technologies", "aeroflex-industries"]
   },
   {
@@ -350,7 +371,7 @@ const STOCKS = [
       fy26Projected: "+25–30% revenue & 20–21% EBITDA",
       fy26Delivered: "₹876 Cr (+29.6%), 19.5% EBITDA",
       fy26Verdict: "Met",
-      fy26Note: "Hit revenue target; EBITDA finished ~50 bps shy.",
+      fy26Note: "Hit revenue target; EBITDA finished ~0.5% shy.",
       fy27TargetMidCr: 1577,
       fy27TargetLabel: "₹1,577 Cr (+80%)",
       h1ActualCr: 768,
@@ -380,6 +401,27 @@ const STOCKS = [
       annualReportUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/99b4f1ca-070a-4ee0-b54e-37e99d14d78b.pdf",
       irUrl: "https://www.mtar.in/",
       screenerUrl: "https://www.screener.in/company/MTARTECH/consolidated/"
+    },
+    concallIndex: {
+      count: 28,
+      tone: "Bullish",
+      takeaways: {
+        positive: [
+          "Order book doubled since March to ₹5,977 Cr across clean energy & nuclear.",
+          "Q2 sales tripled YoY to ₹407 Cr at 24.4% EBITDA margin; expects to beat FY27 guide.",
+          "Working capital cycle compressed sharply from 172 days down to 50 days."
+        ],
+        negative: [
+          "Customer concentration remains elevated around Bloom Energy fuel-cell dispatches.",
+          "Past FY24–FY25 guidance cuts still weigh on multi-year forecasting credibility.",
+          "Finance costs stepped up in H1 to fund rapid raw-material mobilization."
+        ],
+        neutral: [
+          "Reaffirmed 80% FY27 revenue growth and 24% EBITDA margin targets.",
+          "Targeting ~23% ROCE in FY27 as plant utilization climbs across Hyderabad units.",
+          "H2 FY27 scheduled to carry heavier nuclear and aerospace dispatch milestones."
+        ]
+      }
     },
     compareWith: ["td-power-systems", "syrma-sgs"]
   },
@@ -550,6 +592,27 @@ const STOCKS = [
       irUrl: "https://www.aeroflexindia.com/",
       screenerUrl: "https://www.screener.in/company/AEROFLEX/consolidated/"
     },
+    concallIndex: {
+      count: 16,
+      tone: "Bullish",
+      takeaways: {
+        positive: [
+          "Crossed ₹200 Cr quarterly sales for the first time (₹207 Cr, +87% YoY).",
+          "AI data-center liquid-cooling skids reached 24% of H1 sales ahead of schedule.",
+          "Raised FY27 revenue guidance to ₹715–725 Cr (+60–63% YoY)."
+        ],
+        negative: [
+          "Depreciation method change (WDV to SLM) flattered reported Q2 net profit.",
+          "Legacy flexible-hose exports face routine global industrial tariff/freight swings.",
+          "Short-cycle ordering limits visibility beyond a 3-month rolling schedule."
+        ],
+        neutral: [
+          "Approved ₹202 Cr capex plan through Mar 2028 adding ₹500–550 Cr peak revenue.",
+          "Scaling liquid-cooling skid capacity from 12,000 units toward 30,000 units.",
+          "Reiterated long-term ₹1,500 Cr FY30 revenue aspiration."
+        ]
+      }
+    },
     compareWith: ["td-power-systems", "aditya-infotech"]
   },
   {
@@ -719,6 +782,27 @@ const STOCKS = [
       irUrl: "https://www.adityagroup.com/",
       screenerUrl: "https://www.screener.in/company/CPPLUS/consolidated/"
     },
+    concallIndex: {
+      count: 6,
+      tone: "Bullish",
+      takeaways: {
+        positive: [
+          "Lifted FY27 revenue guidance to ₹6,500–6,800 Cr (+54–61% YoY).",
+          "Turned debt-free with >₹1,000 Cr net cash after completing ₹1,500 Cr QIP.",
+          "STQC compliance shift expanded CP PLUS share to ~42% with Q2 sales +90% YoY."
+        ],
+        negative: [
+          "Booked ₹34.4 Cr exceptional charge from Kadapa plant fire (insurance pending).",
+          "Guided H2 EBITDA margin to normalize to 14–15% vs Q2's peak 17.4%.",
+          "QIP diluted promoter holding by 5.3% over the past year."
+        ],
+        neutral: [
+          "Deploying ₹650 Cr capex to expand Kadapa and Greater Noida manufacturing lines.",
+          "Guided FY27 PAT margin of 9–10% aided by lower interest costs.",
+          "Distribution-led CCTV model operates without a formal order backlog."
+        ]
+      }
+    },
     compareWith: ["syrma-sgs", "polycab-india"]
   },
   {
@@ -783,7 +867,7 @@ const STOCKS = [
       ],
       red: [
         { tag: "FY26 sales miss", detail: "27.2% headline growth vs ~30% guide (pruned consumer)" },
-        { tag: "Margin slip", detail: "Q2 EBITDA margin -34 bps YoY to 9.7% (chip pass-through)" },
+        { tag: "Margin slip", detail: "Q2 EBITDA margin -0.3% YoY to 9.7% (chip pass-through)" },
         { tag: "ESOP / stake drift", detail: "Promoter % eased -1.26 pp YoY via ESOPs/trust" },
         { tag: "Heavy PCB capex", detail: "Multi-layer PCB backward integration execution risk" }
       ]
@@ -847,7 +931,7 @@ const STOCKS = [
         "Net cash ₹258 Cr & IND AA credit profile."
       ],
       watchouts: [
-        "Q2 EBITDA margin dipped 34 bps to 9.7%.",
+        "Q2 EBITDA margin dipped 0.3% to 9.7%.",
         "Missed exact 30% FY26 sales guide (27.2%) while beating EBITDA.",
         "Minority interest takes ~6.5% of consolidated PAT."
       ]
@@ -886,6 +970,27 @@ const STOCKS = [
       annualReportUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/6a57268a-76e7-4813-bfc8-86a0e2d02428.pdf",
       irUrl: "https://www.syrmasgs.com/investor-relations",
       screenerUrl: "https://www.screener.in/company/SYRMA/consolidated/"
+    },
+    concallIndex: {
+      count: 20,
+      tone: "Optimistic",
+      takeaways: {
+        positive: [
+          "Upgraded FY27 revenue growth guidance to 40–45% (up from 35%+).",
+          "Open order book reached ₹7,420 Cr; raised FY27 export outlook above ₹1,700 Cr.",
+          "Maintained net cash of ₹258 Cr while tightening working capital to 63 days."
+        ],
+        negative: [
+          "Q2 EBITDA margin slipped 0.3% YoY to 9.7% due to pass-through chip mix.",
+          "Multi-layer PCB backward integration carries capex and ramp-up execution risk.",
+          "Low-margin consumer pruning had caused slight FY26 top-line miss (27.2% vs 30%)."
+        ],
+        neutral: [
+          "Maintained 30–35% 3–5Y revenue CAGR and US$1B FY28 revenue target.",
+          "Guided FY27 operating EBITDA margin at 10–10.5%.",
+          "ODM business expected to cross ₹1,000 Cr in FY27."
+        ]
+      }
     },
     compareWith: ["avalon-technologies", "aditya-infotech"]
   },
@@ -945,7 +1050,7 @@ const STOCKS = [
     flags: {
       green: [
         { tag: "0% pledge", detail: "Zero promoter shares pledged" },
-        { tag: "9 straight QoQ rises", detail: "Q2 EBITDA +71% YoY · margin +247 bps" },
+        { tag: "9 straight QoQ rises", detail: "Q2 EBITDA +71% YoY · margin +2.5%" },
         { tag: "CRISIL A / Positive", detail: "Stable-to-positive credit outlook" },
         { tag: "Zollner JV + Semi", detail: "51:49 German JV & semi-equip revenue live" }
       ],
@@ -1024,7 +1129,7 @@ const STOCKS = [
       fy26Projected: "~40% FY26 revenue growth",
       fy26Delivered: "₹1,603 Cr (+46.0% YoY)",
       fy26Verdict: "Beat",
-      fy26Note: "Exceeded FY26 top-line guidance by 600 bps.",
+      fy26Note: "Exceeded FY26 top-line guidance by 6%.",
       fy27TargetMidCr: 2084,
       fy27TargetLabel: "~₹2,084 Cr (+30%)",
       h1ActualCr: 1009,
@@ -1054,6 +1159,27 @@ const STOCKS = [
       annualReportUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/5160b48d-ad13-43a7-b16c-25336cb4d23c.pdf",
       irUrl: "https://www.avalontec.com/",
       screenerUrl: "https://www.screener.in/company/AVALON/consolidated/"
+    },
+    concallIndex: {
+      count: 17,
+      tone: "Optimistic",
+      takeaways: {
+        positive: [
+          "Delivered 9th straight sequential revenue rise (+37.4% YoY) with Q2 EBITDA jumping +71% YoY to 12.6% margin.",
+          "Moved FY27 revenue guidance to the top end (~30%) as semiconductor-equipment revenue went live.",
+          "Signed a 51:49 JV with Germany's Zollner Elektronik to expand high-complexity global box-build."
+        ],
+        negative: [
+          "₹425 Cr preferential warrant issue will dilute existing equity share count.",
+          "Promoter shareholding stepped down 4.1% YoY (from 44.5% to 40.4%).",
+          "Management does not issue formal EBITDA margin guidance, limiting near-term margin visibility."
+        ],
+        neutral: [
+          "Maintained 33–35% gross margin band (Q2 came in at 34.1%).",
+          "₹2,367 Cr order book provides ~14 months of execution visibility across clean energy, rail & semi.",
+          "Reiterated goal of doubling FY26 revenue by FY29 (~26% implied 3-year CAGR)."
+        ]
+      }
     },
     compareWith: ["syrma-sgs", "mtar-technologies"]
   },
@@ -1222,6 +1348,27 @@ const STOCKS = [
       annualReportUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/7b3ec474-8dc9-46bc-bf3b-64d55d3b6c30.pdf",
       irUrl: "https://www.kaynestechnology.co.in/",
       screenerUrl: "https://www.screener.in/company/KAYNES/consolidated/"
+    },
+    concallIndex: {
+      count: 22,
+      tone: "Cautious",
+      takeaways: {
+        positive: [
+          "Order book expanded +31% YoY to ₹10,625 Cr (2.7× TTM sales) across industrial, automotive & aerospace.",
+          "Reiterated 30%+ core EMS growth target for FY27 despite short-term Q2 slowdown.",
+          "Deliberately moderated slow-paying smart-meter dispatches to protect working capital and cash flow."
+        ],
+        negative: [
+          "Q2 revenue slowed sharply to +4.4% YoY while PAT dropped 66% YoY on higher depreciation and interest.",
+          "Q2 EBITDA margin compressed to 13.2% (vs 15.9% in FY26) during the mix transition.",
+          "Heavy OSAT and PCB capex pushed total borrowings up to ₹1,986 Cr as of Sep 2026."
+        ],
+        neutral: [
+          "Management guided for H2 margin recovery as high-mix industrial and aerospace shipments ramp.",
+          "OSAT and multi-layer HDI PCB facilities remain in ramp-up phase toward medium-term scale.",
+          "H1 FY27 delivered 40.3% of the ₹4,714 Cr implied FY27 core target, making H2 execution key."
+        ]
+      }
     },
     compareWith: ["syrma-sgs", "avalon-technologies"]
   },
@@ -1392,6 +1539,27 @@ const STOCKS = [
       irUrl: "https://www.zentechnologies.com/",
       screenerUrl: "https://www.screener.in/company/ZENTEC/consolidated/"
     },
+    concallIndex: {
+      count: 32,
+      tone: "Optimistic",
+      takeaways: {
+        positive: [
+          "Posted record Q2 revenue of ₹345 Cr (+99% YoY, +144% QoQ) as defence deliveries accelerated.",
+          "Operational EBITDA margin surged to 38.2% in Q2 (35.1% for H1 FY27).",
+          "Won ₹482 Cr in fresh Q2 orders, lifting total order book to ₹1,376 Cr."
+        ],
+        negative: [
+          "FY26 revenue fell 29% YoY on delayed defence tenders, highlighting order-conversion lumpiness.",
+          "Must execute ₹763 Cr in H2 FY27 (~61% of full-year midpoint) to achieve ₹1,250 Cr guidance.",
+          "93% of the current order book is concentrated in domestic defence tenders."
+        ],
+        neutral: [
+          "Reaffirmed FY27 revenue guidance of ₹1,200–1,300 Cr and mid-30s% operational EBITDA margin.",
+          "Order book includes ₹381 Cr (28%) in high-margin recurring Annual Maintenance Contracts (AMC).",
+          "Balance sheet remains near-debt-free (Debt/Eq 0.01) with steady 48.5% unpledged promoter holding."
+        ]
+      }
+    },
     compareWith: ["mtar-technologies", "transformers-and-rectifiers"]
   },
   {
@@ -1560,6 +1728,27 @@ const STOCKS = [
       irUrl: "https://www.transformerindia.com/",
       screenerUrl: "https://www.screener.in/company/TARIL/consolidated/"
     },
+    concallIndex: {
+      count: 43,
+      tone: "Optimistic",
+      takeaways: {
+        positive: [
+          "Q2 consolidated revenue jumped +61% YoY to ₹739 Cr with EBITDA margin expanding to 17.5%.",
+          "Order book grew +32% YoY to ₹7,237 Cr (2.56× TTM sales) as H1 inflows surged +161% YoY to ₹3,283 Cr.",
+          "Secured maiden NPCIL nuclear transformer order for Kaiga Units 5 & 6, opening a high-barrier segment."
+        ],
+        negative: [
+          "Previously cut FY26 revenue target sharply from ₹3,500 Cr to ₹2,507 Cr actual due to plant delays.",
+          "Both FII and DII shareholdings stepped down over the past year.",
+          "H2 FY27 requires ₹1,889 Cr in billing (~59% of full-year target) to meet ₹3,200 Cr guidance."
+        ],
+        neutral: [
+          "Maintained FY27 revenue target of ₹3,200 Cr (+28% YoY) with ~16% EBITDA and 9–10% PAT framework.",
+          "Borrowings stand at ₹581 Cr (Debt/Eq 0.35) to fund capacity and backward-integration capex.",
+          "Current backlog provides 18–24 months of execution visibility across extra-high-voltage utilities."
+        ]
+      }
+    },
     compareWith: ["td-power-systems", "zen-technologies"]
   },
   {
@@ -1724,6 +1913,27 @@ const STOCKS = [
       irUrl: "https://www.polycab.com/",
       screenerUrl: "https://www.screener.in/company/POLYCAB/consolidated/"
     },
+    concallIndex: {
+      count: 46,
+      tone: "Optimistic",
+      takeaways: {
+        positive: [
+          "Delivered highest-ever quarterly revenue of ₹9,899 Cr (+53% YoY) with Wires & Cables surging +47% YoY.",
+          "FMEG arm achieved 10.1% EBIT margin, marking its 7th consecutive profitable quarter.",
+          "Maintained AAA credit rating with net cash rising to ₹4,520 Cr (up from ₹2,940 Cr YoY)."
+        ],
+        negative: [
+          "Contested ₹327.5 Cr AY24-25 income-tax demand order remains a legal overhang.",
+          "Ultra-low 11-day working capital is temporary and expected to normalize toward 45–50 days.",
+          "Copper price volatility continues to swing reported top-line growth and dealer stocking."
+        ],
+        neutral: [
+          "Does not issue formal annual revenue guidance; reiterated 11–13% W&C EBITDA margin guardrail.",
+          "FMEG segment targets 1.5–2× industry growth pace under Project Spring.",
+          "H1 FY27 consolidated revenue rose +46.2% YoY to ₹18,109 Cr."
+        ]
+      }
+    },
     compareWith: ["tcs", "td-power-systems"]
   },
   {
@@ -1887,6 +2097,27 @@ const STOCKS = [
       annualReportUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/ad42e748-d73c-4c79-8c52-bcf1b1399bc1.pdf",
       irUrl: "https://www.tcs.com/investor-relations/financial-statements",
       screenerUrl: "https://www.screener.in/company/TCS/consolidated/"
+    },
+    concallIndex: {
+      count: 44,
+      tone: "Neutral",
+      takeaways: {
+        positive: [
+          "Annualized AI services revenue crossed $3.1B, now exceeding 10% of total sales.",
+          "Booked $9.6B in Q2 total contract value (TCV), led by Porsche AG / MHP and Best Buy wins.",
+          "Delivered industry-leading 63% ROCE and declared a ₹12/share Q2 interim dividend."
+        ],
+        negative: [
+          "Constant-currency revenue growth stayed sluggish at +2.8% YoY (+0.5% QoQ).",
+          "GenAI productivity gains continue to pressure legacy headcount-based renewal pricing.",
+          "Discretionary enterprise tech spending in US and European markets remains cautious."
+        ],
+        neutral: [
+          "Held operating (EBIT) margin steady at 24.0%, at the bottom of the 24–26% aspirational band.",
+          "LTM IT services attrition eased further to 13.3%.",
+          "Consistent with company policy, management does not provide formal annual revenue guidance."
+        ]
+      }
     },
     compareWith: ["polycab-india", "td-power-systems"]
   }

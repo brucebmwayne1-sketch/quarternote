@@ -42,6 +42,8 @@
     maxPeg: "",
     minOrderBook: "",
     minReliability: "",
+    minConcalls: "",
+    concallTone: "",
     minRoe: "",
     minRoce: "",
     sectorFilter: "",
@@ -642,7 +644,11 @@
       ebitdaMargins,
       netMargins,
       exitPes: FORECAST_YEARS.map(() => m.trailingPe),
-      activePePreset: "current"
+      activePePreset: "current",
+      activeScenarios: {
+        halveGrowth: false,
+        medianPe: false
+      }
     };
   }
 
@@ -733,6 +739,9 @@
         arr[j].basis = "carried";
       }
     }
+    if (type === "rev" && model.activeScenarios) {
+      model.activeScenarios.halveGrowth = false;
+    }
   }
 
   function switchMarginMode(stock, nextMode) {
@@ -756,34 +765,47 @@
     model.marginMode = nextMode;
   }
 
-  function applyScenarioPreset(stock, presetId) {
-    const model = createDefaultForecastModel(stock);
-    if (presetId === "fade-half") {
-      const half = roundTo(model.revRates[0].value * 0.5, 1);
-      model.revRates[1].value = half; model.revRates[1].userEdited = true; model.revRates[1].basis = "edited";
-      model.revRates[2].value = half; model.revRates[2].userEdited = false; model.revRates[2].basis = "carried";
-    } else if (presetId === "median-pe") {
-      const med = stock.peHistory.median;
-      model.exitPes = [med, med, med];
-      model.activePePreset = "median";
-    } else if (presetId === "margin-hit") {
-      const arr = model.marginMode === "ebitda" ? model.ebitdaMargins : model.netMargins;
-      const stressed = roundTo(Math.max(1, arr[0].value - 2), 2);
-      arr[0].value = stressed; arr[0].userEdited = true; arr[0].basis = "edited";
-      for (let j = 1; j < arr.length; j++) {
-        arr[j].value = stressed; arr[j].userEdited = false; arr[j].basis = "carried";
-      }
-    } else if (presetId === "rerate-conservative") {
-      const trimmed = roundTo(Math.max(2, model.revRates[0].value - 2), 1);
-      model.revRates[0].value = trimmed; model.revRates[0].userEdited = true; model.revRates[0].basis = "edited";
-      model.revRates[1].value = trimmed; model.revRates[1].basis = "carried";
-      model.revRates[2].value = trimmed; model.revRates[2].basis = "carried";
-      model.exitPes = [stock.peHistory.median, stock.peHistory.median, stock.peHistory.median];
-      model.activePePreset = "median";
+  function toggleScenario(stock, presetId) {
+    const model = getForecastModel(stock);
+    if (!model.activeScenarios) {
+      model.activeScenarios = { halveGrowth: false, medianPe: false };
     }
-    state.forecastModelBySlug[stock.slug] = model;
+    const m = computeDerivedMetrics(stock);
+
+    if (presetId === "fade-half") {
+      const next = !model.activeScenarios.halveGrowth;
+      model.activeScenarios.halveGrowth = next;
+      if (next) {
+        model.revRates.forEach((r) => {
+          r.value = roundTo(r.defaultValue * 0.5, 1);
+          r.basis = "edited";
+          r.userEdited = true;
+        });
+        showToast("Halve growth ON");
+      } else {
+        model.revRates.forEach((r) => {
+          r.value = r.defaultValue;
+          r.basis = r.defaultBasis;
+          r.userEdited = false;
+        });
+        showToast("Halve growth OFF");
+      }
+    } else if (presetId === "median-pe") {
+      const next = !model.activeScenarios.medianPe;
+      model.activeScenarios.medianPe = next;
+      if (next) {
+        const med = stock.peHistory.median;
+        model.exitPes = [med, med, med];
+        model.activePePreset = "median";
+        showToast("Median P/E ON");
+      } else {
+        model.exitPes = [m.trailingPe, m.trailingPe, m.trailingPe];
+        model.activePePreset = "current";
+        showToast("Median P/E OFF");
+      }
+    }
+
     state.forecastOpenBySlug[stock.slug] = true;
-    showToast("Scenario applied");
   }
 
   // ==================== ROUTING ====================
@@ -792,7 +814,8 @@
     if (raw.startsWith("stock/")) {
       const slug = raw.slice(6).split("?")[0];
       const openForecast = raw.includes("forecast=1");
-      return { view: "stock", slug, openForecast };
+      const openConcall = raw.includes("concall=1");
+      return { view: "stock", slug, openForecast, openConcall };
     }
     if (raw === "screener") return { view: "screener" };
     if (raw === "saved") return { view: "saved" };
@@ -843,6 +866,9 @@
       if (route.openForecast) {
         const plEl = document.getElementById("pl-section");
         if (plEl) plEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (route.openConcall) {
+        const ccEl = document.getElementById("concall-section");
+        if (ccEl) ccEl.scrollIntoView({ behavior: "smooth", block: "start" });
       } else if (isRouteChanged) {
         window.scrollTo(0, 0);
       }
@@ -1166,6 +1192,8 @@
     if (state.maxPeg !== "") tags.push({ key: "maxPeg", label: `3Y PEG ≤ ${state.maxPeg}` });
     if (state.minOrderBook !== "") tags.push({ key: "minOrderBook", label: `Order book ≥ ${state.minOrderBook}×` });
     if (state.minReliability !== "") tags.push({ key: "minReliability", label: `Reliability ≥ ${state.minReliability}` });
+    if (state.minConcalls !== "") tags.push({ key: "minConcalls", label: `Concalls ≥ ${state.minConcalls}` });
+    if (state.concallTone !== "") tags.push({ key: "concallTone", label: `Tone: ${state.concallTone}` });
     if (state.minRoe !== "") tags.push({ key: "minRoe", label: `ROE ≥ ${state.minRoe}%` });
     if (state.minRoce !== "") tags.push({ key: "minRoce", label: `ROCE ≥ ${state.minRoce}%` });
     if (state.sectorFilter !== "") tags.push({ key: "sectorFilter", label: state.sectorFilter });
@@ -1189,6 +1217,8 @@
     state.maxPeg = "";
     state.minOrderBook = "";
     state.minReliability = "";
+    state.minConcalls = "";
+    state.concallTone = "";
     state.minRoe = "";
     state.minRoce = "";
     state.sectorFilter = "";
@@ -1232,6 +1262,13 @@
     if (minRel !== null && Number.isFinite(minRel)) {
       list = list.filter((item) => item.stock.guidanceHistory.reliabilityScore >= minRel);
     }
+    const minCc = state.minConcalls !== "" ? Number(state.minConcalls) : null;
+    if (minCc !== null && Number.isFinite(minCc)) {
+      list = list.filter((item) => (item.stock.concallIndex?.count ?? 0) >= minCc);
+    }
+    if (state.concallTone) {
+      list = list.filter((item) => (item.stock.concallIndex?.tone || "") === state.concallTone);
+    }
     const minRoe = state.minRoe !== "" ? Number(state.minRoe) : null;
     if (minRoe !== null && Number.isFinite(minRoe)) {
       list = list.filter((item) => item.stock.fundamentals.roePct >= minRoe);
@@ -1265,6 +1302,8 @@
         }
         case "reliability":
           return (a.stock.guidanceHistory.reliabilityScore - b.stock.guidanceHistory.reliabilityScore) * dir;
+        case "concalls":
+          return ((a.stock.concallIndex?.count ?? 0) - (b.stock.concallIndex?.count ?? 0)) * dir;
         case "pe":
           return (a.m.trailingPe - b.m.trailingPe) * dir;
         case "median_pe": {
@@ -1421,6 +1460,24 @@
             </div>
 
             <div class="filter-group">
+              <span class="filter-group-label">Min. concalls</span>
+              <div class="filter-presets">
+                ${[["", "Any"], ["15", "≥15"], ["25", "≥25"], ["40", "≥40"]].map(([v, lbl]) => `
+                  <button type="button" class="fp-chip ${String(state.minConcalls) === v ? "is-active" : ""}" data-preset-field="minConcalls" data-preset-val="${v}">${lbl}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <span class="filter-group-label">Concall tone</span>
+              <div class="filter-presets">
+                ${[["", "Any"], ["Bullish", "Bullish"], ["Optimistic", "Optimistic"], ["Neutral", "Neutral"], ["Cautious", "Cautious"]].map(([v, lbl]) => `
+                  <button type="button" class="fp-chip ${state.concallTone === v ? "is-active" : ""}" data-preset-field="concallTone" data-preset-val="${v}">${lbl}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="filter-group">
               <label class="filter-group-label" for="sector-filter-select">Sector</label>
               <select id="sector-filter-select" class="filter-select" style="width:100%;">
                 <option value="">All sectors</option>
@@ -1476,6 +1533,7 @@
                     ${renderSortTh("quality", "Quality", true)}
                     ${renderSortTh("value", "Value", true)}
                     ${renderSortTh("reliability", "Reliability", true)}
+                    ${renderSortTh("concalls", "Concalls Index", true)}
                     ${renderSortTh("pe", "TTM P/E", true)}
                     ${showMedianCol ? renderSortTh("median_pe", "Median P/E", true) : ""}
                     ${showRoeCol ? renderSortTh("roe", "ROE", true) : ""}
@@ -1528,6 +1586,19 @@
                         </td>
                         <td class="is-num">
                           <span class="pill ${relCls} mono">${rel}/100</span>
+                        </td>
+                        <td class="is-num">
+                          ${(() => {
+                            const ci = stock.concallIndex;
+                            if (!ci) return `<span class="ob-na">—</span>`;
+                            const toneKey = String(ci.tone || "neutral").toLowerCase();
+                            return `
+                              <a class="concall-idx-link" href="#stock/${stock.slug}?concall=1" title="${ci.count} concalls tracked · Latest tone: ${escapeHtml(ci.tone)}">
+                                <span class="concall-idx-num">${ci.count}</span>
+                                <span class="tone-mini tone-${toneKey}">${escapeHtml(ci.tone)}</span>
+                              </a>
+                            `;
+                          })()}
                         </td>
                         <td class="is-num">
                           <strong>${m.trailingPe.toFixed(1)}×</strong>
@@ -1598,6 +1669,7 @@
                     ${renderMiniScorePill("Q", scores.quality)}
                     ${renderMiniScorePill("V", scores.value)}
                     <span class="mscore-rel">Rel ${stock.guidanceHistory.reliabilityScore}</span>
+                    ${stock.concallIndex ? `<a class="mscore-concall tone-${String(stock.concallIndex.tone || "neutral").toLowerCase()}" href="#stock/${stock.slug}?concall=1">${stock.concallIndex.count} calls · ${escapeHtml(stock.concallIndex.tone)}</a>` : ""}
                   </div>
                   <div class="cell-actions">
                     <a class="btn btn-primary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
@@ -1923,6 +1995,69 @@
     `;
   }
 
+  function renderConcallTakeaways(stock) {
+    const ci = stock.concallIndex;
+    if (!ci || !ci.takeaways) return "";
+    const pos = ci.takeaways.positive || [];
+    const neg = ci.takeaways.negative || [];
+    const neu = ci.takeaways.neutral || [];
+    const maxRows = Math.max(pos.length, neg.length, neu.length);
+    const toneKey = String(ci.tone || "neutral").toLowerCase();
+
+    return `
+      <section id="concall-section" class="panel-card concall-card" aria-label="Latest earnings call takeaways">
+        <div class="concall-head">
+          <div class="concall-head-left">
+            <h2 class="section-title" style="font-size:18px;">Latest earnings call</h2>
+            <span class="concall-quarter-tag">${escapeHtml(stock.guidance.callLabel)}</span>
+          </div>
+          <div class="concall-head-right">
+            <span class="tone-pill tone-${toneKey}">${escapeHtml(ci.tone)}</span>
+            <span class="concall-count-badge">${ci.count} concalls</span>
+            <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;">Transcript ${ICON_EXT}</a>
+            <a class="ext-link" href="${escapeHtml(stock.sources.pptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;">PPT ${ICON_EXT}</a>
+          </div>
+        </div>
+
+        <div class="concall-table-wrap">
+          <table class="concall-table">
+            <thead>
+              <tr>
+                <th class="cc-th-pos"><span class="cc-dot cc-dot-pos" aria-hidden="true"></span>Positive</th>
+                <th class="cc-th-neg"><span class="cc-dot cc-dot-neg" aria-hidden="true"></span>Negative</th>
+                <th class="cc-th-neu"><span class="cc-dot cc-dot-neu" aria-hidden="true"></span>Neutral</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${Array.from({ length: maxRows }, (_, i) => `
+                <tr>
+                  <td class="cc-td-pos">${pos[i] ? escapeHtml(pos[i]) : "—"}</td>
+                  <td class="cc-td-neg">${neg[i] ? escapeHtml(neg[i]) : "—"}</td>
+                  <td class="cc-td-neu">${neu[i] ? escapeHtml(neu[i]) : "—"}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="concall-mobile-groups">
+          <div class="cc-m-group">
+            <div class="cc-m-head cc-th-pos"><span class="cc-dot cc-dot-pos" aria-hidden="true"></span>Positive</div>
+            <ul class="cc-m-list">${pos.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}</ul>
+          </div>
+          <div class="cc-m-group">
+            <div class="cc-m-head cc-th-neg"><span class="cc-dot cc-dot-neg" aria-hidden="true"></span>Negative</div>
+            <ul class="cc-m-list">${neg.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}</ul>
+          </div>
+          <div class="cc-m-group">
+            <div class="cc-m-head cc-th-neu"><span class="cc-dot cc-dot-neu" aria-hidden="true"></span>Neutral</div>
+            <ul class="cc-m-list">${neu.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}</ul>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   function renderStockPage(stock) {
     const m = computeDerivedMetrics(stock);
     const scores = computeStockScores(stock, m);
@@ -2134,7 +2269,10 @@
         </div>
       </section>
 
-      <!-- 6. What to Try Next -->
+      <!-- 6. Latest Earnings Call Takeaways (Positive / Negative / Neutral) -->
+      ${renderConcallTakeaways(stock)}
+
+      <!-- 7. What to Try Next -->
       <section class="panel-card" style="margin-bottom:0;" aria-label="Compare next">
         <h2 class="section-title" style="font-size:17px;">Compare next</h2>
         <div class="next-grid">
@@ -2516,15 +2654,8 @@
       ${isForecastOpen ? `
         <div class="scenario-strip">
           <span class="scenario-label">Stress-test:</span>
-          ${!isUnguided ? `
-            <button type="button" class="scenario-btn" data-scenario="fade-half">Halve growth FY28–29</button>
-            <button type="button" class="scenario-btn" data-scenario="median-pe">${peSpanShort} median P/E (${stock.peHistory.median}×)</button>
-            <button type="button" class="scenario-btn" data-scenario="margin-hit">Margin −200 bps</button>
-          ` : `
-            <button type="button" class="scenario-btn" data-scenario="median-pe">${peSpanShort} median P/E (${stock.peHistory.median}×)</button>
-            <button type="button" class="scenario-btn" data-scenario="rerate-conservative">Growth −2% + ${peSpanShort} median P/E</button>
-            <button type="button" class="scenario-btn" data-scenario="margin-hit">Margin −200 bps</button>
-          `}
+          <button type="button" class="scenario-btn ${model.activeScenarios?.halveGrowth ? "is-active" : ""}" data-scenario="fade-half" aria-pressed="${Boolean(model.activeScenarios?.halveGrowth)}">Halve growth</button>
+          <button type="button" class="scenario-btn ${model.activeScenarios?.medianPe ? "is-active" : ""}" data-scenario="median-pe" aria-pressed="${Boolean(model.activeScenarios?.medianPe)}">${peSpanShort} median P/E (${stock.peHistory.median}×)</button>
         </div>
 
         <div class="forecast-footer">
@@ -2746,6 +2877,13 @@
         const val = parseFloat(inp.value);
         if (!Number.isFinite(val)) return;
         handleRateEdit(stock, inp.dataset.editType, Number(inp.dataset.editIdx), val);
+        if (inp.dataset.editType === "rev") {
+          const halfBtn = region.querySelector('[data-scenario="fade-half"]');
+          if (halfBtn) {
+            halfBtn.classList.remove("is-active");
+            halfBtn.setAttribute("aria-pressed", "false");
+          }
+        }
         updateForecastCellsInPlace(stock);
       });
     });
@@ -2757,6 +2895,14 @@
       if (readout) readout.textContent = `${roundTo(val, 1).toFixed(1)}×`;
     };
 
+    const syncMedianScenarioBtn = (isActive) => {
+      const medBtn = region.querySelector('[data-scenario="median-pe"]');
+      if (medBtn) {
+        medBtn.classList.toggle("is-active", isActive);
+        medBtn.setAttribute("aria-pressed", String(isActive));
+      }
+    };
+
     region.querySelectorAll("[data-edit-pe]").forEach((inp) => {
       inp.addEventListener("input", () => {
         const val = parseFloat(inp.value);
@@ -2764,7 +2910,9 @@
         const model = getForecastModel(stock);
         model.exitPes[Number(inp.dataset.editPe)] = val;
         model.activePePreset = "custom";
+        if (model.activeScenarios) model.activeScenarios.medianPe = false;
         region.querySelectorAll("[data-pe-preset]").forEach((b) => b.classList.remove("is-active"));
+        syncMedianScenarioBtn(false);
         syncPeSlider(val);
         updateForecastCellsInPlace(stock);
       });
@@ -2778,8 +2926,10 @@
         const model = getForecastModel(stock);
         model.exitPes = [val, val, val];
         model.activePePreset = "custom";
+        if (model.activeScenarios) model.activeScenarios.medianPe = false;
         region.querySelectorAll("[data-edit-pe]").forEach((inp) => { inp.value = roundTo(val, 1); });
         region.querySelectorAll("[data-pe-preset]").forEach((b) => b.classList.remove("is-active"));
+        syncMedianScenarioBtn(false);
         const readout = document.getElementById("pe-slider-readout");
         if (readout) readout.textContent = `${roundTo(val, 1).toFixed(1)}×`;
         updateForecastCellsInPlace(stock);
@@ -2792,8 +2942,11 @@
         const model = getForecastModel(stock);
         model.exitPes = [peVal, peVal, peVal];
         model.activePePreset = btn.dataset.pePreset;
+        const isMed = btn.dataset.pePreset === "median";
+        if (model.activeScenarios) model.activeScenarios.medianPe = isMed;
         region.querySelectorAll("[data-edit-pe]").forEach((inp) => { inp.value = roundTo(peVal, 1); });
         region.querySelectorAll("[data-pe-preset]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        syncMedianScenarioBtn(isMed);
         syncPeSlider(peVal);
         updateForecastCellsInPlace(stock);
       });
@@ -2801,7 +2954,7 @@
 
     region.querySelectorAll("[data-scenario]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        applyScenarioPreset(stock, btn.dataset.scenario);
+        toggleScenario(stock, btn.dataset.scenario);
         rerenderPlRegion(stock);
       });
     });
@@ -2953,6 +3106,9 @@
             stock.peHistory.high = live.peHistory.high;
             if (live.peHistory.highDate) stock.peHistory.highDate = live.peHistory.highDate;
           }
+        }
+        if (typeof live.concallCount === "number" && Number.isFinite(live.concallCount) && live.concallCount > 0 && stock.concallIndex) {
+          stock.concallIndex.count = live.concallCount;
         }
         // Keep untouched "current" preset exit P/E models synced to fresh trailing P/E
         const mod = state.forecastModelBySlug[stock.slug];

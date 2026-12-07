@@ -198,6 +198,12 @@ def fetch_screener_light_refresh(ticker: str) -> Dict[str, Any]:
                 "highDate": month_fmt(hi_dt),
             }
 
+    doc_m = re.search(r'<section id="documents"[\s\S]*$', html)
+    if doc_m:
+        tx_count = len(re.findall(r">Transcript<", doc_m.group(0)))
+        if tx_count > 0:
+            out["concallCount"] = tx_count
+
     return out
 
 
@@ -259,6 +265,8 @@ def main() -> int:
                 entry["fundamentals"] = merged_fund
             if "peHistory" in scr:
                 entry["peHistory"] = scr["peHistory"]
+            if "concallCount" in scr:
+                entry["concallCount"] = scr["concallCount"]
         except Exception as exc:
             print(f"[warn] screener sync skipped for {ticker}: {exc}", file=sys.stderr)
 
