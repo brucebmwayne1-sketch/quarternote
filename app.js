@@ -55,6 +55,7 @@
     forecastModelBySlug: {},
     priceRangeBySlug: {}, // '1Y' | '6M' | '3M'
     showDmaBySlug: {},
+    reverseModelBySlug: {},
     showFormulaBySlug: {}
   };
 
@@ -775,6 +776,195 @@
       });
     }
     return cols;
+  }
+
+  function getReverseModel(stock) {
+    if (!state.reverseModelBySlug[stock.slug]) {
+      const m = computeDerivedMetrics(stock);
+      const isNet = stock.guidance.defaultMarginMode === "net" && stock.guidance.guidedEbitdaMargin === null;
+      const defMargin = isNet
+        ? m.fy26NetMargin
+        : (stock.guidance.guidedEbitdaMargin !== null ? stock.guidance.guidedEbitdaMargin : m.fy26EbitdaMargin);
+      state.reverseModelBySlug[stock.slug] = {
+        targetCagr: 15,
+        exitPe: m.trailingPe,
+        marginPct: roundTo(defMargin, 1),
+        marginType: isNet ? "net" : "ebitda"
+      };
+    }
+    return state.reverseModelBySlug[stock.slug];
+  }
+
+  function solveReverseForecast(stock, revModel) {
+    const m = computeDerivedMetrics(stock);
+    const yrs = yearsBetween(stock.priceDate, "2029-03-31");
+    const targetCagr = Number.isFinite(revModel.targetCagr) ? revModel.targetCagr : 15;
+    const exitPe = Number.isFinite(revModel.exitPe) && revModel.exitPe > 0 ? revModel.exitPe : m.trailingPe;
+    const marginPct = Number.isFinite(revModel.marginPct) ? revModel.marginPct : m.fy26EbitdaMargin;
+
+    const targetPrice = stock.price * Math.pow(1 + targetCagr / 100, Math.max(0.5, yrs));
+
+    const evalPriceAtGrowth = (gPct) => {
+      const testModel = createDefaultForecastModel(stock);
+      testModel.marginMode = revModel.marginType;
+      testModel.revRates.forEach((r) => { r.value = gPct; });
+      if (revModel.marginType === "net") {
+        testModel.netMargins.forEach((nm) => { nm.value = marginPct; });
+      } else {
+        testModel.ebitdaMargins.forEach((em) => { em.value = marginPct; });
+      }
+      testModel.exitPes = [exitPe, exitPe, exitPe];
+      const fc = calculateForecast(stock, testModel);
+      return fc[2].impliedPrice;
+    };
+
+    let lo = -45;
+    let hi = 240;
+    const priceAtLo = evalPriceAtGrowth(lo);
+    const priceAtHi = evalPriceAtGrowth(hi);
+    let requiredGrowth = null;
+    if (targetPrice <= priceAtLo) {
+      requiredGrowth = lo;
+    } else if (targetPrice >= priceAtHi) {
+      requiredGrowth = hi;
+    } else {
+      for (let step = 0; step < 28; step++) {
+        const mid = (lo + hi) / 2;
+        if (evalPriceAtGrowth(mid) < targetPrice) lo = mid;
+        else hi = mid;
+      }
+      requiredGrowth = roundTo((lo + hi) / 2, 1);
+    }
+
+    const defScores = computeStockScores(stock, m);
+    const benchGrowth = defScores.rev3yCagr;
+    const buffer = roundTo(benchGrowth - requiredGrowth, 1);
+    let verdict;
+    if (requiredGrowth >= 240) {
+      verdict = { label: "Unrealistic ask", cls: "is-hard" };
+    } else if (buffer >= 5) {
+      verdict = { label: `Room to spare (+${buffer.toFixed(0)}%)`, cls: "is-easy" };
+    } else if (buffer >= -5) {
+      verdict = { label: "Priced right on guide", cls: "is-mid" };
+    } else {
+      verdict = { label: `Priced for perfection (${buffer.toFixed(0)}%)`, cls: "is-hard" };
+    }
+
+    return {
+      targetPrice: Math.round(targetPrice),
+      requiredGrowth,
+      benchGrowth,
+      benchLabel: stock.guidance.status === "none" ? "5Y audited CAGR" : "Guided 3Y path",
+      buffer,
+      verdict
+    };
+  }
+
+  function renderWhatsPricedInBox(stock) {
+    const m = computeDerivedMetrics(stock);
+    const rm = getReverseModel(stock);
+    const res = solveReverseForecast(stock, rm);
+    const peSpanShort = getPeSpanShort(stock.peHistory);
+    const reqText = res.requiredGrowth >= 240
+      ? ">240%"
+      : res.requiredGrowth <= -45
+        ? "<−45%"
+        : `${res.requiredGrowth.toFixed(1)}%`;
+
+    const maxBar = Math.max(40, Math.min(120, Math.max(res.requiredGrowth, res.benchGrowth) * 1.15));
+    const reqW = clamp((Math.max(0, res.requiredGrowth) / maxBar) * 100, 3, 100);
+    const benchW = clamp((Math.max(0, res.benchGrowth) / maxBar) * 100, 3, 100);
+    const marginWord = rm.marginType === "net" ? "Net margin" : "EBITDA margin";
+
+    return `
+      <div class="priced-in-card" id="priced-in-card" aria-label="What's priced in interactive reverse forecast">
+        <div class="priced-in-head">
+          <div class="priced-in-title-row">
+            <span class="priced-in-kicker">What’s priced in?</span>
+            <span class="priced-verdict-pill ${res.verdict.cls}" id="wpi-verdict">${escapeHtml(res.verdict.label)}</span>
+          </div>
+          <div class="priced-pe-chips" role="group" aria-label="Quick Exit P/E presets for reverse forecast">
+            <button type="button" class="wpi-chip ${Math.abs(rm.exitPe - m.trailingPe) < 0.2 ? "is-active" : ""}" data-wpi-pe="${m.trailingPe}">Current ${m.trailingPe.toFixed(1)}×</button>
+            <button type="button" class="wpi-chip ${Math.abs(rm.exitPe - stock.peHistory.median) < 0.2 ? "is-active" : ""}" data-wpi-pe="${stock.peHistory.median}">${peSpanShort} med ${stock.peHistory.median.toFixed(1)}×</button>
+            <button type="button" class="wpi-chip ${Math.abs(rm.exitPe - stock.peHistory.low) < 0.2 ? "is-active" : ""}" data-wpi-pe="${stock.peHistory.low}">Low ${stock.peHistory.low.toFixed(1)}×</button>
+            <button type="button" class="wpi-chip ${Math.abs(rm.exitPe - stock.peHistory.high) < 0.2 ? "is-active" : ""}" data-wpi-pe="${stock.peHistory.high}">High ${stock.peHistory.high.toFixed(1)}×</button>
+          </div>
+        </div>
+
+        <p class="priced-sentence">
+          To earn
+          <label class="wpi-inline-field" title="Edit your target annual return %">
+            <input id="wpi-cagr" type="number" step="1" min="-30" max="100" value="${rm.targetCagr}">
+            <span>%</span>
+          </label>
+          /yr over 3 years at
+          <label class="wpi-inline-field" title="Edit exit P/E multiple">
+            <input id="wpi-pe" type="number" step="0.5" min="1" max="600" value="${roundTo(rm.exitPe, 1)}">
+            <span>×</span>
+          </label>
+          exit P/E &amp;
+          <label class="wpi-inline-field" title="Edit ${marginWord} %">
+            <input id="wpi-margin" type="number" step="0.5" min="1" max="80" value="${roundTo(rm.marginPct, 1)}">
+            <span>%</span>
+          </label>
+          ${marginWord}, <strong>${escapeHtml(stock.name)}</strong> must grow revenue
+          <span class="wpi-answer ${res.verdict.cls}" id="wpi-req-growth">${reqText} /yr</span>
+          <span class="wpi-target-note" id="wpi-target-note">(target ₹${formatInr(res.targetPrice, 0)})</span>
+        </p>
+
+        <div class="wpi-bars">
+          <div class="wpi-bar-row">
+            <span class="wpi-bar-lbl">Market demands</span>
+            <div class="wpi-bar-track"><div class="wpi-bar-fill is-req ${res.verdict.cls}" id="wpi-req-bar" style="width:${reqW.toFixed(1)}%"></div></div>
+            <strong class="wpi-bar-val" id="wpi-req-val">${reqText}/yr</strong>
+          </div>
+          <div class="wpi-bar-row">
+            <span class="wpi-bar-lbl">${escapeHtml(res.benchLabel)}</span>
+            <div class="wpi-bar-track"><div class="wpi-bar-fill is-bench" style="width:${benchW.toFixed(1)}%"></div></div>
+            <strong class="wpi-bar-val">${res.benchGrowth.toFixed(1)}%/yr</strong>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateWhatsPricedInDOM(stock) {
+    const rm = getReverseModel(stock);
+    const m = computeDerivedMetrics(stock);
+    const res = solveReverseForecast(stock, rm);
+    const reqText = res.requiredGrowth >= 240
+      ? ">240%"
+      : res.requiredGrowth <= -45
+        ? "<−45%"
+        : `${res.requiredGrowth.toFixed(1)}%`;
+    const maxBar = Math.max(40, Math.min(120, Math.max(res.requiredGrowth, res.benchGrowth) * 1.15));
+    const reqW = clamp((Math.max(0, res.requiredGrowth) / maxBar) * 100, 3, 100);
+
+    const vEl = document.getElementById("wpi-verdict");
+    if (vEl) {
+      vEl.textContent = res.verdict.label;
+      vEl.className = `priced-verdict-pill ${res.verdict.cls}`;
+    }
+    const gEl = document.getElementById("wpi-req-growth");
+    if (gEl) {
+      gEl.textContent = `${reqText} /yr`;
+      gEl.className = `wpi-answer ${res.verdict.cls}`;
+    }
+    const tEl = document.getElementById("wpi-target-note");
+    if (tEl) tEl.textContent = `(target ₹${formatInr(res.targetPrice, 0)})`;
+
+    const barEl = document.getElementById("wpi-req-bar");
+    if (barEl) {
+      barEl.style.width = `${reqW.toFixed(1)}%`;
+      barEl.className = `wpi-bar-fill is-req ${res.verdict.cls}`;
+    }
+    const valEl = document.getElementById("wpi-req-val");
+    if (valEl) valEl.textContent = `${reqText}/yr`;
+
+    document.querySelectorAll("[data-wpi-pe]").forEach((btn) => {
+      const pv = parseFloat(btn.dataset.wpiPe);
+      btn.classList.toggle("is-active", Number.isFinite(pv) && Math.abs(rm.exitPe - pv) < 0.2);
+    });
   }
 
   function handleRateEdit(stock, type, idx, newVal) {
@@ -2172,6 +2362,54 @@
     `;
   }
 
+  function renderH2AskRate(stock) {
+    const tr = stock.trackRecord;
+    if (!tr || !tr.fy27TargetMidCr || !tr.h1ActualCr) return "";
+    const targetCr = tr.fy27TargetMidCr;
+    const h1Cr = tr.h1ActualCr;
+    const leftCr = Math.max(0, targetCr - h1Cr);
+    const donePct = clamp(roundTo((h1Cr / targetCr) * 100, 1), 0, 100);
+    const h1Qtr = h1Cr / 2;
+    const h2Qtr = leftCr / 2;
+    const jumpPct = h1Qtr > 0 ? Math.round(((h2Qtr - h1Qtr) / h1Qtr) * 100) : 0;
+
+    let verdict;
+    if (jumpPct <= 5) {
+      verdict = { label: "Easy glide", cls: "is-easy" };
+    } else if (jumpPct <= 20) {
+      verdict = { label: "Achievable", cls: "is-mid" };
+    } else {
+      verdict = { label: "Steep hill", cls: "is-hard" };
+    }
+    const jumpStr = jumpPct > 0 ? `+${jumpPct}% H2 jump needed` : jumpPct === 0 ? "Flat H2 hits target" : `${jumpPct}% vs H1 pace (ahead)`;
+
+    return `
+      <div class="h2-ask-box" aria-label="H2 FY27 execution reality meter">
+        <div class="h2-ask-head">
+          <div class="h2-ask-title-wrap">
+            <span class="h2-ask-title">H2 Ask Rate</span>
+            <span class="h2-verdict-pill ${verdict.cls}">${verdict.label}</span>
+          </div>
+          <div class="h2-ask-stats">
+            <span>H1 pace <strong>₹${formatInr(Math.round(h1Qtr))} Cr/qtr</strong></span>
+            <span class="h2-arrow" aria-hidden="true">→</span>
+            <span>H2 need <strong>₹${formatInr(Math.round(h2Qtr))} Cr/qtr</strong></span>
+            <span class="h2-jump ${verdict.cls}">${jumpStr}</span>
+          </div>
+        </div>
+        <div class="h2-bar-wrap">
+          <div class="h2-bar-track" role="img" aria-label="${donePct}% of FY27 revenue guidance completed in H1">
+            <div class="h2-bar-done ${verdict.cls}" style="width:${donePct}%">
+              <span>H1 done · ${donePct.toFixed(0)}%</span>
+            </div>
+            <div class="h2-bar-midline" title="50% halfway mark"></div>
+            <span class="h2-bar-left-lbl">H2 left · ₹${formatInr(Math.round(leftCr))} Cr</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderDeliveryMatrix(stock) {
     const gh = stock.guidanceHistory;
     const relCls = gh.reliabilityScore >= 80 ? "is-high" : gh.reliabilityScore >= 60 ? "is-mid" : "is-low";
@@ -2228,6 +2466,7 @@
             </tbody>
           </table>
         </div>
+        ${renderH2AskRate(stock)}
       </section>
     `;
   }
@@ -2298,6 +2537,46 @@
             <div class="cc-m-head cc-th-neu"><span class="cc-dot cc-dot-neu" aria-hidden="true"></span>Neutral</div>
             <ul class="cc-m-list">${neu.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}</ul>
           </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderSkepticismRadar(stock) {
+    const sk = stock.concallIndex && stock.concallIndex.skepticism;
+    if (!sk || !Array.isArray(sk.items) || sk.items.length === 0) return "";
+    const lvlCls = sk.score <= 4 ? "is-low" : sk.score <= 6 ? "is-mid" : "is-high";
+    const cg = stock.concallIndex.congrats ?? 0;
+
+    return `
+      <section id="skepticism-section" class="panel-card skeptic-card" aria-label="Skepticism from the concall">
+        <div class="skeptic-head">
+          <div class="skeptic-head-left">
+            <h2 class="section-title" style="font-size:18px;">Skepticism from the concall</h2>
+            <span class="skeptic-level-pill ${lvlCls}">${escapeHtml(sk.level)} skepticism · ${sk.score}/10</span>
+          </div>
+          <div class="skeptic-signal-bar" title="Analyst cheers (Congrats Index) versus pushback intensity (Skepticism score)">
+            <span class="sig-cheers">Cheers: <strong>${cg}</strong></span>
+            <span class="sig-sep" aria-hidden="true">vs</span>
+            <span class="sig-push ${lvlCls}">Pushback: <strong>${sk.score}/10</strong></span>
+          </div>
+        </div>
+
+        <div class="skeptic-grid">
+          ${sk.items.map((it) => {
+            const stCls = it.status === "ok" ? "is-ok" : it.status === "watch" ? "is-watch" : "is-risk";
+            const stIcon = it.status === "ok" ? "✓" : it.status === "watch" ? "⏳" : "⚠";
+            return `
+              <article class="skeptic-item ${stCls}">
+                <div class="skeptic-item-top">
+                  <span class="skeptic-topic">${escapeHtml(it.topic)}</span>
+                  <span class="skeptic-verdict ${stCls}">${stIcon} ${escapeHtml(it.verdict)}</span>
+                </div>
+                <p class="skeptic-q">${escapeHtml(it.pushback)}</p>
+                <p class="skeptic-a"><span>Mgmt:</span> ${escapeHtml(it.defence)}</p>
+              </article>
+            `;
+          }).join("")}
         </div>
       </section>
     `;
@@ -2512,12 +2791,17 @@
         <div id="pl-dynamic-region">
           ${renderPlAndForecastRegion(stock, isForecastOpen)}
         </div>
+
+        ${renderWhatsPricedInBox(stock)}
       </section>
 
       <!-- 6. Latest Earnings Call Takeaways (Positive / Negative / Neutral) -->
       ${renderConcallTakeaways(stock)}
 
-      <!-- 7. What to Try Next -->
+      <!-- 7. Skepticism from the Concall (Actionable Pushback Radar) -->
+      ${renderSkepticismRadar(stock)}
+
+      <!-- 8. What to Try Next -->
       <section class="panel-card" style="margin-bottom:0;" aria-label="Compare next">
         <h2 class="section-title" style="font-size:17px;">Compare next</h2>
         <div class="next-grid">
@@ -3117,9 +3401,41 @@
     }
   }
 
+  function bindWhatsPricedInEvents(stock) {
+    const cagrInp = document.getElementById("wpi-cagr");
+    const peInp = document.getElementById("wpi-pe");
+    const marginInp = document.getElementById("wpi-margin");
+    const rm = getReverseModel(stock);
+
+    const wireNum = (el, key) => {
+      if (!el) return;
+      el.addEventListener("focus", () => { try { el.select(); } catch {} });
+      el.addEventListener("input", () => {
+        const v = parseFloat(el.value);
+        if (!Number.isFinite(v)) return;
+        rm[key] = v;
+        updateWhatsPricedInDOM(stock);
+      });
+    };
+    wireNum(cagrInp, "targetCagr");
+    wireNum(peInp, "exitPe");
+    wireNum(marginInp, "marginPct");
+
+    document.querySelectorAll("[data-wpi-pe]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const v = parseFloat(btn.dataset.wpiPe);
+        if (!Number.isFinite(v) || v <= 0) return;
+        rm.exitPe = v;
+        if (peInp) peInp.value = roundTo(v, 1);
+        updateWhatsPricedInDOM(stock);
+      });
+    });
+  }
+
   function bindStockEvents(stock) {
     bindSaveButtons();
     bindPriceChartEvents(stock);
+    bindWhatsPricedInEvents(stock);
     const toggleBtn = document.getElementById("toggle-forecast-btn");
     if (toggleBtn) {
       toggleBtn.addEventListener("click", () => {

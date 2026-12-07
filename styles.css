@@ -3259,6 +3259,383 @@ button { cursor: pointer; user-select: none; }
 }
 .rail-next-link:hover { text-decoration: underline; }
 
+/* H2 Ask Rate (Execution Reality Meter) */
+.h2-ask-box {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.h2-ask-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.h2-ask-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.h2-ask-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+.h2-verdict-pill,
+.priced-verdict-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.h2-verdict-pill.is-easy,
+.priced-verdict-pill.is-easy { background: var(--up-bg); color: var(--up); }
+.h2-verdict-pill.is-mid,
+.priced-verdict-pill.is-mid  { background: var(--history-bg); color: var(--history-ink); }
+.h2-verdict-pill.is-hard,
+.priced-verdict-pill.is-hard { background: var(--down-bg); color: var(--down); }
+
+.h2-ask-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.h2-ask-stats strong { color: var(--ink-primary); font-weight: 700; }
+.h2-arrow { color: var(--ink-muted); font-weight: 700; }
+.h2-jump {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.h2-jump.is-easy { color: var(--up); }
+.h2-jump.is-mid  { color: var(--history-ink); }
+.h2-jump.is-hard { color: var(--down); }
+
+.h2-bar-track {
+  position: relative;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.h2-bar-done {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  min-width: 78px;
+}
+.h2-bar-done.is-easy { background: rgba(0, 208, 132, 0.24); color: var(--up); }
+.h2-bar-done.is-mid  { background: rgba(56, 189, 248, 0.22); color: var(--history-ink); }
+.h2-bar-done.is-hard { background: rgba(245, 165, 36, 0.24); color: var(--warn); }
+.h2-bar-midline {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--border-strong);
+}
+.h2-bar-left-lbl {
+  margin-left: auto;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+/* What's Priced In? (Interactive Bold Reverse Forecast Box) */
+.priced-in-card {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.08), rgba(0, 208, 132, 0.07));
+  border: 1px solid rgba(167, 139, 250, 0.30);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+[data-theme="light"] .priced-in-card {
+  background: linear-gradient(135deg, #F5F3FF, #ECFDF5);
+  border-color: #C4B5FD;
+}
+.priced-in-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.priced-in-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.priced-in-kicker {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+}
+.priced-pe-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.wpi-chip {
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  transition: all 120ms ease;
+}
+.wpi-chip:hover { color: var(--ink-primary); border-color: var(--ink-muted); }
+.wpi-chip.is-active {
+  background: var(--cta-bg);
+  border-color: var(--cta-bg);
+  color: var(--cta-ink);
+}
+
+.priced-sentence {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.85;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+}
+.wpi-inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 8px;
+  margin: 0 3px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 208, 132, 0.12);
+  vertical-align: baseline;
+  cursor: text;
+}
+.wpi-inline-field:focus-within {
+  box-shadow: 0 0 0 3px rgba(0, 208, 132, 0.24);
+}
+.wpi-inline-field input {
+  width: 50px;
+  border: 0;
+  background: transparent;
+  text-align: right;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  padding: 0;
+  -moz-appearance: textfield;
+}
+.wpi-inline-field input:focus { outline: none; }
+.wpi-inline-field input::-webkit-outer-spin-button,
+.wpi-inline-field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.wpi-inline-field span {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.wpi-answer {
+  display: inline-block;
+  padding: 1px 10px;
+  margin: 0 3px;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.wpi-answer.is-easy { background: var(--up-bg); color: var(--up); }
+.wpi-answer.is-mid  { background: var(--history-bg); color: var(--history-ink); }
+.wpi-answer.is-hard { background: var(--down-bg); color: var(--down); }
+.wpi-target-note {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.wpi-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 4px;
+}
+.wpi-bar-row {
+  display: grid;
+  grid-template-columns: 122px minmax(0, 1fr) 74px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.wpi-bar-lbl { color: var(--ink-secondary); font-weight: 600; }
+.wpi-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+}
+.wpi-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 160ms ease;
+}
+.wpi-bar-fill.is-req.is-easy { background: var(--up); }
+.wpi-bar-fill.is-req.is-mid  { background: var(--history-ink); }
+.wpi-bar-fill.is-req.is-hard { background: var(--down); }
+.wpi-bar-fill.is-bench { background: #A78BFA; }
+.wpi-bar-val {
+  text-align: right;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+/* Skepticism from the Concall (Actionable Radar Cards) */
+.skeptic-card { padding: 18px 20px; }
+.skeptic-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.skeptic-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.skeptic-level-pill {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.skeptic-level-pill.is-low  { background: var(--up-bg); color: var(--up); }
+.skeptic-level-pill.is-mid  { background: var(--warn-bg); color: var(--warn); }
+.skeptic-level-pill.is-high { background: var(--down-bg); color: var(--down); }
+
+.skeptic-signal-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-soft);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.sig-cheers strong { color: var(--up); }
+.sig-sep { font-size: 11px; color: var(--ink-muted); }
+.sig-push.is-low strong  { color: var(--up); }
+.sig-push.is-mid strong  { color: var(--warn); }
+.sig-push.is-high strong { color: var(--down); }
+
+.skeptic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.skeptic-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid transparent;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.skeptic-item.is-ok    { border-left-color: var(--up); }
+.skeptic-item.is-watch { border-left-color: var(--warn); }
+.skeptic-item.is-risk  { border-left-color: var(--down); }
+
+.skeptic-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.skeptic-topic {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.skeptic-verdict {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+.skeptic-verdict.is-ok    { background: var(--up-bg); color: var(--up); }
+.skeptic-verdict.is-watch { background: var(--warn-bg); color: var(--warn); }
+.skeptic-verdict.is-risk  { background: var(--down-bg); color: var(--down); }
+
+.skeptic-q {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.4;
+}
+.skeptic-a {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.42;
+}
+.skeptic-a span {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+@media (max-width: 680px) {
+  .priced-in-card { padding: 14px; }
+  .priced-sentence { font-size: 14.5px; line-height: 1.85; }
+  .wpi-inline-field input { width: 42px; font-size: 14px; }
+  .wpi-answer { font-size: 14.5px; }
+  .wpi-bar-row { grid-template-columns: 98px minmax(0, 1fr) 62px; font-size: 11px; }
+  .h2-ask-box { padding: 11px 12px; }
+  .skeptic-card { padding: 14px; }
+}
+
 .mini-toggle-btn.is-active,
 .mini-toggle-btn.is-active:hover,
 .seg-btn.is-active,

@@ -226,6 +226,14 @@ const STOCKS = [
           "Guided 19–20% EBITDA margin near term, rising >20% once new plant scales.",
           "H2 FY27 quarterly run-rate projected around ₹725–750 Cr/quarter."
         ]
+      },
+      skepticism: {
+        score: 2,
+        level: "Low",
+        items: [
+          { topic: "Margins", pushback: "Will Siemens plant setup costs drag H2 EBITDA?", defence: "Guided 19–20% near term, >20% post ramp.", verdict: "Convincing", status: "ok" },
+          { topic: "Export FX", pushback: "92% export inflows — what if global power capex cools?", defence: "Multi-year gas-turbine & AI DC visibility to 2030.", verdict: "Clarified", status: "ok" }
+        ]
       }
     },
     compareWith: ["mtar-technologies", "aeroflex-industries"]
@@ -413,6 +421,15 @@ const STOCKS = [
           "Targeting ~23% ROCE in FY27 as plant utilization climbs across Hyderabad units.",
           "H2 FY27 scheduled to carry heavier nuclear and aerospace dispatch milestones."
         ]
+      },
+      skepticism: {
+        score: 6,
+        level: "Moderate",
+        items: [
+          { topic: "Concentration", pushback: "How exposed is growth if Bloom Energy slows orders?", defence: "Nuclear & aerospace scaling alongside fuel cells.", verdict: "Unresolved", status: "risk" },
+          { topic: "Track record", pushback: "After FY24–25 cuts, is 80% FY27 growth truly safe?", defence: "49% already billed in H1 on ₹5,977 Cr backlog.", verdict: "Prove in H2", status: "watch" },
+          { topic: "Working capital", pushback: "Can 50-day working capital hold as volumes surge?", defence: "Customer advances & faster billing sustaining cycle.", verdict: "Convincing", status: "ok" }
+        ]
       }
     },
     compareWith: ["td-power-systems", "syrma-sgs"]
@@ -597,6 +614,14 @@ const STOCKS = [
           "Approved ₹202 Cr capex plan through Mar 2028 adding ₹500–550 Cr peak revenue.",
           "Scaling liquid-cooling skid capacity from 12,000 units toward 30,000 units.",
           "Reiterated long-term ₹1,500 Cr FY30 revenue aspiration."
+        ]
+      },
+      skepticism: {
+        score: 4,
+        level: "Low",
+        items: [
+          { topic: "Accounting", pushback: "Did the WDV → SLM depreciation switch flatter Q2 PAT?", defence: "Aligned depreciation policy to global asset lives.", verdict: "Watch", status: "watch" },
+          { topic: "Visibility", pushback: "With only 3-month rolling orders, how durable is AI cooling?", defence: "Scaling skids 12k → 30k on repeat hyperscaler demand.", verdict: "Prove in H2", status: "watch" }
         ]
       }
     },
@@ -784,6 +809,15 @@ const STOCKS = [
           "Guided FY27 PAT margin of 9–10% aided by lower interest costs.",
           "Distribution-led CCTV model operates without a formal order backlog."
         ]
+      },
+      skepticism: {
+        score: 5,
+        level: "Moderate",
+        items: [
+          { topic: "Margins", pushback: "Why will H2 EBITDA cool to 14–15% after Q2 hit 17.4%?", defence: "Q2 had peak STQC mix; 14–15% is sustainable floor.", verdict: "Clarified", status: "ok" },
+          { topic: "Cash flow", pushback: "FY26 CFO was only ₹13 Cr — when does cash conversion normalize?", defence: "QIP cleared debt; working capital tightening now.", verdict: "Prove in H2", status: "watch" },
+          { topic: "Fire controls", pushback: "Two fires in 2 years — are plant safety risks fixed?", defence: "Insurance claim filed; upgraded Kadapa safety norms.", verdict: "Unresolved", status: "risk" }
+        ]
       }
     },
     compareWith: ["syrma-sgs", "polycab-india"]
@@ -970,6 +1004,14 @@ const STOCKS = [
           "Guided FY27 operating EBITDA margin at 10–10.5%.",
           "ODM business expected to cross ₹1,000 Cr in FY27."
         ]
+      },
+      skepticism: {
+        score: 4,
+        level: "Low",
+        items: [
+          { topic: "Margins", pushback: "Q2 EBITDA dipped to 9.7% — can you hold 10–10.5%?", defence: "Chip pass-through hit Q2; ODM & exports lift H2 mix.", verdict: "Prove in H2", status: "watch" },
+          { topic: "PCB Capex", pushback: "Borrowings doubled to ₹807 Cr — any PCB ramp risk?", defence: "Remains net cash ₹258 Cr with 63-day working capital.", verdict: "Convincing", status: "ok" }
+        ]
       }
     },
     compareWith: ["avalon-technologies", "aditya-infotech"]
@@ -1153,6 +1195,14 @@ const STOCKS = [
           "Maintained 33–35% gross margin band (Q2 came in at 34.1%).",
           "₹2,367 Cr order book provides ~14 months of execution visibility across clean energy, rail & semi.",
           "Reiterated goal of doubling FY26 revenue by FY29 (~26% implied 3-year CAGR)."
+        ]
+      },
+      skepticism: {
+        score: 5,
+        level: "Moderate",
+        items: [
+          { topic: "Dilution", pushback: "Why issue ₹425 Cr warrants after promoter stake fell 4.1%?", defence: "Growth capital for Zollner JV & semi-equip expansion.", verdict: "Watch", status: "watch" },
+          { topic: "Margins", pushback: "Why no formal EBITDA % guidance despite 12.6% Q2?", defence: "Prefer guiding 33–35% gross margin as operating leverage builds.", verdict: "Clarified", status: "ok" }
         ]
       }
     },
@@ -1339,6 +1389,15 @@ const STOCKS = [
           "OSAT and multi-layer HDI PCB facilities remain in ramp-up phase toward medium-term scale.",
           "H1 FY27 delivered 40.3% of the ₹4,714 Cr implied FY27 core target, making H2 execution key."
         ]
+      },
+      skepticism: {
+        score: 9,
+        level: "High",
+        items: [
+          { topic: "Cash flow", pushback: "Two years of negative CFO (-₹600 Cr FY26) — where is cash?", defence: "Paused slow smart-meter billing to clean up receivables.", verdict: "Unresolved", status: "risk" },
+          { topic: "Debt & PAT", pushback: "Q2 PAT crashed -66% while debt doubled to ₹1,986 Cr.", defence: "OSAT/PCB depreciation & finance costs peak ahead of ramp.", verdict: "Prove in H2", status: "risk" },
+          { topic: "Credibility", pushback: "After FY25–26 misses, can H2 jump +48% to hit 30%+?", defence: "₹10,625 Cr order book backs heavier H2 industrial dispatches.", verdict: "Prove in H2", status: "watch" }
+        ]
       }
     },
     compareWith: ["syrma-sgs", "avalon-technologies"]
@@ -1523,6 +1582,15 @@ const STOCKS = [
           "Reaffirmed FY27 revenue guidance of ₹1,200–1,300 Cr and mid-30s% operational EBITDA margin.",
           "Order book includes ₹381 Cr (28%) in high-margin recurring Annual Maintenance Contracts (AMC).",
           "Balance sheet remains near-debt-free (Debt/Eq 0.01) with steady 48.5% unpledged promoter holding."
+        ]
+      },
+      skepticism: {
+        score: 5,
+        level: "Moderate",
+        items: [
+          { topic: "H2 Ask Rate", pushback: "61% of ₹1,250 Cr target sits in H2 — any slippage risk?", defence: "Q2 already surged to ₹345 Cr; dispatch pipeline ready.", verdict: "Prove in H2", status: "watch" },
+          { topic: "Lumpiness", pushback: "FY26 fell -29% on delayed tenders — could delays repeat?", defence: "₹381 Cr sticky AMC pool cushions order timing gaps.", verdict: "Watch", status: "watch" },
+          { topic: "Exports", pushback: "93% of backlog is domestic — when do exports pick up?", defence: "Active anti-drone & simulator bids underway overseas.", verdict: "Clarified", status: "ok" }
         ]
       }
     },
@@ -1709,6 +1777,15 @@ const STOCKS = [
           "Borrowings stand at ₹581 Cr (Debt/Eq 0.35) to fund capacity and backward-integration capex.",
           "Current backlog provides 18–24 months of execution visibility across extra-high-voltage utilities."
         ]
+      },
+      skepticism: {
+        score: 7,
+        level: "High",
+        items: [
+          { topic: "Guidance cut", pushback: "Cut FY26 from ₹3,500 Cr to ₹2,507 Cr — why trust ₹3,200 Cr?", defence: "Q2 already accelerated +61% to ₹739 Cr on ₹7,237 Cr book.", verdict: "Prove in H2", status: "watch" },
+          { topic: "Cash flow", pushback: "FY26 CFO turned negative (-₹105 Cr) — working capital strain?", defence: "Inventory built for heavy H2 utility & nuclear deliveries.", verdict: "Unresolved", status: "risk" },
+          { topic: "Margins", pushback: "Can 16%+ EBITDA hold as borrowings & raw costs rise?", defence: "Backward integration & HV transformer mix protecting ~16%.", verdict: "Watch", status: "watch" }
+        ]
       }
     },
     compareWith: ["td-power-systems", "zen-technologies"]
@@ -1890,6 +1967,14 @@ const STOCKS = [
           "FMEG segment targets 1.5–2× industry growth pace under Project Spring.",
           "H1 FY27 consolidated revenue rose +46.2% YoY to ₹18,109 Cr."
         ]
+      },
+      skepticism: {
+        score: 3,
+        level: "Low",
+        items: [
+          { topic: "Tax overhang", pushback: "Any cash impact from the ₹327.5 Cr AY24-25 tax order?", defence: "Contested legally; ₹4,520 Cr net cash absorbs worst case.", verdict: "Watch", status: "watch" },
+          { topic: "Working capital", pushback: "11-day working capital looks unusually low — sustainable?", defence: "Guided normalization back to 45–50 days over next quarters.", verdict: "Clarified", status: "ok" }
+        ]
       }
     },
     compareWith: ["tcs", "td-power-systems"]
@@ -2069,6 +2154,15 @@ const STOCKS = [
           "Held operating (EBIT) margin steady at 24.0%, at the bottom of the 24–26% aspirational band.",
           "LTM IT services attrition eased further to 13.3%.",
           "Consistent with company policy, management does not provide formal annual revenue guidance."
+        ]
+      },
+      skepticism: {
+        score: 7,
+        level: "High",
+        items: [
+          { topic: "AI cannibalization", pushback: "Is GenAI shrinking legacy renewal billing faster than new wins?", defence: "AI revenue crossed $3.1B (>10% of sales) with $9.6B TCV.", verdict: "Unresolved", status: "risk" },
+          { topic: "Growth stall", pushback: "Constant-currency growth stuck at +2.8% YoY — when does it turn?", defence: "US/EU discretionary spend still cautious; no formal timeline.", verdict: "Unresolved", status: "risk" },
+          { topic: "Margins", pushback: "EBIT stuck at bottom of 24–26% band — upside capped?", defence: "Lower attrition (13.3%) & pyramid optimization defending 24%+.", verdict: "Watch", status: "watch" }
         ]
       }
     },
