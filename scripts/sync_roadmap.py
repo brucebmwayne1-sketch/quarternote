@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-SPREADSHEET_ID = "1pJcYO8DSSg5AknYe9_s_KOuFGwWLt_j2k-ahzwifTvg"
+SPREADSHEET_ID = "1o8aiQ06tNVIy8j96gUYL4yLTZ4SJiitDrvQYkTPqmTs"
 SHEET_TAB = "Ideas"
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent

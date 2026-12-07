@@ -1,8 +1,8 @@
 {
-  "spreadsheetId": "1pJcYO8DSSg5AknYe9_s_KOuFGwWLt_j2k-ahzwifTvg",
-  "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1pJcYO8DSSg5AknYe9_s_KOuFGwWLt_j2k-ahzwifTvg/edit",
-  "syncedAt": "2026-12-07T21:47:05+05:30",
-  "syncedLabel": "7 Dec 2026, 09:47 PM IST",
+  "spreadsheetId": "1o8aiQ06tNVIy8j96gUYL4yLTZ4SJiitDrvQYkTPqmTs",
+  "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1o8aiQ06tNVIy8j96gUYL4yLTZ4SJiitDrvQYkTPqmTs/edit",
+  "syncedAt": "2026-12-07T22:11:40+05:30",
+  "syncedLabel": "7 Dec 2026, 10:11 PM IST",
   "items": [
     {
       "id": "QN-01",
@@ -19,8 +19,22 @@
       "notes": "Add compact meter inside Past guidance vs. delivery + optional Screener filter column."
     },
     {
-      "id": "QN-02",
+      "id": "QN-12",
       "row": 3,
+      "title": "Screener: 1Y & 3Y Forecast Price Growth + Forward P/E",
+      "status": "Build Next",
+      "category": "Screener",
+      "impact": 5,
+      "effort": 1,
+      "priority": 9,
+      "cost": "₹0/mo",
+      "where": "Screener",
+      "summary": "Add sortable 1Y Forecast % (FY27E), 3Y Forecast % (FY29E), and Forward P/E columns to the Screener so users can rank stocks by forward upside & forward valuation immediately.",
+      "notes": "Already computed by calculateForecast() — pure Screener column + sort/filter wiring."
+    },
+    {
+      "id": "QN-02",
+      "row": 4,
       "title": "What's Priced In? (Reverse Forecast Bar)",
       "status": "Build Next",
       "category": "Forecast Engine",
@@ -34,7 +48,7 @@
     },
     {
       "id": "QN-03",
-      "row": 4,
+      "row": 5,
       "title": "Top 3 Tough Analyst Questions (Q&A Radar)",
       "status": "Build Next",
       "category": "Standout Feature",
@@ -47,8 +61,22 @@
       "notes": "Add a Tough Q&A tab inside Latest earnings call card; parse directly from Q2 FY27 PDFs."
     },
     {
+      "id": "QN-13",
+      "row": 6,
+      "title": "Past 3Y Reference Strip in Forecast (Rev/PAT CAGR & EBITDA)",
+      "status": "Build Next",
+      "category": "Forecast Engine",
+      "impact": 4,
+      "effort": 1,
+      "priority": 7,
+      "cost": "₹0/mo",
+      "where": "P&L Forecast",
+      "summary": "Show audited past 3-year Revenue CAGR, Profit CAGR, and EBITDA margin range right inside the Forecast header so users can see what is historically achievable before editing assumptions.",
+      "notes": "Pull 3Y historical Revenue, PAT, and EBITDA margins from Screener P&L into data.js / onboard_stock.py."
+    },
+    {
       "id": "QN-04",
-      "row": 5,
+      "row": 7,
       "title": "1-Click Share Snapshot Card (PNG Export)",
       "status": "Up Next",
       "category": "Growth",
@@ -61,8 +89,36 @@
       "notes": "Render HTML5 Canvas card client-side with subtle QuarterNote footer; zero backend needed."
     },
     {
+      "id": "QN-14",
+      "row": 8,
+      "title": "Color-Coded Key Ratios Strip + Screener.in Link",
+      "status": "Up Next",
+      "category": "Stock Page",
+      "impact": 4,
+      "effort": 2,
+      "priority": 6,
+      "cost": "₹0/mo",
+      "where": "Stock Page",
+      "summary": "Compact color-coded strip for Debt/Equity, Promoter %, ROCE, and ROE (green/amber/red thresholds) with a direct redirect button to Screener.in for full 10-year statements.",
+      "notes": "Data already synced daily in sync_market.py; keep layout crisp with zero clutter."
+    },
+    {
+      "id": "QN-15",
+      "row": 9,
+      "title": "Industry Earnings Cycle Tag (Up / Mid / Down)",
+      "status": "Up Next",
+      "category": "Standout Feature",
+      "impact": 4,
+      "effort": 2,
+      "priority": 6,
+      "cost": "₹0/mo",
+      "where": "Stock Page + Screener",
+      "summary": "Label each stock's industry with its current earnings cycle stage (Upcycle, Mid-cycle, Downcycle, Inflection) so users spot sector tailwinds vs peak-cycle risk.",
+      "notes": "Add cycle badge next to Industry Benchmark tile + optional Screener filter; review quarterly."
+    },
+    {
       "id": "QN-05",
-      "row": 6,
+      "row": 10,
       "title": "Promise & Tone Shift (QoQ Diff Tracker)",
       "status": "Up Next",
       "category": "Standout Feature",
@@ -76,7 +132,7 @@
     },
     {
       "id": "QN-06",
-      "row": 7,
+      "row": 11,
       "title": "Side-by-Side Face-Off Compare Mode",
       "status": "Up Next",
       "category": "Standout Feature",
@@ -89,8 +145,22 @@
       "notes": "Upgrade Compare next links into a live #compare/slug1,slug2 view."
     },
     {
+      "id": "QN-16",
+      "row": 12,
+      "title": "Guidance Backtest Engine & Published Studies (+ Momentum)",
+      "status": "Ideas",
+      "category": "Growth",
+      "impact": 5,
+      "effort": 4,
+      "priority": 6,
+      "cost": "₹0/mo",
+      "where": "Dedicated Backtest Page",
+      "summary": "Build a backtest feature & publish historical return studies: (1) Highest revenue-guided stocks, (2) Guided + Momentum combo, and (3) Guided + Reliability/Value vs Nifty 500.",
+      "notes": "Major trust & viral growth asset; assemble clean FY24–FY26 historical guidance dataset + NSE closes."
+    },
+    {
       "id": "QN-07",
-      "row": 8,
+      "row": 13,
       "title": "Scale Coverage to 50–100 Guided NSE Stocks",
       "status": "Ideas",
       "category": "Data & Scale",
@@ -104,7 +174,7 @@
     },
     {
       "id": "QN-08",
-      "row": 9,
+      "row": 14,
       "title": "Commercial NSE EOD Data Upgrade (EODHD)",
       "status": "Ideas",
       "category": "Data & Scale",
@@ -118,7 +188,7 @@
     },
     {
       "id": "QN-09",
-      "row": 10,
+      "row": 15,
       "title": "Screener Filter-Activated Extra Ratios",
       "status": "Ideas",
       "category": "Screener",
@@ -132,7 +202,7 @@
     },
     {
       "id": "QN-10",
-      "row": 11,
+      "row": 16,
       "title": "Custom Watchlist Alerts (Guidance Raised/Cut)",
       "status": "Ideas",
       "category": "Growth",
@@ -146,7 +216,7 @@
     },
     {
       "id": "QN-11",
-      "row": 12,
+      "row": 17,
       "title": "Broker Consensus Estimates (Trendlyne-Style)",
       "status": "Ideas",
       "category": "Data & Scale",
@@ -160,7 +230,7 @@
     },
     {
       "id": "QN-S1",
-      "row": 13,
+      "row": 18,
       "title": "Interactive 3-Year P&L Forecast Studio",
       "status": "Shipped",
       "category": "Forecast Engine",
@@ -169,12 +239,12 @@
       "priority": 6,
       "cost": "₹0/mo",
       "where": "Stock Page",
-      "summary": "Editable FY27E–FY29E revenue growth, EBITDA/Net margin toggle, live Exit P/E slider, composable ON/OFF Halve growth & Median P/E stress tests, standout Forecast Price & CAGR.",
+      "summary": "Editable FY27E–FY29E revenue growth, EBITDA/Net margin toggle, live Exit P/E slider with type-in, Half growth toggle, standout Forecast Price & CAGR.",
       "notes": "Live on all 11 stocks."
     },
     {
       "id": "QN-S2",
-      "row": 14,
+      "row": 19,
       "title": "StockScans-Style Congrats Index + Concall Table",
       "status": "Shipped",
       "category": "Standout Feature",
@@ -183,13 +253,13 @@
       "priority": 8,
       "cost": "₹0/mo",
       "where": "Screener + Stock Page",
-      "summary": "Exact real analyst congratulations counts parsed from Q2 FY27 BSE PDFs + 3-column Positive / Negative / Neutral management takeaways table.",
-      "notes": "Live (be049ab); TD Power leads at 10, Kaynes at 0."
+      "summary": "Exact real analyst congratulations counts parsed from Q2 FY27 BSE PDFs + 3-column Positive / Negative / Neutral management takeaways table + info tooltips.",
+      "notes": "Live; TD Power leads at 10, Kaynes at 0."
     },
     {
       "id": "QN-S3",
-      "row": 15,
-      "title": "Visual Stock Cockpit & Delivery Reliability Matrix",
+      "row": 20,
+      "title": "Visual Stock Cockpit, Forensic Flags & Annual Delivery Matrix",
       "status": "Shipped",
       "category": "Stock Page",
       "impact": 5,
@@ -197,12 +267,12 @@
       "priority": 7,
       "cost": "₹0/mo",
       "where": "Stock Page",
-      "summary": "Compact log-scale P/E range gauge, 5 colorful forward tiles, Momentum/Quality/Value radial rings with hover tooltips, Green/Red flags, honest Past guidance vs delivery matrix.",
+      "summary": "Compact log-scale P/E range gauge, 5 colorful forward tiles, M/Q/V radial rings, audited real Green/Red flags (CFO/debt/governance), annual FY24–FY27E delivery table.",
       "notes": "Live on all 11 stocks."
     },
     {
       "id": "QN-S4",
-      "row": 16,
+      "row": 21,
       "title": "Zero-Clutter Screener + Dynamic Filter Columns",
       "status": "Shipped",
       "category": "Screener",
@@ -211,12 +281,12 @@
       "priority": 6,
       "cost": "₹0/mo",
       "where": "Screener",
-      "summary": "Continuous ticker marquee, sortable M/Q/V scores, Reliability, Congrats Index, TTM P/E, 3Y PEG, and filter-activated Median P/E / ROE / ROCE / Debt columns.",
+      "summary": "Continuous ticker marquee, sortable M/Q/V scores, Reliability, Congrats Index, TTM P/E, 3Y PEG with info tooltips, multi-line Details, filter-activated Median P/E / ROE / ROCE / Debt.",
       "notes": "Live on #screener."
     },
     {
       "id": "QN-S5",
-      "row": 17,
+      "row": 22,
       "title": "Automated Daily NSE EOD Sync + Stock Onboarder",
       "status": "Shipped",
       "category": "Data & Scale",
