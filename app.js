@@ -525,31 +525,31 @@
   function renderPeGauge(stock, m) {
     const pe = stock.peHistory;
     if (!pe) return "";
-    const min = Math.min(pe.low, m.trailingPe);
-    const max = Math.max(pe.high, m.trailingPe);
-    const span = Math.max(1, max - min);
-    const medPos = Math.max(3, Math.min(97, ((pe.median - min) / span) * 100));
-    const curPos = Math.max(3, Math.min(97, ((m.trailingPe - min) / span) * 100));
+    const min = Math.max(1, Math.min(pe.low, m.trailingPe));
+    const max = Math.max(min + 1, Math.max(pe.high, m.trailingPe));
+    const logMin = Math.log(min);
+    const logMax = Math.log(max);
+    const logSpan = Math.max(0.01, logMax - logMin);
+    const toPos = (v) => Math.max(3, Math.min(97, ((Math.log(Math.max(1, v)) - logMin) / logSpan) * 100));
+    const medPos = toPos(pe.median);
+    const curPos = toPos(m.trailingPe);
+    const medLabelPos = Math.max(20, Math.min(80, medPos));
     const isBelow = m.trailingPe <= pe.median;
-    const spanWord = getPeSpanShort(pe);
-    const diffLabel = isBelow
-      ? `${Math.abs(m.peVsMedianPct).toFixed(0)}% below ${spanWord} med`
-      : `${m.peVsMedianPct.toFixed(0)}% above ${spanWord} med`;
+    const titleLabel = pe.isFullFiveYear ? "5Y P/E range" : "P/E range";
 
     return `
-      <div class="pe-gauge" aria-label="P/E position: current ${m.trailingPe.toFixed(1)}x versus ${spanWord} range ${pe.low}x to ${pe.high}x, median ${pe.median}x">
+      <div class="pe-gauge" aria-label="P/E position: current ${m.trailingPe.toFixed(1)}x versus range ${pe.low}x to ${pe.high}x, median ${pe.median}x">
         <div class="pe-gauge-head">
-          <span class="pe-gauge-title">${spanWord} P/E range</span>
-          <span class="pe-diff-pill ${isBelow ? "is-below" : "is-above"}">${diffLabel}</span>
+          <span class="pe-gauge-title">${titleLabel}</span>
         </div>
         <div class="pe-gauge-track">
-          <div class="pe-gauge-median" style="left:${medPos.toFixed(1)}%;" title="Median ${pe.median}×"></div>
+          <div class="pe-gauge-median" style="left:${medPos.toFixed(1)}%;" title="Median ${pe.median.toFixed(1)}×"></div>
           <div class="pe-gauge-current ${isBelow ? "is-below" : "is-above"}" style="left:${curPos.toFixed(1)}%;" title="TTM P/E ${m.trailingPe.toFixed(1)}×"></div>
         </div>
-        <div class="pe-gauge-foot">
-          <span>Low <strong>${pe.low.toFixed(0)}×</strong></span>
-          <span>Med <strong>${pe.median.toFixed(0)}×</strong></span>
-          <span>High <strong>${pe.high.toFixed(0)}×</strong></span>
+        <div class="pe-gauge-scale">
+          <span class="pe-scale-low">${pe.low.toFixed(0)}×</span>
+          <span class="pe-scale-med" style="left:${medLabelPos.toFixed(1)}%;" title="Median P/E">${pe.median.toFixed(0)}×</span>
+          <span class="pe-scale-high">${pe.high.toFixed(0)}×</span>
         </div>
       </div>
     `;
@@ -653,8 +653,8 @@
       prevRev = revenue;
 
       const da = revenue * m.daShare;
-      const finance = revenue * m.finShare;
-      const otherIncome = revenue * m.othShare;
+      const finance = stock.pl.fy26.finance;
+      const otherIncome = stock.pl.fy26.otherIncome;
       const oneOffs = 0;
 
       let ebitda, ebitdaMarginPct, ebit, pbt, tax, netProfit, netMarginPct, opCosts;
@@ -1265,6 +1265,12 @@
           return (a.stock.fundamentals.rocePct - b.stock.fundamentals.rocePct) * dir;
         case "debt":
           return (a.stock.fundamentals.debtToEquity - b.stock.fundamentals.debtToEquity) * dir;
+        case "momentum":
+          return (a.scores.momentum - b.scores.momentum) * dir;
+        case "quality":
+          return (a.scores.quality - b.scores.quality) * dir;
+        case "value":
+          return (a.scores.value - b.scores.value) * dir;
         case "peg":
           return (a.scores.peg - b.scores.peg) * dir;
         case "guidance":
@@ -1453,7 +1459,9 @@
                     ${renderSortTh("name", "Company", false)}
                     ${renderSortTh("guidance", "Revenue guidance", true)}
                     ${renderSortTh("orderbook", "Order book", false)}
-                    <th>Scores</th>
+                    ${renderSortTh("momentum", "Momentum", true)}
+                    ${renderSortTh("quality", "Quality", true)}
+                    ${renderSortTh("value", "Value", true)}
                     ${renderSortTh("reliability", "Reliability", true)}
                     ${renderSortTh("pe", "TTM P/E", true)}
                     ${showMedianCol ? renderSortTh("median_pe", "Median P/E", true) : ""}
@@ -1496,12 +1504,14 @@
                         <td>
                           ${renderOrderBookCell(stock, m)}
                         </td>
-                        <td>
-                          <div class="mini-scores-strip" title="Momentum ${scores.momentum} · Quality ${scores.quality} · Value ${scores.value}">
-                            ${renderMiniScorePill("M", scores.momentum)}
-                            ${renderMiniScorePill("Q", scores.quality)}
-                            ${renderMiniScorePill("V", scores.value)}
-                          </div>
+                        <td class="is-num">
+                          <span class="score-col-pill ${scores.momentum >= 70 ? "is-good" : scores.momentum >= 45 ? "is-mid" : "is-low"}">${scores.momentum}</span>
+                        </td>
+                        <td class="is-num">
+                          <span class="score-col-pill ${scores.quality >= 70 ? "is-good" : scores.quality >= 45 ? "is-mid" : "is-low"}">${scores.quality}</span>
+                        </td>
+                        <td class="is-num">
+                          <span class="score-col-pill ${scores.value >= 70 ? "is-good" : scores.value >= 45 ? "is-mid" : "is-low"}">${scores.value}</span>
                         </td>
                         <td class="is-num">
                           <span class="pill ${relCls} mono">${rel}/100</span>
@@ -1903,6 +1913,9 @@
   function renderStockPage(stock) {
     const m = computeDerivedMetrics(stock);
     const scores = computeStockScores(stock, m);
+    const activeFc = calculateForecast(stock, getForecastModel(stock));
+    const fy29Col = activeFc[2];
+    const fy29Mult = stock.price > 0 && fy29Col.impliedPrice > 0 ? roundTo(fy29Col.impliedPrice / stock.price, 1) : null;
     const isSaved = state.savedSlugs.includes(stock.slug);
     const isForecastOpen = Boolean(state.forecastOpenBySlug[stock.slug]);
     const showFormula = Boolean(state.showFormulaBySlug[stock.slug]);
@@ -1986,8 +1999,8 @@
         </div>
         <div class="guide-tile tile-return">
           <span class="guide-tile-label">3Y price forecast</span>
-          <span class="guide-tile-val ${scores.fy29Cagr >= 0 ? "val-up" : "val-down"}">${scores.fy29Cagr !== null ? formatCagrDisplay(scores.fy29Cagr).text : "—"} <span class="val-unit">CAGR</span></span>
-          ${scores.fy29Multiple !== null ? `<span class="guide-tile-sub is-strong">${scores.fy29Multiple.toFixed(1)}× in 3 yrs (₹${formatInr(scores.fy29Price, 0)})</span>` : ""}
+          <span class="guide-tile-val ${fy29Col.priceCagr >= 0 ? "val-up" : "val-down"}" id="top-fy29-cagr">${fy29Col.priceCagr !== null ? formatCagrDisplay(fy29Col.priceCagr).text : "—"} <span class="val-unit">CAGR</span></span>
+          <span class="guide-tile-sub is-strong" id="top-fy29-mult">${fy29Mult !== null ? `${fy29Mult.toFixed(1)}× by FY29 (₹${formatInr(fy29Col.impliedPrice, 0)})` : ""}</span>
         </div>
         <div class="guide-tile tile-ind-g">
           <span class="guide-tile-label">Industry est. CAGR (3–5Y)</span>
@@ -2141,36 +2154,6 @@
     return "Carried";
   }
 
-  function renderForecastStudioTop(stock, fc) {
-    return `
-      <div class="forecast-studio-top">
-        <div class="studio-chart-side">
-          <div class="trajectory-head">
-            <span class="trajectory-title">Revenue trajectory (₹ Cr)</span>
-            <span class="trajectory-legend">
-              <span>Solid: Audited</span>
-              <span>Dashed: Live forecast</span>
-            </span>
-          </div>
-          <div id="trajectory-chart-slot">${renderRevenueCurveSvg(stock, fc, "pl-" + stock.slug)}</div>
-        </div>
-        <div class="return-summary-grid" aria-label="Live forecast price and forecast price CAGR">
-          ${fc.map((col, idx) => {
-            const c = formatCagrDisplay(col.priceCagr);
-            const cls = col.priceCagr === null ? "" : col.priceCagr >= 0 ? "cagr-up" : "cagr-down";
-            return `
-              <div class="return-tile">
-                <span class="return-tile-yr">${col.year} forecast</span>
-                <span class="return-tile-price" data-kpi-price="${idx}">₹${formatInr(col.impliedPrice, 0)}</span>
-                <span class="return-tile-cagr ${cls}" data-kpi-cagr="${idx}" ${c.title ? `title="${escapeHtml(c.title)}"` : ""}>${c.text} CAGR</span>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </div>
-    `;
-  }
-
   function renderPlAndForecastRegion(stock, isForecastOpen) {
     const m = computeDerivedMetrics(stock);
     const fy = stock.pl.fy26;
@@ -2229,7 +2212,6 @@
 
     return `
       ${isForecastOpen ? `
-        ${renderForecastStudioTop(stock, fc)}
         <div class="forecast-bar">
           <ul class="basis-legend" aria-label="Assumption source legend">${legendItems}</ul>
           <div class="margin-switch-wrap">
@@ -2489,12 +2471,18 @@
 
               <tr class="row-implied">
                 <td>Forecast price (₹)</td>
-                <td class="col-fy26">${formatInr(stock.price, 0)}</td>
+                <td class="col-fy26">₹${formatInr(stock.price, 0)}</td>
                 <td class="col-h1">—</td>
                 <td class="col-h1">—</td>
-                ${fc.map((col, idx) => `
-                  <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="impliedPrice-${idx}">${formatInr(col.impliedPrice, 0)}</td>
-                `).join("")}
+                ${fc.map((col, idx) => {
+                  const mult = stock.price > 0 && col.impliedPrice > 0 ? roundTo(col.impliedPrice / stock.price, 1) : null;
+                  return `
+                    <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}">
+                      <span class="payoff-price" data-fc-cell="impliedPrice-${idx}">₹${formatInr(col.impliedPrice, 0)}</span>
+                      ${mult !== null ? `<span class="payoff-mult" data-fc-mult="${idx}">${mult.toFixed(1)}×</span>` : ""}
+                    </td>
+                  `;
+                }).join("")}
               </tr>
 
               <tr class="row-cagr">
@@ -2503,9 +2491,9 @@
                 <td class="col-h1">—</td>
                 <td class="col-h1">—</td>
                 ${fc.map((col, idx) => {
-                  const cls = col.priceCagr === null ? "" : col.priceCagr >= 0 ? "cagr-up" : "cagr-down";
+                  const cls = col.priceCagr === null ? "" : col.priceCagr >= 0 ? "is-up" : "is-down";
                   const c = formatCagrDisplay(col.priceCagr);
-                  return `<td class="col-fc ${idx === 0 ? "col-fc-first" : ""} ${cls}" data-fc-cell="cagr-${idx}" ${c.title ? `title="${escapeHtml(c.title)}"` : ""}>${c.text}</td>`;
+                  return `<td class="col-fc ${idx === 0 ? "col-fc-first" : ""}"><span class="payoff-cagr-pill ${cls}" data-fc-cell="cagr-${idx}" ${c.title ? `title="${escapeHtml(c.title)}"` : ""}>${c.text}</span></td>`;
                 }).join("")}
               </tr>
             ` : ""}
@@ -2531,7 +2519,7 @@
           <details class="method-details" style="margin-top:0;">
             <summary>How this forecast is calculated</summary>
             <div class="method-body">
-              <p>Historical EBITDA excludes other income and one-offs. Forecast D&amp;A (${(m.daShare * 100).toFixed(2)}% of sales), Finance costs (${(m.finShare * 100).toFixed(2)}%), and Other income (${(m.othShare * 100).toFixed(2)}%) keep their FY26 share of revenue; tax rate stays at ${(m.fy26TaxRate * 100).toFixed(2)}%.</p>
+              <p>Historical EBITDA excludes other income and one-offs. Forecast D&amp;A keeps its FY26 share of sales (${(m.daShare * 100).toFixed(2)}%); Finance costs (₹${formatInr(fy.finance)} Cr) and Other income (₹${formatInr(fy.otherIncome)} Cr) are held at FY26 levels; tax rate stays at ${(m.fy26TaxRate * 100).toFixed(2)}%.</p>
               <p>EPS uses ${stock.sharesCr} Cr diluted shares${stock.ownerShareRatio < 1 ? ` and ${(stock.ownerShareRatio * 100).toFixed(1)}% owner share of consolidated PAT` : ""}. Forecast price = Forecast EPS × Exit P/E. Forecast price CAGR compounds from ${escapeHtml(activeSnapshotLabel)} to 31 March of each forecast year.</p>
               <div class="method-links">
                 <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer">Q2 FY27 transcript ${ICON_EXT}</a>
@@ -2573,7 +2561,12 @@
       setTxt("tax", formatInr(Math.round(col.tax)));
       setTxt("netProfit", formatInr(Math.round(col.netProfit)));
       setTxt("eps", col.eps.toFixed(2));
-      setTxt("impliedPrice", formatInr(col.impliedPrice, 0));
+      setTxt("impliedPrice", `₹${formatInr(col.impliedPrice, 0)}`);
+
+      const multEl = document.querySelector(`[data-fc-mult="${idx}"]`);
+      if (multEl && stock.price > 0) {
+        multEl.textContent = `${roundTo(col.impliedPrice / stock.price, 1).toFixed(1)}×`;
+      }
 
       if (model.marginMode === "net") setTxt("ebitdaMargin", `${col.ebitdaMarginPct.toFixed(2)}%`);
       else setTxt("netMargin", `${col.netMarginPct.toFixed(2)}%`);
@@ -2583,23 +2576,21 @@
       if (cagrEl) {
         cagrEl.textContent = c.text;
         if (c.title) cagrEl.title = c.title; else cagrEl.removeAttribute("title");
-        cagrEl.classList.remove("cagr-up", "cagr-down");
-        if (col.priceCagr !== null) cagrEl.classList.add(col.priceCagr >= 0 ? "cagr-up" : "cagr-down");
+        cagrEl.classList.remove("is-up", "is-down");
+        if (col.priceCagr !== null) cagrEl.classList.add(col.priceCagr >= 0 ? "is-up" : "is-down");
       }
 
-      const kpiPrice = document.querySelector(`[data-kpi-price="${idx}"]`);
-      if (kpiPrice) kpiPrice.textContent = `₹${formatInr(col.impliedPrice, 0)}`;
-      const kpiCagr = document.querySelector(`[data-kpi-cagr="${idx}"]`);
-      if (kpiCagr) {
-        kpiCagr.textContent = `${c.text} CAGR`;
-        if (c.title) kpiCagr.title = c.title; else kpiCagr.removeAttribute("title");
-        kpiCagr.classList.remove("cagr-up", "cagr-down");
-        if (col.priceCagr !== null) kpiCagr.classList.add(col.priceCagr >= 0 ? "cagr-up" : "cagr-down");
-      }
-      const kpiDelta = document.querySelector(`[data-kpi-delta="${idx}"]`);
-      if (kpiDelta) {
-        const deltaPct = stock.price > 0 ? ((col.impliedPrice - stock.price) / stock.price) * 100 : 0;
-        kpiDelta.textContent = `${deltaPct >= 0 ? "+" : ""}${Math.round(deltaPct)}% vs spot`;
+      if (idx === 2) {
+        const topCagr = document.getElementById("top-fy29-cagr");
+        if (topCagr) {
+          topCagr.innerHTML = `${c.text} <span class="val-unit">CAGR</span>`;
+          topCagr.classList.remove("val-up", "val-down");
+          topCagr.classList.add(col.priceCagr >= 0 ? "val-up" : "val-down");
+        }
+        const topMult = document.getElementById("top-fy29-mult");
+        if (topMult && stock.price > 0) {
+          topMult.textContent = `${roundTo(col.impliedPrice / stock.price, 1).toFixed(1)}× by FY29 (₹${formatInr(col.impliedPrice, 0)})`;
+        }
       }
 
       const colBasisEl = document.querySelector(`[data-col-basis-label="${idx}"]`);
@@ -2639,6 +2630,7 @@
     if (region) {
       region.innerHTML = renderPlAndForecastRegion(stock, isOpen);
       bindPlRegionEvents(stock);
+      updateForecastCellsInPlace(stock);
     }
   }
 

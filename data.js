@@ -120,8 +120,8 @@ const STOCKS = [
         { period: "FY24", guided: "+12–15%", actual: "+14.8%", delta: "Beat +1.3%", status: "beat" },
         { period: "FY25", guided: "+20–25%", actual: "+27.8%", delta: "Beat +5.3%", status: "beat" },
         { period: "FY26", guided: "+20–25%", actual: "+45.2%", delta: "Beat +22.7%", status: "beat" },
-        { period: "Q1 FY27", guided: "₹600+ Cr", actual: "₹640 Cr", delta: "Beat +6.7%", status: "beat" },
-        { period: "Q2 FY27", guided: "₹725+ Cr", actual: "₹841 Cr", delta: "Beat +16.0%", status: "beat" },
+        { period: "Q1 FY27", guided: "₹600 Cr", actual: "₹640 Cr", delta: "Beat +6.7%", status: "beat" },
+        { period: "Q2 FY27", guided: "₹725 Cr", actual: "₹841 Cr", delta: "Beat +16.0%", status: "beat" },
         { period: "FY27E", guided: "₹2,900–3,000 Cr", actual: "₹1,481 Cr H1", delta: "50.2% done", status: "progress", progressPct: 50.2 }
       ]
     },
@@ -289,7 +289,7 @@ const STOCKS = [
         { period: "FY24", guided: "+45–50%", actual: "+1.2%", delta: "Missed -46.3%", status: "miss" },
         { period: "FY25", guided: "+30–35%", actual: "+16.4%", delta: "Missed -16.1%", status: "miss" },
         { period: "FY26", guided: "+25–30%", actual: "+29.6%", delta: "Beat +2.1%", status: "beat" },
-        { period: "Q1 FY27", guided: "Strong ramp", actual: "₹361 Cr (+130%)", delta: "Beat", status: "beat" },
+        { period: "Q1 FY27", guided: "No guide", actual: "₹361 Cr (+130%)", delta: "—", status: "none" },
         { period: "Q2 FY27", guided: "24% EBITDA", actual: "₹407 Cr (24.4%)", delta: "Beat +0.4%", status: "beat" },
         { period: "FY27E", guided: "+80% (₹1,577 Cr)", actual: "₹768 Cr H1", delta: "48.7% done", status: "progress", progressPct: 48.7 }
       ]
@@ -456,9 +456,9 @@ const STOCKS = [
       periods: [
         { period: "FY24", guided: "+18–20%", actual: "+18.2%", delta: "Met", status: "met" },
         { period: "FY25", guided: "+15–20%", actual: "+18.2%", delta: "Beat +0.7%", status: "beat" },
-        { period: "FY26", guided: "Mid-teens+", actual: "+17.5%", delta: "Met", status: "met" },
-        { period: "Q1 FY27", guided: "Scaling skids", actual: "₹145 Cr (+73%)", delta: "Beat", status: "beat" },
-        { period: "Q2 FY27", guided: "₹200 Cr qtr", actual: "₹207 Cr (+87%)", delta: "Beat +3.5%", status: "beat" },
+        { period: "FY26", guided: "+15–18%", actual: "+17.5%", delta: "Met", status: "met" },
+        { period: "Q1 FY27", guided: "No guide", actual: "₹145 Cr (+73%)", delta: "—", status: "none" },
+        { period: "Q2 FY27", guided: "₹200 Cr", actual: "₹207 Cr (+87%)", delta: "Beat +3.5%", status: "beat" },
         { period: "FY27E", guided: "₹715–725 Cr", actual: "₹352 Cr H1", delta: "48.9% done", status: "progress", progressPct: 48.9 }
       ]
     },
@@ -626,7 +626,7 @@ const STOCKS = [
         { period: "FY24", guided: "Pre-IPO", actual: "₹2,782 Cr (+22%)", delta: "—", status: "none" },
         { period: "FY25", guided: "Pre-IPO", actual: "₹3,112 Cr (+12%)", delta: "—", status: "none" },
         { period: "FY26", guided: "₹3,900–4,100 Cr", actual: "₹4,221 Cr (+36%)", delta: "Beat +5.5%", status: "beat" },
-        { period: "Q1 FY27", guided: "STQC ramp", actual: "₹1,402 Cr (+89%)", delta: "Beat", status: "beat" },
+        { period: "Q1 FY27", guided: "No guide", actual: "₹1,402 Cr (+89%)", delta: "—", status: "none" },
         { period: "Q2 FY27", guided: "14–15% EBITDA", actual: "₹1,746 Cr (17.4%)", delta: "Beat +2.9%", status: "beat" },
         { period: "FY27E", guided: "₹6,500–6,800 Cr", actual: "₹3,148 Cr H1", delta: "47.3% done", status: "progress", progressPct: 47.3 }
       ]
@@ -794,8 +794,8 @@ const STOCKS = [
       periods: [
         { period: "FY24", guided: "+40–45%", actual: "+54.0%", delta: "Beat +11.5%", status: "beat" },
         { period: "FY25", guided: "+35–40%", actual: "+20.1%", delta: "Missed -17.4%", status: "miss" },
-        { period: "FY26", guided: "30% · ₹400 Cr EB", actual: "+27.2% · ₹546 Cr", delta: "Missed -2.8%", status: "mixed" },
-        { period: "Q1 FY27", guided: "+35%+ pace", actual: "₹1,589 Cr (+68%)", delta: "Beat", status: "beat" },
+        { period: "FY26", guided: "+30%", actual: "+27.2%", delta: "Missed -2.8%", status: "miss" },
+        { period: "Q1 FY27", guided: "No guide", actual: "₹1,589 Cr (+68%)", delta: "—", status: "none" },
         { period: "Q2 FY27", guided: "10% EBITDA", actual: "₹1,990 Cr (9.7%)", delta: "Met -0.3%", status: "met" },
         { period: "FY27E", guided: "+40–45% (₹6,867 Cr)", actual: "₹3,579 Cr H1", delta: "52.1% done", status: "progress", progressPct: 52.1 }
       ]
@@ -962,8 +962,8 @@ const STOCKS = [
       periods: [
         { period: "FY24", guided: "+10–15%", actual: "-8.3%", delta: "Missed -20.8%", status: "miss" },
         { period: "FY25", guided: "+18–22%", actual: "+26.6%", delta: "Beat +6.6%", status: "beat" },
-        { period: "FY26", guided: "40%", actual: "+46.0%", delta: "Beat +6.0%", status: "beat" },
-        { period: "Q1 FY27", guided: "26–30% pace", actual: "₹484 Cr (+50%)", delta: "Beat", status: "beat" },
+        { period: "FY26", guided: "+40%", actual: "+46.0%", delta: "Beat +6.0%", status: "beat" },
+        { period: "Q1 FY27", guided: "No guide", actual: "₹484 Cr (+50%)", delta: "—", status: "none" },
         { period: "Q2 FY27", guided: "33–35% GM", actual: "₹525 Cr (34.1%)", delta: "Met", status: "met" },
         { period: "FY27E", guided: "₹2,084 Cr (+30%)", actual: "₹1,009 Cr H1", delta: "48.4% done", status: "progress", progressPct: 48.4 }
       ]
@@ -1131,8 +1131,8 @@ const STOCKS = [
         { period: "FY24", guided: "+50–55%", actual: "+60.3%", delta: "Beat +7.8%", status: "beat" },
         { period: "FY25", guided: "+60%", actual: "+50.8%", delta: "Missed -9.2%", status: "miss" },
         { period: "FY26", guided: "₹4,500 Cr", actual: "₹3,626 Cr (+33%)", delta: "Missed -19.4%", status: "miss" },
-        { period: "Q1 FY27", guided: "+35%+ ramp", actual: "₹946 Cr (+40%)", delta: "Beat +5.0%", status: "beat" },
-        { period: "Q2 FY27", guided: "Meter pause", actual: "₹953 Cr (+4%)", delta: "Missed", status: "miss" },
+        { period: "Q1 FY27", guided: "No guide", actual: "₹946 Cr (+40%)", delta: "—", status: "none" },
+        { period: "Q2 FY27", guided: "No guide", actual: "₹953 Cr (+4%)", delta: "—", status: "none" },
         { period: "FY27E", guided: "30%+ (₹4,714 Cr)", actual: "₹1,899 Cr H1", delta: "40.3% done", status: "progress", progressPct: 40.3 }
       ]
     },
@@ -1296,11 +1296,11 @@ const STOCKS = [
       reliabilityScore: 66,
       reliabilityLabel: "Moderate",
       periods: [
-        { period: "FY24", guided: "₹400+ Cr", actual: "₹440 Cr (+101%)", delta: "Beat +10.0%", status: "beat" },
+        { period: "FY24", guided: "₹400 Cr", actual: "₹440 Cr (+101%)", delta: "Beat +10.0%", status: "beat" },
         { period: "FY25", guided: "₹900 Cr", actual: "₹974 Cr (+121%)", delta: "Beat +8.2%", status: "beat" },
-        { period: "FY26", guided: "Growth base", actual: "₹688 Cr (-29%)", delta: "Missed", status: "miss" },
-        { period: "Q1 FY27", guided: "Gradual start", actual: "₹142 Cr (-10%)", delta: "Missed", status: "miss" },
-        { period: "Q2 FY27", guided: "Drone ramp", actual: "₹345 Cr (+99%)", delta: "Beat", status: "beat" },
+        { period: "FY26", guided: "No guide", actual: "₹688 Cr (-29%)", delta: "—", status: "none" },
+        { period: "Q1 FY27", guided: "No guide", actual: "₹142 Cr (-10%)", delta: "—", status: "none" },
+        { period: "Q2 FY27", guided: "No guide", actual: "₹345 Cr (+99%)", delta: "—", status: "none" },
         { period: "FY27E", guided: "₹1,200–1,300 Cr", actual: "₹487 Cr H1", delta: "39.0% done", status: "progress", progressPct: 39.0 }
       ]
     },
@@ -1465,11 +1465,11 @@ const STOCKS = [
       reliabilityScore: 64,
       reliabilityLabel: "Moderate",
       periods: [
-        { period: "FY24", guided: "Turnaround", actual: "₹1,291 Cr (-7%)", delta: "Missed", status: "miss" },
+        { period: "FY24", guided: "No guide", actual: "₹1,291 Cr (-7%)", delta: "—", status: "none" },
         { period: "FY25", guided: "₹2,000 Cr", actual: "₹2,017 Cr (+56%)", delta: "Beat +0.9%", status: "beat" },
         { period: "FY26", guided: "₹3,500 Cr", actual: "₹2,507 Cr (+24%)", delta: "Missed -28.4%", status: "miss" },
         { period: "Q1 FY27", guided: "16% EBITDA", actual: "₹572 Cr (16.3%)", delta: "Met +0.3%", status: "met" },
-        { period: "Q2 FY27", guided: "H1 ramp", actual: "₹739 Cr (+61%)", delta: "Beat", status: "beat" },
+        { period: "Q2 FY27", guided: "No guide", actual: "₹739 Cr (+61%)", delta: "—", status: "none" },
         { period: "FY27E", guided: "₹3,200 Cr (+28%)", actual: "₹1,311 Cr H1", delta: "41.0% done", status: "progress", progressPct: 41.0 }
       ]
     },
@@ -1636,7 +1636,7 @@ const STOCKS = [
         { period: "FY24", guided: "11–13% W&C EB", actual: "13.8% · +28% rev", delta: "Beat +0.8%", status: "beat" },
         { period: "FY25", guided: "11–13% W&C EB", actual: "13.2% · +24% rev", delta: "Beat +0.2%", status: "beat" },
         { period: "FY26", guided: "11–13% W&C EB", actual: "13.9% · +29% rev", delta: "Beat +0.9%", status: "beat" },
-        { period: "Q1 FY27", guided: "1.5–2× FMEG", actual: "₹8,210 Cr (+39%)", delta: "Beat", status: "beat" },
+        { period: "Q1 FY27", guided: "No guide", actual: "₹8,210 Cr (+39%)", delta: "—", status: "none" },
         { period: "Q2 FY27", guided: "11–13% W&C EB", actual: "₹9,899 Cr (14.4%)", delta: "Beat +1.4%", status: "beat" },
         { period: "FY27E", guided: "No rev guide", actual: "₹18,109 Cr H1", delta: "+46.2% YoY", status: "progress", progressPct: 62.7 }
       ]
