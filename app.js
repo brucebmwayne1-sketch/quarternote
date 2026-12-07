@@ -51,10 +51,10 @@
     onlyBelowMed: false,
     onlyZeroPledge: false,
     onlyLowDebt: false,
-    onlyHighChecks: false,
     compareSlugs: ["td-power-systems", "zen-technologies"],
     compareHalfGrowth: false,
     compareMedianPe: false,
+    compareExtraMetrics: [], // optional user-added metrics: 'momentum' | 'quality' | 'value' | 'peg' | 'roe' | 'roce' | 'debt' | 'pushback'
     savedSlugs: loadSaved(),
     thesisBySlug: loadThesisMap(),
     forecastOpenBySlug: {},
@@ -65,12 +65,15 @@
   };
 
   let spotlightTimer = null;
+  let leaderboardTimer = null;
+  let exploreTimer = null;
   let spotlightPaused = false;
+  let leaderboardPaused = false;
+  let explorePaused = false;
   function clearSpotlightTimer() {
-    if (spotlightTimer) {
-      clearInterval(spotlightTimer);
-      spotlightTimer = null;
-    }
+    if (spotlightTimer) { clearInterval(spotlightTimer); spotlightTimer = null; }
+    if (leaderboardTimer) { clearInterval(leaderboardTimer); leaderboardTimer = null; }
+    if (exploreTimer) { clearInterval(exploreTimer); exploreTimer = null; }
   }
 
   function loadSaved() {
@@ -1418,7 +1421,8 @@
     const relCls = rel >= 80 ? "is-good" : rel >= 60 ? "is-mid" : "is-low";
 
     return `
-      <div>
+      <div class="spot-progress-bar" aria-hidden="true"><div class="spot-progress-fill" key="${stock.slug}"></div></div>
+      <div class="spot-anim-body">
         <div class="stage-top-bar">
           <div class="stage-company-meta">
             <span class="pill ${pillClass}">${escapeHtml(stock.guidance.statusLabel)}</span>
@@ -1446,42 +1450,42 @@
           ${renderMiniScorePill("Value", scores.value)}
           <span class="mscore-pill ${relCls}">Reliability ${rel}</span>
         </div>
-      </div>
 
-      <div class="stage-chart-panel">
-        <div class="stage-chart-head stage-chart-head-end">
-          <div class="mini-toggle" role="group" aria-label="Test exit multiple on spotlight">
-            <button type="button" class="mini-toggle-btn ${state.spotlightPeMode === "current" ? "is-active" : ""}" data-spot-pe="current">Current ${m.trailingPe.toFixed(1)}×</button>
-            <button type="button" class="mini-toggle-btn ${state.spotlightPeMode === "median" ? "is-active" : ""}" data-spot-pe="median">Median ${stock.peHistory.median.toFixed(1)}×</button>
+        <div class="stage-chart-panel" style="margin-top:14px;">
+          <div class="stage-chart-head stage-chart-head-end">
+            <div class="mini-toggle" role="group" aria-label="Test exit multiple on spotlight">
+              <button type="button" class="mini-toggle-btn ${state.spotlightPeMode === "current" ? "is-active" : ""}" data-spot-pe="current">Current ${m.trailingPe.toFixed(1)}×</button>
+              <button type="button" class="mini-toggle-btn ${state.spotlightPeMode === "median" ? "is-active" : ""}" data-spot-pe="median">Median ${stock.peHistory.median.toFixed(1)}×</button>
+            </div>
+          </div>
+
+          ${renderRevenueCurveSvg(stock, fc, "spot-" + stock.slug)}
+
+          <div class="stage-outcomes">
+            <div>
+              <span class="outcome-label">${stock.guidance.status === "none" ? "5Y sales CAGR" : "Revenue guidance"}</span>
+              <span class="outcome-val">${escapeHtml(stock.guidance.status === "none" ? m.histCagr.cagrPct.toFixed(0) + "%" : formatGuidanceMidpoint(stock))}</span>
+            </div>
+            <div>
+              <span class="outcome-label">FY29E forecast @ ${activePe.toFixed(1)}×</span>
+              <span class="outcome-val">₹${formatInr(fy29.impliedPrice, 0)}</span>
+            </div>
+            <div>
+              <span class="outcome-label">FY29E return CAGR</span>
+              <span class="outcome-val ${fy29.priceCagr >= 0 ? "cagr-up" : "cagr-down"}">${fy29Cagr.text}</span>
+            </div>
           </div>
         </div>
 
-        ${renderRevenueCurveSvg(stock, fc, "spot-" + stock.slug)}
-
-        <div class="stage-outcomes">
-          <div>
-            <span class="outcome-label">${stock.guidance.status === "none" ? "5Y sales CAGR" : "Revenue guidance"}</span>
-            <span class="outcome-val">${escapeHtml(stock.guidance.status === "none" ? m.histCagr.cagrPct.toFixed(0) + "%" : formatGuidanceMidpoint(stock))}</span>
+        <div class="stage-actions" style="margin-top:14px;">
+          <div class="stage-cta-group">
+            <a class="btn btn-primary" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Open full P&amp;L forecast</a>
           </div>
-          <div>
-            <span class="outcome-label">FY29E forecast @ ${activePe.toFixed(1)}×</span>
-            <span class="outcome-val">₹${formatInr(fy29.impliedPrice, 0)}</span>
+          <div class="stage-dots" role="tablist" aria-label="Jump to featured company">
+            ${showcase.map((s) => `
+              <button type="button" class="stage-dot ${s.slug === stock.slug ? "is-active" : ""}" data-spot-select="${s.slug}" aria-label="${escapeHtml(s.name)}" title="${escapeHtml(s.name)}"></button>
+            `).join("")}
           </div>
-          <div>
-            <span class="outcome-label">FY29E return CAGR</span>
-            <span class="outcome-val ${fy29.priceCagr >= 0 ? "cagr-up" : "cagr-down"}">${fy29Cagr.text}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="stage-actions">
-        <div class="stage-cta-group">
-          <a class="btn btn-primary" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Open full P&amp;L forecast</a>
-        </div>
-        <div class="stage-dots" role="tablist" aria-label="Jump to featured company">
-          ${showcase.map((s) => `
-            <button type="button" class="stage-dot ${s.slug === stock.slug ? "is-active" : ""}" data-spot-select="${s.slug}" aria-label="${escapeHtml(s.name)}" title="${escapeHtml(s.name)}"></button>
-          `).join("")}
         </div>
       </div>
     `;
@@ -1491,39 +1495,34 @@
     const slides = [
       {
         title: "Highest revenue guidance",
-        metricLabel: "FY27 rev. guide",
+        colRight: "FY27 rev. guidance",
         rows: STOCKS.filter((s) => s.guidance.status !== "none")
           .sort((a, b) => (b.guidance.sortGrowthPct ?? 0) - (a.guidance.sortGrowthPct ?? 0))
           .slice(0, 8)
-          .map((s) => {
-            const m = computeDerivedMetrics(s);
-            return {
-              stock: s,
-              sub: s.guidance.statusLabel,
-              val: formatGuidanceMidpoint(s),
-              valCls: "is-up",
-              meta: `${m.trailingPe.toFixed(1)}× P/E`
-            };
-          })
+          .map((s) => ({
+            stock: s,
+            val: formatGuidanceMidpoint(s),
+            valCls: "is-up",
+            meta: ""
+          }))
       },
       {
         title: "Biggest order books",
-        metricLabel: "Order book / TTM sales",
+        colRight: "Order book",
         rows: STOCKS.map((s) => ({ s, m: computeDerivedMetrics(s) }))
           .filter((x) => x.s.orderBook && x.s.orderBook.hasOrderBook && x.m.orderBookCoverage !== null)
           .sort((a, b) => b.m.orderBookCoverage - a.m.orderBookCoverage)
           .slice(0, 8)
           .map(({ s, m }) => ({
             stock: s,
-            sub: `₹${formatInr(s.orderBook.amountCr)} Cr`,
-            val: `${m.orderBookCoverage.toFixed(1)}× TTM`,
+            val: `₹${formatInr(s.orderBook.amountCr)} Cr`,
             valCls: "is-blue",
-            meta: `${m.trailingPe.toFixed(1)}× P/E`
+            meta: `${m.orderBookCoverage.toFixed(1)}× TTM sales`
           }))
       },
       {
         title: "Highest Congrats Index",
-        metricLabel: "Analyst congrats (Q2)",
+        colRight: "Congrats Index",
         rows: [...STOCKS]
           .sort((a, b) => (b.concallIndex?.congrats ?? 0) - (a.concallIndex?.congrats ?? 0))
           .slice(0, 8)
@@ -1531,29 +1530,25 @@
             const cg = s.concallIndex?.congrats ?? 0;
             return {
               stock: s,
-              sub: s.guidance.status === "none" ? "No annual guide" : `${formatGuidanceMidpoint(s)} guide`,
               val: `${cg}`,
               valCls: cg >= 5 ? "is-up" : cg >= 2 ? "is-warn" : "is-neutral",
-              meta: `Rel ${s.guidanceHistory.reliabilityScore}`
+              meta: s.guidance.status === "none" ? "" : `${formatGuidanceMidpoint(s)} guide`
             };
           })
       },
       {
         title: "Most reliable guidance",
-        metricLabel: "Delivery reliability",
+        colRight: "Reliability score",
         rows: [...STOCKS]
           .sort((a, b) => b.guidanceHistory.reliabilityScore - a.guidanceHistory.reliabilityScore)
           .slice(0, 8)
           .map((s) => {
-            const m = computeDerivedMetrics(s);
-            const sc = computeStockScores(s, m);
             const rel = s.guidanceHistory.reliabilityScore;
             return {
               stock: s,
-              sub: `M ${sc.momentum} · Q ${sc.quality} · V ${sc.value}`,
               val: `${rel}/100`,
               valCls: rel >= 80 ? "is-up" : "is-neutral",
-              meta: s.guidance.status === "none" ? "No guide" : `${formatGuidanceMidpoint(s)} guide`
+              meta: ""
             };
           })
       }
@@ -1565,41 +1560,41 @@
   function renderLeaderboardRail(spotlightSlug) {
     const lb = getLeaderboardConfig(state.leaderboardIdx);
     return `
-      <div class="rail-header">
-        <div>
-          <h2 class="rail-title">${escapeHtml(lb.title)}</h2>
-          <span class="rail-sub">${escapeHtml(lb.metricLabel)}</span>
+      <div class="rail-anim-body">
+        <div class="rail-header">
+          <h2 class="rail-title-big">${escapeHtml(lb.title)}</h2>
+          <div class="rail-nav">
+            <button type="button" class="rail-nav-btn" data-lb-step="-1" aria-label="Previous leaderboard">‹</button>
+            <button type="button" class="rail-nav-btn" data-lb-step="1" aria-label="Next leaderboard">›</button>
+          </div>
         </div>
-        <div class="rail-nav">
-          <button type="button" class="rail-nav-btn" data-lb-step="-1" aria-label="Previous leaderboard">‹</button>
-          <button type="button" class="rail-nav-btn" data-lb-step="1" aria-label="Next leaderboard">›</button>
+        <div class="rail-col-bar">
+          <span>Company</span>
+          <span>${escapeHtml(lb.colRight)}</span>
         </div>
-      </div>
-      <div class="signal-list">
-        ${lb.rows.map((r, i) => {
-          const isSel = r.stock.slug === spotlightSlug;
-          return `
-            <button type="button" class="signal-row lb-row ${isSel ? "is-selected" : ""}" data-spot-select="${r.stock.slug}">
-              <span class="lb-rank">${i + 1}</span>
-              <div style="min-width:0;">
-                <span class="signal-name">${escapeHtml(r.stock.name)}</span>
-                <span class="signal-sub">${escapeHtml(r.sub)}</span>
-              </div>
-              <div class="signal-right">
-                <span class="signal-guide ${r.valCls}">${escapeHtml(r.val)}</span>
-                <span class="signal-pe">${escapeHtml(r.meta)}</span>
-              </div>
-            </button>
-          `;
-        }).join("")}
-      </div>
-      <div class="rail-foot">
-        <div class="rail-dots" role="tablist" aria-label="Switch leaderboard">
-          ${Array.from({ length: lb.total }, (_, i) => `
-            <button type="button" class="rail-dot ${i === lb.idx ? "is-active" : ""}" data-lb-idx="${i}" aria-label="Leaderboard ${i + 1}"></button>
-          `).join("")}
+        <div class="signal-list">
+          ${lb.rows.map((r, i) => {
+            const isSel = r.stock.slug === spotlightSlug;
+            return `
+              <button type="button" class="signal-row lb-row ${isSel ? "is-active-spot" : ""}" data-spot-select="${r.stock.slug}">
+                <span class="lb-rank">${i + 1}</span>
+                <span class="signal-name lb-name-big">${escapeHtml(r.stock.name)}</span>
+                <div class="signal-right">
+                  <span class="signal-guide lb-val-big ${r.valCls}">${escapeHtml(r.val)}</span>
+                  ${r.meta ? `<span class="signal-pe">${escapeHtml(r.meta)}</span>` : ""}
+                </div>
+              </button>
+            `;
+          }).join("")}
         </div>
-        <button type="button" class="rail-next-link" data-lb-step="1">Next →</button>
+        <div class="rail-foot">
+          <div class="rail-dots" role="tablist" aria-label="Switch leaderboard">
+            ${Array.from({ length: lb.total }, (_, i) => `
+              <button type="button" class="rail-dot ${i === lb.idx ? "is-active" : ""}" data-lb-idx="${i}" aria-label="Leaderboard ${i + 1}"></button>
+            `).join("")}
+          </div>
+          <button type="button" class="rail-next-link" data-lb-step="1">Next →</button>
+        </div>
       </div>
     `;
   }
@@ -1640,7 +1635,7 @@
         </aside>
       </section>
 
-      <section aria-label="Explore Q2 FY27 coverage">
+      <section id="explore-section" aria-label="Explore Q2 FY27 coverage">
         <div class="section-bar">
           <h2 class="section-title">Explore the quarter</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1649,7 +1644,7 @@
           </div>
         </div>
 
-        <div class="chip-row" role="tablist" aria-label="Discovery themes">
+        <div class="chip-row" id="explore-chips" role="tablist" aria-label="Discovery themes">
           ${DISCOVERY_THEMES.map((t) => `
             <button
               type="button"
@@ -1661,7 +1656,7 @@
           `).join("")}
         </div>
 
-        <div class="coverage-grid">
+        <div class="coverage-grid explore-anim" id="explore-grid">
           ${filteredStocks.map((stock) => renderCoverageCell(stock)).join("")}
         </div>
       </section>
@@ -1753,8 +1748,32 @@
       bindSpotlightLeftEvents();
     }
     document.querySelectorAll("#discover-leaderboard [data-spot-select]").forEach((b) => {
-      b.classList.toggle("is-selected", b.dataset.spotSelect === slug);
+      b.classList.toggle("is-active-spot", b.dataset.spotSelect === slug);
     });
+  }
+
+  function updateExploreThemeInPlace(themeId) {
+    state.discoverTheme = themeId;
+    const grid = document.getElementById("explore-grid");
+    if (!grid) return;
+    const filtered = STOCKS.filter((s) => {
+      const m = computeDerivedMetrics(s);
+      if (themeId === "all") return true;
+      if (themeId === "guided") return s.guidance.status !== "none";
+      if (themeId === "below-median") return m.peVsMedianPct < 0;
+      if (themeId === "order-giants") return (m.orderBookCoverage !== null && m.orderBookCoverage >= 1.5) || s.themes.includes("order-giants");
+      return s.themes.includes(themeId);
+    });
+    document.querySelectorAll("[data-discover-theme]").forEach((b) => {
+      const active = b.dataset.discoverTheme === themeId;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    grid.classList.remove("explore-anim");
+    void grid.offsetWidth;
+    grid.innerHTML = filtered.map((s) => renderCoverageCell(s)).join("");
+    grid.classList.add("explore-anim");
+    bindSaveButtons();
   }
 
   function bindLeaderboardEvents() {
@@ -1784,34 +1803,63 @@
   function startSpotlightRotation() {
     clearSpotlightTimer();
     spotlightPaused = false;
+    leaderboardPaused = false;
+    explorePaused = false;
     const showcase = getShowcaseStocks();
-    if (showcase.length <= 1) return;
-    spotlightTimer = setInterval(() => {
-      if (spotlightPaused) return;
+    if (showcase.length > 1) {
+      spotlightTimer = setInterval(() => {
+        if (spotlightPaused) return;
+        if (parseRoute().view !== "discover") { clearSpotlightTimer(); return; }
+        const curIdx = showcase.findIndex((s) => s.slug === state.spotlightSlug);
+        const next = showcase[(curIdx + 1) % showcase.length];
+        if (next) updateSpotlightStock(next.slug);
+      }, 6500);
+    }
+    leaderboardTimer = setInterval(() => {
+      if (leaderboardPaused) return;
       if (parseRoute().view !== "discover") { clearSpotlightTimer(); return; }
-      const curIdx = showcase.findIndex((s) => s.slug === state.spotlightSlug);
-      const next = showcase[(curIdx + 1) % showcase.length];
-      if (next) updateSpotlightStock(next.slug);
-    }, 6500);
+      const rail = document.getElementById("discover-leaderboard");
+      if (!rail) return;
+      state.leaderboardIdx = (state.leaderboardIdx + 1) % 4;
+      rail.innerHTML = renderLeaderboardRail(state.spotlightSlug);
+      bindLeaderboardEvents();
+    }, 9000);
+    exploreTimer = setInterval(() => {
+      if (explorePaused) return;
+      if (parseRoute().view !== "discover") { clearSpotlightTimer(); return; }
+      const cur = DISCOVERY_THEMES.findIndex((t) => t.id === state.discoverTheme);
+      const next = DISCOVERY_THEMES[((cur >= 0 ? cur : 0) + 1) % DISCOVERY_THEMES.length];
+      if (next) updateExploreThemeInPlace(next.id);
+    }, 10000);
   }
 
   function bindDiscoverEvents() {
     bindLeaderboardEvents();
     bindSpotlightLeftEvents();
 
-    const stage = document.getElementById("spotlight-stage");
-    if (stage) {
-      stage.addEventListener("mouseenter", () => { spotlightPaused = true; });
-      stage.addEventListener("mouseleave", () => { spotlightPaused = false; });
-      stage.addEventListener("focusin", () => { spotlightPaused = true; });
-      stage.addEventListener("focusout", () => { spotlightPaused = false; });
+    const left = document.getElementById("spotlight-left");
+    if (left) {
+      left.addEventListener("mouseenter", () => { spotlightPaused = true; });
+      left.addEventListener("mouseleave", () => { spotlightPaused = false; });
+      left.addEventListener("focusin", () => { spotlightPaused = true; });
+      left.addEventListener("focusout", () => { spotlightPaused = false; });
+    }
+    const rail = document.getElementById("discover-leaderboard");
+    if (rail) {
+      rail.addEventListener("mouseenter", () => { leaderboardPaused = true; });
+      rail.addEventListener("mouseleave", () => { leaderboardPaused = false; });
+    }
+    const expSec = document.getElementById("explore-section");
+    if (expSec) {
+      expSec.addEventListener("mouseenter", () => { explorePaused = true; });
+      expSec.addEventListener("mouseleave", () => { explorePaused = false; });
     }
     startSpotlightRotation();
 
     document.querySelectorAll("[data-discover-theme]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.discoverTheme = btn.dataset.discoverTheme;
-        render();
+        explorePaused = true;
+        updateExploreThemeInPlace(btn.dataset.discoverTheme);
       });
     });
 
@@ -1868,12 +1916,11 @@
     if (state.onlyBelowMed) tags.push({ key: "onlyBelowMed", label: "Below median P/E" });
     if (state.onlyZeroPledge) tags.push({ key: "onlyZeroPledge", label: "0% pledge" });
     if (state.onlyLowDebt) tags.push({ key: "onlyLowDebt", label: "Debt / Eq ≤ 0.2" });
-    if (state.onlyHighChecks) tags.push({ key: "onlyHighChecks", label: "3/4+ Quick checks" });
     return tags;
   }
 
   function clearSingleFilter(key) {
-    if (key === "onlyBelowMed" || key === "onlyZeroPledge" || key === "onlyLowDebt" || key === "onlyHighChecks") {
+    if (key === "onlyBelowMed" || key === "onlyZeroPledge" || key === "onlyLowDebt") {
       state[key] = false;
     } else if (key in state) {
       state[key] = "";
@@ -1893,7 +1940,6 @@
     state.onlyBelowMed = false;
     state.onlyZeroPledge = false;
     state.onlyLowDebt = false;
-    state.onlyHighChecks = false;
   }
 
   function getFilteredSortedStocks() {
@@ -1954,9 +2000,6 @@
     }
     if (state.onlyLowDebt) {
       list = list.filter((item) => item.stock.fundamentals.debtToEquity <= 0.2);
-    }
-    if (state.onlyHighChecks) {
-      list = list.filter((item) => computeFourChecks(item.stock, item.m, item.scores).passCount >= 3);
     }
 
     const dir = state.screenerSortDir === "asc" ? 1 : -1;
@@ -2160,7 +2203,6 @@
 
           <div class="filter-panel-foot">
             <div class="filter-toggles-row">
-              <button type="button" class="chip ${state.onlyHighChecks ? "is-active" : ""}" data-bool-filter="onlyHighChecks">3/4+ Quick checks</button>
               <button type="button" class="chip ${state.onlyBelowMed ? "is-active" : ""}" data-bool-filter="onlyBelowMed">Below median P/E (+ col)</button>
               <button type="button" class="chip ${state.onlyLowDebt ? "is-active" : ""}" data-bool-filter="onlyLowDebt">Debt / Eq ≤ 0.2 (+ col)</button>
               <button type="button" class="chip ${state.onlyZeroPledge ? "is-active" : ""}" data-bool-filter="onlyZeroPledge">0% pledge</button>
@@ -2604,104 +2646,157 @@
     return vals.map((v) => typeof v === "number" && Number.isFinite(v) && Math.abs(v - best) < 1e-6);
   }
 
+  const EXTRA_FACEOFF_METRICS = [
+    {
+      key: "momentum",
+      label: "Momentum Score",
+      getter: (e) => e.scores.momentum,
+      higherIsBetter: true,
+      render: (e) => `<span class="score-col-pill ${e.scores.momentum >= 70 ? "is-good" : e.scores.momentum >= 45 ? "is-mid" : "is-low"}">${e.scores.momentum}</span>`
+    },
+    {
+      key: "quality",
+      label: "Quality Score",
+      getter: (e) => e.scores.quality,
+      higherIsBetter: true,
+      render: (e) => `<span class="score-col-pill ${e.scores.quality >= 70 ? "is-good" : e.scores.quality >= 45 ? "is-mid" : "is-low"}">${e.scores.quality}</span>`
+    },
+    {
+      key: "value",
+      label: "Value Score",
+      getter: (e) => e.scores.value,
+      higherIsBetter: true,
+      render: (e) => `<span class="score-col-pill ${e.scores.value >= 70 ? "is-good" : e.scores.value >= 45 ? "is-mid" : "is-low"}">${e.scores.value}</span>`
+    },
+    {
+      key: "peg",
+      label: "3Y PEG",
+      getter: (e) => e.scores.peg,
+      higherIsBetter: false,
+      render: (e) => `<strong class="fo-val">${e.scores.peg.toFixed(2)}×</strong>`
+    },
+    {
+      key: "roe",
+      label: "ROE",
+      getter: (e) => e.stock.fundamentals.roePct,
+      higherIsBetter: true,
+      render: (e) => `<strong class="fo-val">${e.stock.fundamentals.roePct.toFixed(1)}%</strong>`
+    },
+    {
+      key: "roce",
+      label: "ROCE",
+      getter: (e) => e.stock.fundamentals.rocePct,
+      higherIsBetter: true,
+      render: (e) => `<strong class="fo-val">${e.stock.fundamentals.rocePct.toFixed(1)}%</strong>`
+    },
+    {
+      key: "debt",
+      label: "Debt / Equity",
+      getter: (e) => e.stock.fundamentals.debtToEquity,
+      higherIsBetter: false,
+      render: (e) => `<strong class="fo-val">${e.stock.fundamentals.debtToEquity.toFixed(2)}</strong>`
+    },
+    {
+      key: "pushback",
+      label: "Concall Pushback",
+      getter: (e) => e.pushback,
+      higherIsBetter: false,
+      render: (e) => `<span class="skeptic-level-pill ${e.pushback <= 4 ? "is-low" : e.pushback <= 6 ? "is-mid" : "is-high"}">Pushback ${e.pushback}</span>`
+    }
+  ];
+
   function renderComparePage() {
     const slugs = (state.compareSlugs || []).filter((s) => Boolean(getStockBySlug(s)));
     const activeSlugs = slugs.length >= 2 ? slugs.slice(0, 3) : ["td-power-systems", "zen-technologies"];
     state.compareSlugs = activeSlugs;
     const evals = activeSlugs.map((sl) => evaluateCompareStock(getStockBySlug(sl)));
 
-    const rows = [
+    const baseRows = [
+      {
+        label: "FY27 revenue guidance",
+        winners: findWinners(evals, (e) => e.stock.guidance.sortGrowthPct ?? -1, true),
+        render: (e) => {
+          const g = e.stock.guidance.status === "none" ? "No guide" : formatGuidanceMidpoint(e.stock);
+          return `<strong class="fo-big ${e.stock.guidance.status === "none" ? "" : "cagr-up"}">${escapeHtml(g)}</strong>`;
+        }
+      },
       {
         label: "3Y return forecast",
-        sub: state.compareHalfGrowth || state.compareMedianPe ? "Under active stress test" : "At current P/E & guidance",
         winners: findWinners(evals, (e) => e.fy29.priceCagr, true),
         render: (e) => {
           const c = formatCagrDisplay(e.fy29.priceCagr);
           const cls = e.fy29.priceCagr >= 0 ? "cagr-up" : "cagr-down";
-          return `<strong class="fo-big ${cls}">${c.text}/yr</strong><span class="fo-sub">₹${formatInr(e.fy29.impliedPrice, 0)} (${e.fy29Mult.toFixed(1)}×)</span>`;
-        }
-      },
-      {
-        label: "If growth halves",
-        sub: "Safe-case FY29 outcome",
-        winners: findWinners(evals, (e) => e.rr.bearRetPct, true),
-        render: (e) => {
-          const cls = e.rr.bearRetPct >= 0 ? "cagr-up" : "cagr-down";
-          return `<strong class="fo-val ${cls}">${e.rr.bearRetPct >= 0 ? "+" : ""}${e.rr.bearRetPct}%</strong><span class="fo-sub">₹${formatInr(e.rr.bearPrice, 0)} @ ${e.rr.safePe}× P/E</span>`;
-        }
-      },
-      {
-        label: "FY27 revenue guide",
-        sub: "Management outlook",
-        winners: findWinners(evals, (e) => e.stock.guidance.sortGrowthPct ?? -1, true),
-        render: (e) => {
-          const g = e.stock.guidance.status === "none" ? "No guide" : formatGuidanceMidpoint(e.stock);
-          return `<strong class="fo-val">${escapeHtml(g)}</strong><span class="fo-sub">${escapeHtml(e.stock.guidance.statusLabel)}</span>`;
+          return `<strong class="fo-big ${cls}">${c.text}</strong>`;
         }
       },
       {
         label: "FY27 target progress",
-        sub: "Done in H1 vs target",
         winners: findWinners(evals, (e) => e.donePct ?? -1, true),
         render: (e) => {
-          if (e.donePct === null) return `<strong class="fo-val">NA</strong><span class="fo-sub">No annual target</span>`;
-          const tag = e.donePct >= 46 ? "On track" : "Catch-up needed";
-          const cls = e.donePct >= 46 ? "cagr-up" : "is-warn-txt";
-          return `<strong class="fo-val">${e.donePct}% done</strong><span class="fo-sub ${cls}">${tag}</span>`;
+          if (e.donePct === null) return `<strong class="fo-val" style="color:var(--ink-muted);">NA</strong>`;
+          const tag = e.donePct >= 46 ? "On track" : "Catch-up";
+          const cls = e.donePct >= 46 ? "is-easy" : "is-hard";
+          return `<strong class="fo-val">${e.donePct}%</strong> <span class="h2-verdict-pill ${cls}">${tag}</span>`;
         }
       },
       {
         label: "Order book",
-        sub: "Coverage of TTM sales",
         winners: findWinners(evals, (e) => e.m.orderBookCoverage ?? -1, true),
         render: (e) => {
           if (!e.stock.orderBook?.hasOrderBook || e.m.orderBookCoverage === null) {
-            return `<strong class="fo-val" style="color:var(--ink-muted);">NA</strong><span class="fo-sub">No order book</span>`;
+            return `<strong class="fo-val" style="color:var(--ink-muted);">NA</strong>`;
           }
-          return `<strong class="fo-val">${e.m.orderBookCoverage.toFixed(1)}× TTM</strong><span class="fo-sub">₹${formatInr(e.stock.orderBook.amountCr)} Cr</span>`;
+          return `<strong class="fo-val">₹${formatInr(e.stock.orderBook.amountCr)} Cr</strong><span class="fo-sub">${e.m.orderBookCoverage.toFixed(1)}× TTM sales</span>`;
         }
       },
       {
         label: "Valuation (TTM P/E)",
-        sub: "Relative to median P/E",
         winners: findWinners(evals, (e) => e.peDiff, false),
         render: (e) => {
           const cls = e.peTag === "Cheap" ? "is-cheap" : e.peTag === "Fair" ? "is-fair" : "is-expensive";
-          return `<strong class="fo-val">${e.m.trailingPe.toFixed(1)}×</strong> <span class="pe-verdict-pill ${cls}">${e.peTag}</span><span class="fo-sub">Med ${e.stock.peHistory.median}× · PEG ${e.scores.peg}×</span>`;
+          return `<strong class="fo-val">${e.m.trailingPe.toFixed(1)}×</strong> <span class="pe-verdict-pill ${cls}">${e.peTag}</span>`;
         }
       },
       {
-        label: "Concall pulse",
-        sub: "Analyst cheers vs pushback",
-        winners: findWinners(evals, (e) => e.congrats - e.pushback, true),
-        render: (e) => `
-          <strong class="fo-val">Congrats ${e.congrats}</strong>
-          <span class="fo-sub">Pushback ${e.pushback}/10 · Rel ${e.stock.guidanceHistory.reliabilityScore}</span>
-        `
+        label: "Reliability",
+        winners: findWinners(evals, (e) => e.stock.guidanceHistory.reliabilityScore, true),
+        render: (e) => {
+          const rel = e.stock.guidanceHistory.reliabilityScore;
+          const cls = rel >= 80 ? "pill-raised" : rel >= 60 ? "pill-maintained" : "pill-warn";
+          return `<span class="pill ${cls}">${rel}/100</span>`;
+        }
       },
       {
-        label: "Safety & Quick check",
-        sub: "4-point score & red flags",
-        winners: findWinners(evals, (e) => e.fc4.passCount * 10 - e.redCount * 3, true),
-        render: (e) => `
-          <strong class="fo-val">${e.fc4.passCount}/4 checks</strong>
-          <span class="fo-sub">${e.redCount} red flag${e.redCount === 1 ? "" : "s"} · D/E ${e.stock.fundamentals.debtToEquity}</span>
-        `
+        label: "Congrats Index",
+        winners: findWinners(evals, (e) => e.congrats, true),
+        render: (e) => {
+          const cgCls = e.congrats >= 5 ? "is-good" : e.congrats >= 2 ? "is-mid" : "is-low";
+          return `<span class="score-col-pill ${cgCls}">${e.congrats}</span>`;
+        }
       }
     ];
 
+    const extraRows = (state.compareExtraMetrics || [])
+      .map((k) => EXTRA_FACEOFF_METRICS.find((m) => m.key === k))
+      .filter(Boolean)
+      .map((m) => ({
+        key: m.key,
+        label: m.label,
+        isExtra: true,
+        winners: findWinners(evals, m.getter, m.higherIsBetter),
+        render: m.render
+      }));
+
+    const rows = [...baseRows, ...extraRows];
     const winCounts = evals.map((_, i) => rows.reduce((acc, r) => acc + (r.winners[i] ? 1 : 0), 0));
     const maxWins = Math.max(...winCounts);
     const presets = getComparePresetPairs();
 
     return `
       <section class="faceoff-head">
-        <div>
-          <h1 class="page-title" style="margin-bottom:4px;">Face-Off</h1>
-          <p class="page-subtitle" style="margin:0;">Put 2 or 3 stocks head-to-head and stress-test them together.</p>
-        </div>
+        <h1 class="page-title" style="margin:0;">Face-Off</h1>
         <div class="fo-stress-bar" role="group" aria-label="Shared stress tests">
-          <span class="fo-stress-lbl">Stress-test both:</span>
+          <span class="fo-stress-lbl">Stress-test:</span>
           <button type="button" class="scenario-btn ${state.compareHalfGrowth ? "is-active" : ""}" id="fo-half-btn" aria-pressed="${state.compareHalfGrowth}">Half growth</button>
           <button type="button" class="scenario-btn ${state.compareMedianPe ? "is-active" : ""}" id="fo-medpe-btn" aria-pressed="${state.compareMedianPe}">Median P/E</button>
         </div>
@@ -2720,9 +2815,10 @@
           <table class="fo-table cols-${evals.length}">
             <thead>
               <tr>
-                <th class="fo-metric-col">Decision check</th>
+                <th class="fo-metric-col">Metric</th>
                 ${evals.map((e, idx) => {
                   const isLead = winCounts[idx] === maxWins && winCounts.filter((w) => w === maxWins).length === 1;
+                  const pct = rows.length > 0 ? Math.round((winCounts[idx] / rows.length) * 100) : 0;
                   return `
                     <th class="fo-stock-th ${isLead ? "is-leader" : ""}">
                       <div class="fo-picker-row">
@@ -2731,9 +2827,12 @@
                         </select>
                         ${evals.length > 2 ? `<button type="button" class="fo-remove-btn" data-fo-remove="${idx}" title="Remove column">✕</button>` : ""}
                       </div>
-                      <div class="fo-th-meta">
-                        <span class="fo-price-tag">₹${formatInr(e.stock.price, 0)}</span>
-                        <span class="fo-wins-pill ${isLead ? "is-leader" : ""}">${isLead ? "★ " : ""}${winCounts[idx]}/${rows.length} wins</span>
+                      <div class="fo-score-banner ${isLead ? "is-leader" : ""}">
+                        <div class="fo-score-top">
+                          <span class="fo-wins-big">${isLead ? "★ " : ""}${winCounts[idx]} <small>/ ${rows.length} wins</small></span>
+                          <span class="fo-price-tag">₹${formatInr(e.stock.price, 0)}</span>
+                        </div>
+                        <div class="fo-win-bar"><div class="fo-win-fill ${isLead ? "is-leader" : ""}" style="width:${pct}%"></div></div>
                       </div>
                     </th>
                   `;
@@ -2744,12 +2843,14 @@
               ${rows.map((r) => `
                 <tr>
                   <td class="fo-metric-td">
-                    <strong>${r.label}</strong>
-                    <span>${r.sub}</span>
+                    <div class="fo-metric-label-row">
+                      <strong>${r.label}</strong>
+                      ${r.isExtra ? `<button type="button" class="fo-rm-metric" data-fo-metric="${r.key}" title="Remove ${r.label}">×</button>` : ""}
+                    </div>
                   </td>
                   ${evals.map((e, idx) => `
                     <td class="fo-val-td ${r.winners[idx] ? "is-winner" : ""}">
-                      ${r.winners[idx] ? `<span class="fo-win-dot" title="Best in this category">★</span>` : ""}
+                      ${r.winners[idx] ? `<span class="fo-win-dot" title="Winner">★</span>` : ""}
                       ${r.render(e)}
                     </td>
                   `).join("")}
@@ -2759,9 +2860,9 @@
                 <td class="fo-metric-td"><strong>Next step</strong></td>
                 ${evals.map((e) => `
                   <td class="fo-val-td">
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <div style="display:flex;gap:7px;flex-wrap:wrap;">
                       <a class="btn btn-primary btn-sm" href="#stock/${e.stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
-                      <a class="btn btn-secondary btn-sm" href="#stock/${e.stock.slug}">Open</a>
+                      <a class="btn btn-secondary btn-sm" href="#stock/${e.stock.slug}">Full report</a>
                     </div>
                   </td>
                 `).join("")}
@@ -2770,6 +2871,14 @@
           </table>
         </div>
       </section>
+
+      <div class="fo-add-metrics-bar" aria-label="Add extra comparison metrics">
+        <span class="fo-stress-lbl">+ Add metrics:</span>
+        ${EXTRA_FACEOFF_METRICS.map((m) => {
+          const active = (state.compareExtraMetrics || []).includes(m.key);
+          return `<button type="button" class="chip ${active ? "is-active" : ""}" data-fo-metric="${m.key}">${active ? "✓ " : "+ "}${m.label}</button>`;
+        }).join("")}
+      </div>
     `;
   }
 
@@ -2788,6 +2897,18 @@
         render();
       });
     }
+    document.querySelectorAll("[data-fo-metric]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.foMetric;
+        const cur = state.compareExtraMetrics || [];
+        if (cur.includes(key)) {
+          state.compareExtraMetrics = cur.filter((k) => k !== key);
+        } else {
+          state.compareExtraMetrics = [...cur, key];
+        }
+        render();
+      });
+    });
     document.querySelectorAll("[data-fo-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.compareSlugs = btn.dataset.foPreset.split(",");
@@ -3321,9 +3442,6 @@
           </div>
         </div>
       </section>
-
-      <!-- 2b. 4-Point Visual Quick Check (Growth · Price · Delivery · Safety) -->
-      ${renderFourChecksBar(stock, m, scores)}
 
       <!-- 3. Compact Cockpit: Price Chart + 3 Score Rings on Top | Green & Red Flags -->
       <section class="cockpit-grid" aria-label="Scores, stock price chart, and governance flags">

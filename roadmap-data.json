@@ -1,8 +1,8 @@
 {
   "spreadsheetId": "1o8aiQ06tNVIy8j96gUYL4yLTZ4SJiitDrvQYkTPqmTs",
   "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1o8aiQ06tNVIy8j96gUYL4yLTZ4SJiitDrvQYkTPqmTs/edit",
-  "syncedAt": "2026-12-07T22:40:56+05:30",
-  "syncedLabel": "7 Dec 2026, 10:40 PM IST",
+  "syncedAt": "2026-12-07T22:54:48+05:30",
+  "syncedLabel": "7 Dec 2026, 10:54 PM IST",
   "items": [
     {
       "id": "QN-01",
@@ -297,6 +297,20 @@
       "where": "GitHub Actions",
       "summary": "Pure-Python sync_market.py + GitHub Actions 4:15 PM IST weekday cron + onboard_stock.py CLI auto-syncing prices, 1Y curves, fundamentals & 5Y P/E.",
       "notes": "Live via daily-market-sync.yml."
+    },
+    {
+      "id": "QN-17",
+      "row": 23,
+      "title": "4-Point Quick Check Scorecard (Growth · Price · Delivery · Safety)",
+      "status": "Parked",
+      "category": "Stock Page",
+      "impact": 3,
+      "effort": 2,
+      "priority": 4,
+      "cost": "₹0/mo",
+      "where": "Stock Page + Screener",
+      "summary": "4-lamp summary pill (Growth, Price, Delivery, Safety) with overall X/4 score.",
+      "notes": "Shelved for now to keep stock page & Face-Off ultra-simple; revisit later if users want a composite badge."
     }
   ]
 }
