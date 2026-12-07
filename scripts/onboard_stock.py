@@ -104,8 +104,8 @@ def sample_evenly(points: List[Tuple[str, float]], target: int = 25) -> List[Lis
 
 
 def fetch_yahoo_1y(ticker: str) -> Dict[str, Any]:
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}.NS?range=1y&interval=1wk"
-    raw = http_get(url, timeout=10)
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}.NS?range=2y&interval=1d"
+    raw = http_get(url, timeout=12)
     data = json.loads(raw)
     result = data["chart"]["result"][0]
     meta = result["meta"]
@@ -115,15 +115,19 @@ def fetch_yahoo_1y(ticker: str) -> Dict[str, Any]:
 
     timestamps = result.get("timestamp") or []
     closes = result["indicators"]["quote"][0].get("close") or []
-    valid_pts: List[Tuple[str, float]] = []
+    daily_pts: List[Tuple[str, float]] = []
     ist_tz = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
     for ts, c in zip(timestamps, closes):
         if c is None:
             continue
         dt = datetime.datetime.fromtimestamp(ts, tz=datetime.timezone.utc).astimezone(ist_tz)
-        valid_pts.append((dt.strftime("%Y-%m-%d"), float(c)))
+        dstr = dt.strftime("%Y-%m-%d")
+        if daily_pts and daily_pts[-1][0] == dstr:
+            daily_pts[-1] = (dstr, float(c))
+        else:
+            daily_pts.append((dstr, float(c)))
 
-    if not valid_pts:
+    if not daily_pts:
         raise ValueError(f"No valid close series returned by Yahoo for {ticker}.NS")
 
     # Anchor latest market point cleanly
@@ -131,34 +135,71 @@ def fetch_yahoo_1y(ticker: str) -> Dict[str, Any]:
     if reg_time and price > 0:
         latest_dt = datetime.datetime.fromtimestamp(reg_time, tz=datetime.timezone.utc).astimezone(ist_tz)
         latest_date = latest_dt.strftime("%Y-%m-%d")
-        if valid_pts[-1][0] == latest_date:
-            valid_pts[-1] = (latest_date, price)
+        if daily_pts[-1][0] == latest_date:
+            daily_pts[-1] = (latest_date, price)
         else:
-            valid_pts.append((latest_date, price))
+            daily_pts.append((latest_date, price))
     elif price <= 0:
-        price = valid_pts[-1][1]
-        latest_date = valid_pts[-1][0]
+        price = daily_pts[-1][1]
+        latest_date = daily_pts[-1][0]
     else:
-        latest_date = valid_pts[-1][0]
+        latest_date = daily_pts[-1][0]
 
-    base_12m = valid_pts[0][1]
-    mid_idx = max(0, len(valid_pts) - 27) if len(valid_pts) > 27 else len(valid_pts) // 2
-    base_6m = valid_pts[mid_idx][1]
+    # Compute exact rolling 50 DMA and 200 DMA over daily closes
+    all_closes = [p[1] for p in daily_pts]
+    n_all = len(all_closes)
+    prefix = [0.0] * (n_all + 1)
+    for idx, val in enumerate(all_closes):
+        prefix[idx + 1] = prefix[idx] + val
+
+    def sma_at(i: int, win: int) -> Optional[float]:
+        if i + 1 < win:
+            return None
+        return round((prefix[i + 1] - prefix[i + 1 - win]) / win, 2)
+
+    # Filter to last ~366 calendar days for the 1Y chart
+    latest_d = datetime.date.fromisoformat(latest_date)
+    cutoff_1y = (latest_d - datetime.timedelta(days=366)).isoformat()
+    cutoff_6m = (latest_d - datetime.timedelta(days=183)).isoformat()
+
+    one_y_indices = [i for i, (d, _) in enumerate(daily_pts) if d >= cutoff_1y]
+    if len(one_y_indices) < 2:
+        one_y_indices = list(range(n_all))
+
+    base_12m = daily_pts[one_y_indices[0]][1]
+    six_m_indices = [i for i in one_y_indices if daily_pts[i][0] >= cutoff_6m]
+    base_6m = daily_pts[six_m_indices[0]][1] if six_m_indices else daily_pts[one_y_indices[len(one_y_indices) // 2]][1]
     roc_12m = round(((price - base_12m) / base_12m) * 100, 2) if base_12m > 0 else 0.0
     roc_6m = round(((price - base_6m) / base_6m) * 100, 2) if base_6m > 0 else 0.0
 
-    sampled = sample_evenly(valid_pts, 25)
-    sampled[-1] = [latest_date, round(price, 2)]
+    # Sample 25 evenly spaced points across 1Y along with their exact 50/200 DMA
+    target = 25
+    if len(one_y_indices) <= target:
+        picked = one_y_indices
+    else:
+        picked = [one_y_indices[round(i * (len(one_y_indices) - 1) / (target - 1))] for i in range(target)]
+    picked[-1] = one_y_indices[-1]
 
+    sampled = [[daily_pts[i][0], round(daily_pts[i][1], 2)] for i in picked]
+    dma50_series = [sma_at(i, 50) for i in picked]
+    dma200_series = [sma_at(i, 200) for i in picked]
+    latest_dma50 = sma_at(n_all - 1, 50)
+    latest_dma200 = sma_at(n_all - 1, 200)
+
+    one_y_closes = [daily_pts[i][1] for i in one_y_indices]
     return {
         "price": round(price, 2),
         "priceDate": latest_date,
-        "high52W": round(high52 if high52 > 0 else max(p[1] for p in valid_pts)),
-        "low52W": round(low52 if low52 > 0 else min(p[1] for p in valid_pts)),
+        "high52W": round(high52 if high52 > 0 else max(one_y_closes)),
+        "low52W": round(low52 if low52 > 0 else min(one_y_closes)),
         "priceHistory1Y": {
             "roc12mPct": roc_12m,
             "roc6mPct": roc_6m,
+            "dma50": latest_dma50,
+            "dma200": latest_dma200,
             "points": sampled,
+            "dma50Series": dma50_series,
+            "dma200Series": dma200_series,
         },
     }
 

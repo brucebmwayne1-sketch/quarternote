@@ -32,6 +32,7 @@
   const state = {
     spotlightSlug: "td-power-systems",
     spotlightPeMode: "current", // 'current' | 'median'
+    leaderboardIdx: 0, // 0: Highest guidance | 1: Biggest order books | 2: Congrats Index | 3: Most reliable
     discoverTheme: "guided",
     screenerTab: "guided",
     screenerSortCol: "guidance", // 'name' | 'guidance' | 'orderbook' | 'reliability' | 'pe' | 'median_pe' | 'peg' | 'momentum' | 'quality' | 'value'
@@ -53,8 +54,18 @@
     forecastOpenBySlug: {},
     forecastModelBySlug: {},
     priceRangeBySlug: {}, // '1Y' | '6M' | '3M'
+    showDmaBySlug: {},
     showFormulaBySlug: {}
   };
+
+  let spotlightTimer = null;
+  let spotlightPaused = false;
+  function clearSpotlightTimer() {
+    if (spotlightTimer) {
+      clearInterval(spotlightTimer);
+      spotlightTimer = null;
+    }
+  }
 
   function loadSaved() {
     try {
@@ -345,17 +356,32 @@
   }
 
   function getPriceSlice(stock, rangeKey) {
-    const pts = stock.priceHistory1Y.points;
-    if (rangeKey === "3M") return pts.slice(-7);
-    if (rangeKey === "6M") return pts.slice(-13);
-    return pts;
+    const ph = stock.priceHistory1Y;
+    const pts = ph.points || [];
+    const s50 = Array.isArray(ph.dma50Series) ? ph.dma50Series : [];
+    const s200 = Array.isArray(ph.dma200Series) ? ph.dma200Series : [];
+    const startIdx = rangeKey === "3M" ? Math.max(0, pts.length - 7)
+      : rangeKey === "6M" ? Math.max(0, pts.length - 13)
+        : 0;
+    return {
+      pts: pts.slice(startIdx),
+      dma50: s50.slice(startIdx),
+      dma200: s200.slice(startIdx)
+    };
   }
 
   function renderInteractivePriceChartSvg(stock, rangeKey) {
-    const pts = getPriceSlice(stock, rangeKey);
+    const slice = getPriceSlice(stock, rangeKey);
+    const pts = slice.pts;
+    const showDma = state.showDmaBySlug[stock.slug] !== false;
     const vals = pts.map((p) => p[1]);
-    const min = Math.min(...vals);
-    const max = Math.max(...vals);
+    const scaleVals = [...vals];
+    if (showDma) {
+      slice.dma50.forEach((v) => { if (typeof v === "number" && Number.isFinite(v)) scaleVals.push(v); });
+      slice.dma200.forEach((v) => { if (typeof v === "number" && Number.isFinite(v)) scaleVals.push(v); });
+    }
+    const min = Math.min(...scaleVals);
+    const max = Math.max(...scaleVals);
     const span = Math.max(1, max - min);
     const startVal = vals[0];
     const endVal = vals[vals.length - 1];
@@ -363,17 +389,34 @@
     const strokeCol = isUp ? "var(--up)" : "var(--down)";
     const gradId = `price-grad-${stock.slug}-${rangeKey}`;
 
-    const W = 480, H = 152;
+    const W = 480, H = 156;
     const padL = 8, padR = 8, padT = 14, padB = 22;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const baseY = padT + plotH;
+    const yOf = (v) => padT + plotH - ((v - min) / span) * plotH;
 
     const coords = pts.map((p, i) => {
       const x = padL + (i / Math.max(1, pts.length - 1)) * plotW;
-      const y = padT + plotH - ((p[1] - min) / span) * plotH;
+      const y = yOf(p[1]);
       return { date: p[0], price: p[1], x, y };
     });
+
+    const buildDmaPath = (series) => {
+      let d = "";
+      let started = false;
+      series.forEach((v, i) => {
+        if (typeof v === "number" && Number.isFinite(v) && coords[i]) {
+          const cmd = started ? "L" : "M";
+          d += `${cmd}${coords[i].x.toFixed(1)},${yOf(v).toFixed(1)} `;
+          started = true;
+        }
+      });
+      return d.trim();
+    };
+
+    const dma50D = showDma ? buildDmaPath(slice.dma50) : "";
+    const dma200D = showDma ? buildDmaPath(slice.dma200) : "";
 
     const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
     const areaD = `${lineD} L${coords[coords.length - 1].x.toFixed(1)},${baseY} L${coords[0].x.toFixed(1)},${baseY} Z`;
@@ -382,10 +425,10 @@
 
     return {
       svg: `
-        <svg class="price-svg" id="stock-price-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(stock.name)} ${rangeKey} NSE closing price chart">
+        <svg class="price-svg" id="stock-price-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(stock.name)} ${rangeKey} NSE closing price chart with 50 DMA and 200 DMA">
           <defs>
             <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.24" />
+              <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.22" />
               <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.01" />
             </linearGradient>
           </defs>
@@ -393,6 +436,8 @@
           <line x1="${padL}" y1="${(padT + plotH / 2).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH / 2).toFixed(1)}" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="2 3" />
           <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="var(--border-soft)" stroke-width="1" />
           <path d="${areaD}" fill="url(#${gradId})" />
+          ${dma200D ? `<path d="${dma200D}" fill="none" stroke="#F5A524" stroke-width="1.45" stroke-dasharray="3 3" stroke-linecap="round" opacity="0.88" />` : ""}
+          ${dma50D ? `<path d="${dma50D}" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="5 3" stroke-linecap="round" opacity="0.92" />` : ""}
           <path d="${lineD}" fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           <line id="chart-crosshair" x1="${last.x.toFixed(1)}" y1="${padT}" x2="${last.x.toFixed(1)}" y2="${baseY}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3" opacity="0" />
           <circle id="chart-dot" cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="3.8" fill="var(--bg-surface)" stroke="${strokeCol}" stroke-width="2.2" />
@@ -537,11 +582,18 @@
     const curLabelPos = Math.max(10, Math.min(90, curPos));
     const isBelow = m.trailingPe <= pe.median;
     const spanWord = getPeSpanShort(pe);
+    const diffPct = m.peVsMedianPct ?? 0;
+    const verdict = diffPct <= -10
+      ? { label: "Cheap", cls: "is-cheap" }
+      : diffPct >= 10
+        ? { label: "Expensive", cls: "is-expensive" }
+        : { label: "Fair", cls: "is-fair" };
 
     return `
-      <div class="pe-gauge" aria-label="${spanWord} P/E range: current ${m.trailingPe.toFixed(1)}x versus low ${pe.low}x, median ${pe.median}x, high ${pe.high}x">
+      <div class="pe-gauge" aria-label="${spanWord} P/E range: current ${m.trailingPe.toFixed(1)}x versus low ${pe.low}x, median ${pe.median}x, high ${pe.high}x (${verdict.label})">
         <div class="pe-gauge-head">
           <span class="pe-gauge-title">${spanWord} P/E range</span>
+          <span class="pe-verdict-pill ${verdict.cls}">${verdict.label}</span>
         </div>
         <div class="pe-gauge-cur-lane">
           <span class="pe-cur-val ${isBelow ? "is-below" : "is-above"}" style="left:${curLabelPos.toFixed(1)}%;">${m.trailingPe.toFixed(1)}×</span>
@@ -845,6 +897,7 @@
     updateNavHighlight(route.view === "stock" ? "screener" : route.view);
     updateSavedBadge();
     renderTickerTape(route.view === "stock" ? route.slug : null);
+    if (route.view !== "discover") clearSpotlightTimer();
 
     if (route.view === "stock") {
       const stock = getStockBySlug(route.slug);
@@ -893,8 +946,15 @@
   }
 
   // ---------- 1. DISCOVER VIEW ----------
+  function getShowcaseStocks() {
+    const guided = STOCKS.filter((s) => s.guidance.status !== "none")
+      .sort((a, b) => (b.guidance.sortGrowthPct ?? 0) - (a.guidance.sortGrowthPct ?? 0));
+    return guided.length > 0 ? guided : STOCKS;
+  }
+
   function renderSpotlightLeft(stock) {
     const m = computeDerivedMetrics(stock);
+    const scores = computeStockScores(stock, m);
     const previewModel = createDefaultForecastModel(stock);
     if (state.spotlightPeMode === "median") {
       previewModel.exitPes = [stock.peHistory.median, stock.peHistory.median, stock.peHistory.median];
@@ -909,30 +969,44 @@
         ? "pill-maintained"
         : "pill-none";
 
+    const showcase = getShowcaseStocks();
+    const curIdx = showcase.findIndex((s) => s.slug === stock.slug);
+    const rel = stock.guidanceHistory.reliabilityScore;
+    const relCls = rel >= 80 ? "is-good" : rel >= 60 ? "is-mid" : "is-low";
+
     return `
       <div>
         <div class="stage-top-bar">
           <div class="stage-company-meta">
-            <span class="stage-ticker">${escapeHtml(stock.ticker)}</span>
             <span class="pill ${pillClass}">${escapeHtml(stock.guidance.statusLabel)}</span>
-            <span class="stage-call-date">${escapeHtml(stock.guidance.callLabel)}</span>
+          </div>
+          <div class="stage-carousel-ctrl" aria-label="Featured stock controls">
+            <button type="button" class="stage-nav-btn" data-spot-step="-1" aria-label="Previous stock">‹</button>
+            <span class="stage-counter">${curIdx >= 0 ? curIdx + 1 : 1}/${showcase.length}</span>
+            <button type="button" class="stage-nav-btn" data-spot-step="1" aria-label="Next stock">›</button>
           </div>
         </div>
 
         <div class="stage-price-row">
-          <h2 class="stage-company-name">${escapeHtml(stock.name)}</h2>
+          <a class="stage-company-link" href="#stock/${stock.slug}"><h2 class="stage-company-name">${escapeHtml(stock.name)}</h2></a>
           <div class="stage-quote">
             <span class="stage-price">₹${formatInr(stock.price, 2)}</span>
-            <span class="stage-pe-pill">${m.trailingPe.toFixed(1)}× P/E</span>
+            <span class="stage-pe-pill">${m.trailingPe.toFixed(1)}× TTM P/E</span>
           </div>
         </div>
 
         <p class="stage-headline">${escapeHtml(stock.whatChanged.headline)}</p>
+
+        <div class="stage-scores-row" aria-label="Momentum, Quality, Value, and Reliability scores">
+          ${renderMiniScorePill("Momentum", scores.momentum)}
+          ${renderMiniScorePill("Quality", scores.quality)}
+          ${renderMiniScorePill("Value", scores.value)}
+          <span class="mscore-pill ${relCls}">Reliability ${rel}</span>
+        </div>
       </div>
 
       <div class="stage-chart-panel">
-        <div class="stage-chart-head">
-          <span class="stage-chart-label">Audited FY22–26 → Forecast FY27–29E revenue (₹ Cr)</span>
+        <div class="stage-chart-head stage-chart-head-end">
           <div class="mini-toggle" role="group" aria-label="Test exit multiple on spotlight">
             <button type="button" class="mini-toggle-btn ${state.spotlightPeMode === "current" ? "is-active" : ""}" data-spot-pe="current">Current ${m.trailingPe.toFixed(1)}×</button>
             <button type="button" class="mini-toggle-btn ${state.spotlightPeMode === "median" ? "is-active" : ""}" data-spot-pe="median">Median ${stock.peHistory.median.toFixed(1)}×</button>
@@ -951,7 +1025,7 @@
             <span class="outcome-val">₹${formatInr(fy29.impliedPrice, 0)}</span>
           </div>
           <div>
-            <span class="outcome-label">FY29E price CAGR</span>
+            <span class="outcome-label">FY29E return CAGR</span>
             <span class="outcome-val ${fy29.priceCagr >= 0 ? "cagr-up" : "cagr-down"}">${fy29Cagr.text}</span>
           </div>
         </div>
@@ -960,15 +1034,136 @@
       <div class="stage-actions">
         <div class="stage-cta-group">
           <a class="btn btn-primary" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Open full P&amp;L forecast</a>
-          <a class="btn btn-secondary" href="#stock/${stock.slug}">Read earnings brief</a>
         </div>
-        <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;color:var(--ink-secondary);">Q2 transcript ${ICON_EXT}</a>
+        <div class="stage-dots" role="tablist" aria-label="Jump to featured company">
+          ${showcase.map((s) => `
+            <button type="button" class="stage-dot ${s.slug === stock.slug ? "is-active" : ""}" data-spot-select="${s.slug}" aria-label="${escapeHtml(s.name)}" title="${escapeHtml(s.name)}"></button>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function getLeaderboardConfig(idx) {
+    const slides = [
+      {
+        title: "Highest revenue guidance",
+        metricLabel: "FY27 rev. guide",
+        rows: STOCKS.filter((s) => s.guidance.status !== "none")
+          .sort((a, b) => (b.guidance.sortGrowthPct ?? 0) - (a.guidance.sortGrowthPct ?? 0))
+          .slice(0, 8)
+          .map((s) => {
+            const m = computeDerivedMetrics(s);
+            return {
+              stock: s,
+              sub: s.guidance.statusLabel,
+              val: formatGuidanceMidpoint(s),
+              valCls: "is-up",
+              meta: `${m.trailingPe.toFixed(1)}× P/E`
+            };
+          })
+      },
+      {
+        title: "Biggest order books",
+        metricLabel: "Order book / TTM sales",
+        rows: STOCKS.map((s) => ({ s, m: computeDerivedMetrics(s) }))
+          .filter((x) => x.s.orderBook && x.s.orderBook.hasOrderBook && x.m.orderBookCoverage !== null)
+          .sort((a, b) => b.m.orderBookCoverage - a.m.orderBookCoverage)
+          .slice(0, 8)
+          .map(({ s, m }) => ({
+            stock: s,
+            sub: `₹${formatInr(s.orderBook.amountCr)} Cr`,
+            val: `${m.orderBookCoverage.toFixed(1)}× TTM`,
+            valCls: "is-blue",
+            meta: `${m.trailingPe.toFixed(1)}× P/E`
+          }))
+      },
+      {
+        title: "Highest Congrats Index",
+        metricLabel: "Analyst congrats (Q2)",
+        rows: [...STOCKS]
+          .sort((a, b) => (b.concallIndex?.congrats ?? 0) - (a.concallIndex?.congrats ?? 0))
+          .slice(0, 8)
+          .map((s) => {
+            const cg = s.concallIndex?.congrats ?? 0;
+            return {
+              stock: s,
+              sub: s.guidance.status === "none" ? "No annual guide" : `${formatGuidanceMidpoint(s)} guide`,
+              val: `${cg}`,
+              valCls: cg >= 5 ? "is-up" : cg >= 2 ? "is-warn" : "is-neutral",
+              meta: `Rel ${s.guidanceHistory.reliabilityScore}`
+            };
+          })
+      },
+      {
+        title: "Most reliable guidance",
+        metricLabel: "Delivery reliability",
+        rows: [...STOCKS]
+          .sort((a, b) => b.guidanceHistory.reliabilityScore - a.guidanceHistory.reliabilityScore)
+          .slice(0, 8)
+          .map((s) => {
+            const m = computeDerivedMetrics(s);
+            const sc = computeStockScores(s, m);
+            const rel = s.guidanceHistory.reliabilityScore;
+            return {
+              stock: s,
+              sub: `M ${sc.momentum} · Q ${sc.quality} · V ${sc.value}`,
+              val: `${rel}/100`,
+              valCls: rel >= 80 ? "is-up" : "is-neutral",
+              meta: s.guidance.status === "none" ? "No guide" : `${formatGuidanceMidpoint(s)} guide`
+            };
+          })
+      }
+    ];
+    const safeIdx = ((idx % slides.length) + slides.length) % slides.length;
+    return { ...slides[safeIdx], idx: safeIdx, total: slides.length };
+  }
+
+  function renderLeaderboardRail(spotlightSlug) {
+    const lb = getLeaderboardConfig(state.leaderboardIdx);
+    return `
+      <div class="rail-header">
+        <div>
+          <h2 class="rail-title">${escapeHtml(lb.title)}</h2>
+          <span class="rail-sub">${escapeHtml(lb.metricLabel)}</span>
+        </div>
+        <div class="rail-nav">
+          <button type="button" class="rail-nav-btn" data-lb-step="-1" aria-label="Previous leaderboard">‹</button>
+          <button type="button" class="rail-nav-btn" data-lb-step="1" aria-label="Next leaderboard">›</button>
+        </div>
+      </div>
+      <div class="signal-list">
+        ${lb.rows.map((r, i) => {
+          const isSel = r.stock.slug === spotlightSlug;
+          return `
+            <button type="button" class="signal-row lb-row ${isSel ? "is-selected" : ""}" data-spot-select="${r.stock.slug}">
+              <span class="lb-rank">${i + 1}</span>
+              <div style="min-width:0;">
+                <span class="signal-name">${escapeHtml(r.stock.name)}</span>
+                <span class="signal-sub">${escapeHtml(r.sub)}</span>
+              </div>
+              <div class="signal-right">
+                <span class="signal-guide ${r.valCls}">${escapeHtml(r.val)}</span>
+                <span class="signal-pe">${escapeHtml(r.meta)}</span>
+              </div>
+            </button>
+          `;
+        }).join("")}
+      </div>
+      <div class="rail-foot">
+        <div class="rail-dots" role="tablist" aria-label="Switch leaderboard">
+          ${Array.from({ length: lb.total }, (_, i) => `
+            <button type="button" class="rail-dot ${i === lb.idx ? "is-active" : ""}" data-lb-idx="${i}" aria-label="Leaderboard ${i + 1}"></button>
+          `).join("")}
+        </div>
+        <button type="button" class="rail-next-link" data-lb-step="1">Next →</button>
       </div>
     `;
   }
 
   function renderDiscoverPage() {
-    const spotlightStock = getStockBySlug(state.spotlightSlug) || STOCKS[0];
+    const showcase = getShowcaseStocks();
+    const spotlightStock = getStockBySlug(state.spotlightSlug) || showcase[0] || STOCKS[0];
     const guidedCount = STOCKS.filter((s) => s.guidance.status !== "none").length;
     const raisedCount = STOCKS.filter((s) => s.guidance.status === "raised").length;
     const belowMedCount = STOCKS.filter((s) => computeDerivedMetrics(s).peVsMedianPct < 0).length;
@@ -982,8 +1177,6 @@
       return s.themes.includes(state.discoverTheme);
     });
 
-    const activeThemeObj = DISCOVERY_THEMES.find((t) => t.id === state.discoverTheme) || DISCOVERY_THEMES[0];
-
     return `
       <section class="discover-intro">
         <h1 class="page-title">Forward guidance, modeled in three clicks.</h1>
@@ -994,37 +1187,13 @@
         </div>
       </section>
 
-      <section class="spotlight-stage" aria-label="Interactive Q2 FY27 spotlight and signals">
+      <section class="spotlight-stage" id="spotlight-stage" aria-label="Featured guidance spotlight and rotating leaderboards">
         <div class="stage-left" id="spotlight-left">
           ${renderSpotlightLeft(spotlightStock)}
         </div>
 
-        <aside class="stage-right" aria-label="Q2 FY27 quarter signals">
-          <div class="rail-header">
-            <h2 class="rail-title">Quarter signals</h2>
-          </div>
-          <div class="signal-list">
-            ${STOCKS.map((s) => {
-              const m = computeDerivedMetrics(s);
-              const isSel = s.slug === spotlightStock.slug;
-              const guideText = s.guidance.status === "none"
-                ? `5Y ${m.histCagr.cagrPct.toFixed(0)}%`
-                : formatGuidanceMidpoint(s);
-              return `
-                <button type="button" class="signal-row ${isSel ? "is-selected" : ""}" data-spot-select="${s.slug}">
-                  <div style="min-width:0;">
-                    <span class="signal-name">${escapeHtml(s.name)}</span>
-                    <span class="signal-sub">${escapeHtml(s.ticker)} · ${escapeHtml(s.guidance.statusLabel)}</span>
-                  </div>
-                  ${renderMiniSparkSvg(s)}
-                  <div class="signal-right">
-                    <span class="signal-guide ${s.guidance.status === "none" ? "is-neutral" : "is-up"}">${escapeHtml(guideText)}</span>
-                    <span class="signal-pe">${m.trailingPe.toFixed(1)}× P/E</span>
-                  </div>
-                </button>
-              `;
-            }).join("")}
-          </div>
+        <aside class="stage-right" id="discover-leaderboard" aria-label="Stock leaderboards">
+          ${renderLeaderboardRail(spotlightStock.slug)}
         </aside>
       </section>
 
@@ -1132,23 +1301,69 @@
     `;
   }
 
-  function bindDiscoverEvents() {
-    document.querySelectorAll("[data-spot-select]").forEach((btn) => {
+  function updateSpotlightStock(slug) {
+    state.spotlightSlug = slug;
+    const left = document.getElementById("spotlight-left");
+    const stock = getStockBySlug(slug);
+    if (left && stock) {
+      left.innerHTML = renderSpotlightLeft(stock);
+      bindSpotlightLeftEvents();
+    }
+    document.querySelectorAll("#discover-leaderboard [data-spot-select]").forEach((b) => {
+      b.classList.toggle("is-selected", b.dataset.spotSelect === slug);
+    });
+  }
+
+  function bindLeaderboardEvents() {
+    const rail = document.getElementById("discover-leaderboard");
+    if (!rail) return;
+    rail.querySelectorAll("[data-spot-select]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.spotlightSlug = btn.dataset.spotSelect;
-        const left = document.getElementById("spotlight-left");
-        const stock = getStockBySlug(state.spotlightSlug);
-        if (left && stock) {
-          left.innerHTML = renderSpotlightLeft(stock);
-          bindSpotlightLeftEvents();
-        }
-        document.querySelectorAll("[data-spot-select]").forEach((b) => {
-          b.classList.toggle("is-selected", b === btn);
-        });
+        updateSpotlightStock(btn.dataset.spotSelect);
       });
     });
+    rail.querySelectorAll("[data-lb-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.leaderboardIdx = (state.leaderboardIdx + Number(btn.dataset.lbStep) + 4) % 4;
+        rail.innerHTML = renderLeaderboardRail(state.spotlightSlug);
+        bindLeaderboardEvents();
+      });
+    });
+    rail.querySelectorAll("[data-lb-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.leaderboardIdx = Number(btn.dataset.lbIdx);
+        rail.innerHTML = renderLeaderboardRail(state.spotlightSlug);
+        bindLeaderboardEvents();
+      });
+    });
+  }
 
+  function startSpotlightRotation() {
+    clearSpotlightTimer();
+    spotlightPaused = false;
+    const showcase = getShowcaseStocks();
+    if (showcase.length <= 1) return;
+    spotlightTimer = setInterval(() => {
+      if (spotlightPaused) return;
+      if (parseRoute().view !== "discover") { clearSpotlightTimer(); return; }
+      const curIdx = showcase.findIndex((s) => s.slug === state.spotlightSlug);
+      const next = showcase[(curIdx + 1) % showcase.length];
+      if (next) updateSpotlightStock(next.slug);
+    }, 6500);
+  }
+
+  function bindDiscoverEvents() {
+    bindLeaderboardEvents();
     bindSpotlightLeftEvents();
+
+    const stage = document.getElementById("spotlight-stage");
+    if (stage) {
+      stage.addEventListener("mouseenter", () => { spotlightPaused = true; });
+      stage.addEventListener("mouseleave", () => { spotlightPaused = false; });
+      stage.addEventListener("focusin", () => { spotlightPaused = true; });
+      stage.addEventListener("focusout", () => { spotlightPaused = false; });
+    }
+    startSpotlightRotation();
 
     document.querySelectorAll("[data-discover-theme]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1169,15 +1384,28 @@
   }
 
   function bindSpotlightLeftEvents() {
-    document.querySelectorAll("[data-spot-pe]").forEach((btn) => {
+    const left = document.getElementById("spotlight-left");
+    if (!left) return;
+    left.querySelectorAll("[data-spot-pe]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.spotlightPeMode = btn.dataset.spotPe;
-        const left = document.getElementById("spotlight-left");
         const stock = getStockBySlug(state.spotlightSlug) || STOCKS[0];
-        if (left) {
-          left.innerHTML = renderSpotlightLeft(stock);
-          bindSpotlightLeftEvents();
-        }
+        left.innerHTML = renderSpotlightLeft(stock);
+        bindSpotlightLeftEvents();
+      });
+    });
+    left.querySelectorAll("[data-spot-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const showcase = getShowcaseStocks();
+        const curIdx = showcase.findIndex((s) => s.slug === state.spotlightSlug);
+        const step = Number(btn.dataset.spotStep);
+        const next = showcase[((curIdx >= 0 ? curIdx : 0) + step + showcase.length) % showcase.length];
+        if (next) updateSpotlightStock(next.slug);
+      });
+    });
+    left.querySelectorAll("[data-spot-select]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        updateSpotlightStock(btn.dataset.spotSelect);
       });
     });
   }
@@ -1529,7 +1757,7 @@
                     ${renderSortTh("quality", "Quality", true)}
                     ${renderSortTh("value", "Value", true)}
                     ${renderSortTh("reliability", "Reliability", true)}
-                    ${renderSortTh("congrats", "Congrats Index", true, "Counts how many times analysts said 'congratulations' to management in the latest earnings call transcript. 5+ signals an unusually well-received quarter.")}
+                    ${renderSortTh("congrats", "Congrats Index", true, "Exact uncapped count of how many times analysts said 'congratulations' to management in the latest earnings call. 5+ signals an unusually strong quarter.")}
                     ${renderSortTh("pe", "TTM P/E", true)}
                     ${showMedianCol ? renderSortTh("median_pe", "Median P/E", true) : ""}
                     ${showRoeCol ? renderSortTh("roe", "ROE", true) : ""}
@@ -1904,6 +2132,9 @@
   // ---------- 4. COMPANY DETAIL & VISUAL COCKPIT ----------
   function renderPriceChartSection(stock) {
     const rangeKey = state.priceRangeBySlug[stock.slug] || "1Y";
+    const showDma = state.showDmaBySlug[stock.slug] !== false;
+    const ph = stock.priceHistory1Y;
+    const hasDma = typeof ph.dma50 === "number" || typeof ph.dma200 === "number";
     const chartData = renderInteractivePriceChartSvg(stock, rangeKey);
     const rocClass = chartData.isUp ? "cagr-up" : "cagr-down";
     return `
@@ -1914,6 +2145,9 @@
           <span class="chart-period-roc ${rocClass}">${chartData.periodRoc >= 0 ? "+" : ""}${chartData.periodRoc.toFixed(1)}% (${rangeKey})</span>
         </div>
         <div class="price-chart-controls">
+          ${hasDma ? `
+            <button type="button" class="dma-toggle-btn ${showDma ? "is-active" : ""}" id="toggle-dma-btn" aria-pressed="${showDma}" title="Show or hide 50 DMA and 200 DMA lines">50/200 DMA</button>
+          ` : ""}
           <div class="mini-toggle" role="group" aria-label="Price chart timeframe">
             ${["3M", "6M", "1Y"].map((tf) => `
               <button type="button" class="mini-toggle-btn ${rangeKey === tf ? "is-active" : ""}" data-price-range="${tf}">${tf}</button>
@@ -1925,7 +2159,14 @@
       <div class="price-svg-wrap" id="price-svg-wrap">${chartData.svg}</div>
       <div class="price-chart-foot">
         <span>52W Low ₹${formatInr(stock.fundamentals.low52W)}</span>
-        <span>12M ${stock.priceHistory1Y.roc12mPct >= 0 ? "+" : ""}${stock.priceHistory1Y.roc12mPct.toFixed(0)}% · 6M ${stock.priceHistory1Y.roc6mPct >= 0 ? "+" : ""}${stock.priceHistory1Y.roc6mPct.toFixed(0)}%</span>
+        ${hasDma ? `
+          <span class="dma-legend">
+            ${typeof ph.dma50 === "number" ? `<span class="dma-leg-item"><span class="dma-swatch is-50"></span>50 DMA ₹${formatInr(ph.dma50, 0)}</span>` : ""}
+            ${typeof ph.dma200 === "number" ? `<span class="dma-leg-item"><span class="dma-swatch is-200"></span>200 DMA ₹${formatInr(ph.dma200, 0)}</span>` : ""}
+          </span>
+        ` : `
+          <span>12M ${ph.roc12mPct >= 0 ? "+" : ""}${ph.roc12mPct.toFixed(0)}% · 6M ${ph.roc6mPct >= 0 ? "+" : ""}${ph.roc6mPct.toFixed(0)}%</span>
+        `}
         <span>52W High ₹${formatInr(stock.fundamentals.high52W)}</span>
       </div>
     `;
@@ -2014,7 +2255,7 @@
                 <span class="th-info-btn" aria-hidden="true">i</span>
                 <span class="th-tooltip" role="tooltip">
                   <span class="th-tt-title">Congrats Index</span>
-                  <span class="th-tt-body">Counts how many times analysts said 'congratulations' to management in the latest earnings call transcript. 5+ signals a strong quarter.</span>
+                  <span class="th-tt-body">Exact uncapped count of how many times analysts said 'congratulations' to management in the latest earnings call. 5+ signals a strong quarter.</span>
                 </span>
               </span>
             </span>
@@ -2150,12 +2391,12 @@
           `}
         </div>
         <div class="guide-tile tile-return">
-          <span class="guide-tile-label">3Y price forecast</span>
+          <span class="guide-tile-label">3Y return forecast</span>
           <span class="guide-tile-val ${fy29Col.priceCagr >= 0 ? "val-up" : "val-down"}" id="top-fy29-cagr">${fy29Col.priceCagr !== null ? formatCagrDisplay(fy29Col.priceCagr).text : "—"} <span class="val-unit">CAGR</span></span>
           <span class="guide-tile-sub is-strong" id="top-fy29-mult">${fy29Mult !== null ? `${fy29Mult.toFixed(1)}× by FY29 (₹${formatInr(fy29Col.impliedPrice, 0)})` : ""}</span>
         </div>
         <div class="guide-tile tile-ind-g">
-          <span class="guide-tile-label">Industry est. CAGR (3–5Y)</span>
+          <span class="guide-tile-label">Industry rev. CAGR (3–5Y)</span>
           <span class="guide-tile-val val-ind-g">${escapeHtml(ind.industryGrowthCagr)}</span>
           <span class="guide-tile-sub">${escapeHtml(ind.name)}</span>
         </div>
@@ -2853,6 +3094,19 @@
         }
       });
     });
+
+    const dmaBtn = document.getElementById("toggle-dma-btn");
+    if (dmaBtn) {
+      dmaBtn.addEventListener("click", () => {
+        const cur = state.showDmaBySlug[stock.slug] !== false;
+        state.showDmaBySlug[stock.slug] = !cur;
+        const body = document.getElementById("price-chart-body");
+        if (body) {
+          body.innerHTML = renderPriceChartSection(stock);
+          bindPriceChartEvents(stock);
+        }
+      });
+    }
 
     const fBtn = document.getElementById("toggle-formula-btn");
     if (fBtn) {
