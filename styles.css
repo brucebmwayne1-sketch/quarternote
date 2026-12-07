@@ -994,7 +994,7 @@ button { cursor: pointer; user-select: none; }
 .pe-gauge {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 3px;
   width: 100%;
   max-width: 260px;
 }
@@ -1006,12 +1006,30 @@ button { cursor: pointer; user-select: none; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 .pe-gauge-title {
   font-weight: 600;
   color: var(--ink-secondary);
 }
+.pe-gauge-cur-lane {
+  position: relative;
+  height: 15px;
+  margin-bottom: 2px;
+}
+.pe-cur-val {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pe-cur-val.is-below { color: var(--up); }
+.pe-cur-val.is-above { color: var(--warn); }
 .pe-diff-pill {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1071,30 +1089,33 @@ button { cursor: pointer; user-select: none; }
 
 .pe-gauge-scale {
   position: relative;
-  height: 18px;
+  height: 29px;
+  margin-top: 3px;
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
+}
+.pe-scale-item {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.pe-scale-item strong {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-secondary);
 }
-.pe-scale-low {
-  position: absolute;
-  left: 0;
-  top: 0;
+.pe-scale-item small {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-transform: lowercase;
 }
-.pe-scale-med {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  color: var(--ink-primary);
-  font-weight: 700;
-}
-.pe-scale-high {
-  position: absolute;
-  right: 0;
-  top: 0;
-}
+.pe-scale-low { left: 0; align-items: flex-start; }
+.pe-scale-med { transform: translateX(-50%); align-items: center; }
+.pe-scale-med strong { color: var(--ink-primary); font-weight: 700; }
+.pe-scale-high { right: 0; align-items: flex-end; }
 
 .cell-badges-strip {
   display: flex;
@@ -2254,10 +2275,10 @@ button { cursor: pointer; user-select: none; }
 .guide-links-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 10px 18px;
+  padding: 8px 16px;
   border-top: 1px solid var(--border-soft);
   grid-column: 1 / -1;
   background: var(--bg-elevated);

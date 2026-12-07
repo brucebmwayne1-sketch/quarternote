@@ -534,22 +534,35 @@
     const medPos = toPos(pe.median);
     const curPos = toPos(m.trailingPe);
     const medLabelPos = Math.max(20, Math.min(80, medPos));
+    const curLabelPos = Math.max(10, Math.min(90, curPos));
     const isBelow = m.trailingPe <= pe.median;
-    const titleLabel = pe.isFullFiveYear ? "5Y P/E range" : "P/E range";
+    const spanWord = getPeSpanShort(pe);
 
     return `
-      <div class="pe-gauge" aria-label="P/E position: current ${m.trailingPe.toFixed(1)}x versus range ${pe.low}x to ${pe.high}x, median ${pe.median}x">
+      <div class="pe-gauge" aria-label="${spanWord} P/E range: current ${m.trailingPe.toFixed(1)}x versus low ${pe.low}x, median ${pe.median}x, high ${pe.high}x">
         <div class="pe-gauge-head">
-          <span class="pe-gauge-title">${titleLabel}</span>
+          <span class="pe-gauge-title">${spanWord} P/E range</span>
+        </div>
+        <div class="pe-gauge-cur-lane">
+          <span class="pe-cur-val ${isBelow ? "is-below" : "is-above"}" style="left:${curLabelPos.toFixed(1)}%;">${m.trailingPe.toFixed(1)}×</span>
         </div>
         <div class="pe-gauge-track">
           <div class="pe-gauge-median" style="left:${medPos.toFixed(1)}%;" title="Median ${pe.median.toFixed(1)}×"></div>
           <div class="pe-gauge-current ${isBelow ? "is-below" : "is-above"}" style="left:${curPos.toFixed(1)}%;" title="TTM P/E ${m.trailingPe.toFixed(1)}×"></div>
         </div>
         <div class="pe-gauge-scale">
-          <span class="pe-scale-low">${pe.low.toFixed(0)}×</span>
-          <span class="pe-scale-med" style="left:${medLabelPos.toFixed(1)}%;" title="Median P/E">${pe.median.toFixed(0)}×</span>
-          <span class="pe-scale-high">${pe.high.toFixed(0)}×</span>
+          <span class="pe-scale-item pe-scale-low">
+            <strong>${pe.low.toFixed(0)}×</strong>
+            <small>low</small>
+          </span>
+          <span class="pe-scale-item pe-scale-med" style="left:${medLabelPos.toFixed(1)}%;">
+            <strong>${pe.median.toFixed(0)}×</strong>
+            <small>med</small>
+          </span>
+          <span class="pe-scale-item pe-scale-high">
+            <strong>${pe.high.toFixed(0)}×</strong>
+            <small>high</small>
+          </span>
         </div>
       </div>
     `;
@@ -2013,7 +2026,6 @@
           <span class="guide-tile-sub ${peVsIndCls}" style="font-weight:600;">${peVsIndText}</span>
         </div>
         <div class="guide-links-bar">
-          <span class="guide-headline-inline">${escapeHtml(stock.whatChanged.headline)}</span>
           <div class="guide-links-group">
             <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(stock.guidance.callLabel)} ${ICON_EXT}</a>
             <a class="ext-link" href="${escapeHtml(stock.sources.pptUrl)}" target="_blank" rel="noopener noreferrer">PPT ${ICON_EXT}</a>
