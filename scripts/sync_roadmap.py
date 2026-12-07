@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-Sync QuarterNote Ideas & Roadmap from private Google Sheet -> roadmap-data.json.
-Requires the `gsheets` CLI (already authenticated in Antigravity).
+Sync Q Ideas from private Google Sheet -> roadmap-data.json.
+Schema (A:L):
+  ID | Title | Tier | Status | Area | Impact (1-10) | Effort (1-10) | Priority Score | Monthly Cost | Description | Why | Notes
+Priority Score = ROUND(Impact * 7.5 + (11 - Effort) * 2.5)  (75% Impact + 25% Ease)
 """
 
 from __future__ import annotations
@@ -29,14 +31,13 @@ def to_num(val: Any, default: float = 0.0) -> float:
 
 
 def main() -> int:
-    cmd = ["gsheets", "readonly", "read", SPREADSHEET_ID, f"{SHEET_TAB}!A1:K200", "--json"]
+    cmd = ["gsheets", "readonly", "read", SPREADSHEET_ID, f"{SHEET_TAB}!A1:L250", "--json"]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         print(f"ERROR running gsheets: {proc.stderr.strip() or proc.stdout.strip()}", file=sys.stderr)
         return 1
 
     raw = json.loads(proc.stdout)
-    # Handle either {"values": [...]} or direct list of rows
     if isinstance(raw, dict):
         rows = raw.get("values") or raw.get("data") or raw.get("rows") or []
     elif isinstance(raw, list):
@@ -50,46 +51,50 @@ def main() -> int:
 
     items: List[Dict[str, Any]] = []
     for idx, row in enumerate(rows[1:], start=2):
-        padded = list(row) + [""] * max(0, 11 - len(row))
+        padded = list(row) + [""] * max(0, 12 - len(row))
         item_id = str(padded[0]).strip()
         title = str(padded[1]).strip()
         if not title:
             continue
-        status = str(padded[2]).strip() or "Ideas"
-        category = str(padded[3]).strip() or "Standout Feature"
-        impact = int(round(to_num(padded[4], 3)))
-        effort = int(round(to_num(padded[5], 3)))
-        priority_val = to_num(padded[6], impact * 2 - effort)
-        priority = int(round(priority_val)) if abs(priority_val - round(priority_val)) < 1e-6 else round(priority_val, 1)
-        cost = str(padded[7]).strip() or "₹0/mo"
-        where = str(padded[8]).strip() or "Website"
-        summary = str(padded[9]).strip()
-        notes = str(padded[10]).strip()
+        tier = str(padded[2]).strip() or "Good to Have"
+        status = str(padded[3]).strip() or "Idea"
+        area = str(padded[4]).strip() or "Product"
+        impact = max(1, min(10, int(round(to_num(padded[5], 5)))))
+        effort = max(1, min(10, int(round(to_num(padded[6], 5)))))
+        calc_prio = int(round(impact * 7.5 + (11 - effort) * 2.5))
+        priority = int(round(to_num(padded[7], calc_prio)))
+        cost = str(padded[8]).strip() or "₹0/mo"
+        desc = str(padded[9]).strip()
+        why = str(padded[10]).strip()
+        notes = str(padded[11]).strip()
 
         items.append({
-            "id": item_id or f"QN-{idx:02d}",
+            "id": item_id or f"QI-{idx:02d}",
             "row": idx,
             "title": title,
+            "tier": tier,
             "status": status,
-            "category": category,
-            "impact": max(1, min(5, impact)),
-            "effort": max(1, min(5, effort)),
+            "area": area,
+            "impact": impact,
+            "effort": effort,
             "priority": priority,
             "cost": cost,
-            "where": where,
-            "summary": summary,
+            "description": desc,
+            "why": why,
             "notes": notes,
         })
 
+    now = datetime.datetime.now(IST)
     payload = {
         "spreadsheetId": SPREADSHEET_ID,
         "spreadsheetUrl": f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/edit",
-        "syncedAt": datetime.datetime.now(IST).isoformat(timespec="seconds"),
-        "syncedLabel": datetime.datetime.now(IST).strftime("%-d %b %Y, %I:%M %p IST"),
+        "syncedAt": now.isoformat(timespec="seconds"),
+        "updatedDate": now.strftime("%Y-%m-%d"),
+        "syncedLabel": now.strftime("%-d %b %Y, %I:%M %p IST"),
         "items": items,
     }
     OUT_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Synced {len(items)} roadmap items from Google Sheet -> {OUT_PATH.name}")
+    print(f"Synced {len(items)} Q Ideas items from Google Sheet -> {OUT_PATH.name}")
     return 0
 
 

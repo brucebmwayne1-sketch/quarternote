@@ -4,62 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>QuarterNote — Founder Ideas &amp; Roadmap Studio</title>
+  <title>Q Ideas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-canvas: #0B0D11;
-      --bg-surface: #12151C;
-      --bg-elevated: #181C26;
-      --bg-hover: #1E2330;
-      --border-soft: rgba(255, 255, 255, 0.08);
+      --bg-canvas: #090C10;
+      --bg-card: #0F131A;
+      --bg-inner: #131922;
+      --bg-hover: #171E29;
+      --border: rgba(255, 255, 255, 0.085);
       --border-strong: rgba(255, 255, 255, 0.16);
-      --ink-primary: #F3F5F8;
-      --ink-secondary: #A9B2C3;
-      --ink-muted: #707B90;
-      --cta-bg: #F3F5F8;
-      --cta-ink: #0B0D11;
-      --up: #00D084;
-      --up-bg: rgba(0, 208, 132, 0.13);
+      --ink: #F3F5F8;
+      --ink-2: #B0B9C8;
+      --ink-3: #6E7A8E;
+      --green: #10B981;
+      --green-bright: #22C55E;
+      --green-bg: rgba(16, 185, 129, 0.14);
       --blue: #38BDF8;
-      --blue-bg: rgba(56, 189, 248, 0.13);
-      --violet: #A78BFA;
-      --violet-bg: rgba(167, 139, 250, 0.14);
-      --warn: #F5A524;
-      --warn-bg: rgba(245, 165, 36, 0.14);
-      --down: #FF5A6E;
-      --down-bg: rgba(255, 90, 110, 0.14);
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-pill: 999px;
-      --shadow-pop: 0 18px 42px rgba(0, 0, 0, 0.45);
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --amber: #F59E0B;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --red: #F43F5E;
+      --red-bg: rgba(244, 63, 94, 0.15);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --pill: 999px;
     }
 
     [data-theme="light"] {
-      --bg-canvas: #F5F7FA;
-      --bg-surface: #FFFFFF;
-      --bg-elevated: #F1F4F8;
-      --bg-hover: #E7ECF3;
-      --border-soft: rgba(15, 23, 42, 0.09);
+      --bg-canvas: #F4F6F9;
+      --bg-card: #FFFFFF;
+      --bg-inner: #F8FAFC;
+      --bg-hover: #EFF3F8;
+      --border: rgba(15, 23, 42, 0.09);
       --border-strong: rgba(15, 23, 42, 0.18);
-      --ink-primary: #0F172A;
-      --ink-secondary: #475569;
-      --ink-muted: #64748B;
-      --cta-bg: #0F172A;
-      --cta-ink: #FFFFFF;
-      --up: #059669;
-      --up-bg: #ECFDF5;
+      --ink: #0F172A;
+      --ink-2: #475569;
+      --ink-3: #64748B;
+      --green: #059669;
+      --green-bright: #059669;
+      --green-bg: #ECFDF5;
       --blue: #0284C7;
       --blue-bg: #E0F2FE;
-      --violet: #7C3AED;
-      --violet-bg: #EDE9FE;
-      --warn: #D97706;
-      --warn-bg: #FEF3C7;
-      --down: #E11D48;
-      --down-bg: #FFE4E6;
-      --shadow-pop: 0 18px 42px rgba(15, 23, 42, 0.14);
+      --amber: #D97706;
+      --amber-bg: #FEF3C7;
+      --red: #E11D48;
+      --red-bg: #FFE4E6;
     }
 
     * { box-sizing: border-box; }
@@ -68,68 +60,73 @@
       padding: 0;
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg-canvas);
-      color: var(--ink-primary);
+      color: var(--ink);
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
     }
-
     a { color: inherit; text-decoration: none; }
     button, input, select, textarea { font-family: inherit; }
     button { cursor: pointer; }
 
-    /* Header */
+    /* Top Header */
     .topbar {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-canvas);
       position: sticky;
       top: 0;
       z-index: 40;
-      background: color-mix(in srgb, var(--bg-canvas) 88%, transparent);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-soft);
     }
     .topbar-inner {
-      max-width: 1320px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 11px 20px;
+      padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
     }
-    .brand-group {
+    .brand-block {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 12px;
     }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: -0.02em;
-    }
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--up);
-      color: #042116;
+    .logo-tile {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: #090C10;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
     }
-    .studio-pill {
-      padding: 3px 10px;
-      border-radius: var(--radius-pill);
-      background: var(--violet-bg);
-      color: var(--violet);
-      font-size: 11.5px;
-      font-weight: 700;
+    [data-theme="light"] .logo-tile {
+      background: #0F172A;
+      color: #FFFFFF;
     }
-    .sync-meta {
-      font-size: 11.5px;
-      color: var(--ink-muted);
+    .brand-title-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .brand-by {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--green);
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 2px;
     }
     .top-actions {
       display: flex;
@@ -142,464 +139,415 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 13px;
+      padding: 8px 14px;
       border-radius: 9px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       border: 1px solid transparent;
-      transition: all 140ms ease;
+      transition: all 130ms ease;
     }
-    .btn-primary {
-      background: var(--cta-bg);
-      color: var(--cta-ink);
+    .btn-green {
+      background: var(--green);
+      color: #041B11;
+      font-weight: 700;
     }
-    .btn-primary:hover { opacity: 0.9; }
-    .btn-secondary {
-      background: var(--bg-surface);
+    .btn-green:hover { filter: brightness(1.08); }
+    .btn-dark {
+      background: var(--bg-card);
       border-color: var(--border-strong);
-      color: var(--ink-primary);
+      color: var(--ink);
     }
-    .btn-secondary:hover { background: var(--bg-hover); }
-    .btn-accent {
-      background: var(--up-bg);
-      border-color: color-mix(in srgb, var(--up) 35%, transparent);
-      color: var(--up);
+    .btn-dark:hover { background: var(--bg-hover); }
+    .btn-icon {
+      width: 35px;
+      height: 35px;
+      padding: 0;
+      justify-content: center;
     }
-    .btn-accent:hover { filter: brightness(1.08); }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
-    .btn-ghost {
-      background: transparent;
-      color: var(--ink-secondary);
-      border-color: transparent;
-    }
-    .btn-ghost:hover { color: var(--ink-primary); background: var(--bg-elevated); }
+    .btn-ghost { background: transparent; color: var(--ink-2); }
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--ink); }
 
     .shell {
-      max-width: 1320px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 20px 20px 64px;
     }
 
-    /* Draft Sync Banner */
-    .draft-banner {
+    /* Draft banner */
+    .draft-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 11px 16px;
+      padding: 10px 14px;
       margin-bottom: 16px;
-      border-radius: var(--radius-md);
-      background: var(--warn-bg);
-      border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
-      font-size: 13px;
+      border-radius: 11px;
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12.5px;
     }
-    .draft-banner strong { color: var(--warn); }
-    .draft-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .draft-bar strong { color: var(--amber); }
 
-    /* KPI Strip */
+    /* 4 KPI Cards */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 18px;
-    }
-    .kpi-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-top: 3px solid transparent;
-      border-radius: var(--radius-md);
-      padding: 13px 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .kpi-card.k-next { border-top-color: var(--up); }
-    .kpi-card.k-up { border-top-color: var(--blue); }
-    .kpi-card.k-ideas { border-top-color: var(--violet); }
-    .kpi-card.k-ship { border-top-color: var(--ink-muted); }
-    .kpi-card.k-free { border-top-color: var(--warn); }
-    .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--ink-secondary); }
-    .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
-    .kpi-sub { font-size: 11px; color: var(--ink-muted); }
-
-    /* Recommended Build Order Spotlight */
-    .build-order-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      padding: 16px 18px;
-      margin-bottom: 18px;
-    }
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .section-title {
-      margin: 0;
-      font-size: 15.5px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .section-sub {
-      font-size: 12px;
-      color: var(--ink-muted);
-    }
-    .order-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .order-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      position: relative;
-    }
-    .order-rank-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .rank-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 9px;
-      border-radius: var(--radius-pill);
-      background: var(--up-bg);
-      color: var(--up);
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .order-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0;
-      line-height: 1.3;
-    }
-    .order-desc {
-      font-size: 12.5px;
-      color: var(--ink-secondary);
-      line-height: 1.45;
-      margin: 0;
-    }
-    .order-foot {
-      margin-top: auto;
-      padding-top: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Toolbar */
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
       margin-bottom: 14px;
     }
-    .toolbar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      flex: 1;
-    }
-    .search-input {
-      height: 34px;
-      min-width: 220px;
-      padding: 0 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-surface);
-      color: var(--ink-primary);
-      font-size: 12.5px;
-    }
-    .chip-row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-    .chip {
-      padding: 5px 10px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-soft);
-      background: var(--bg-surface);
-      color: var(--ink-secondary);
-      font-size: 11.5px;
-      font-weight: 600;
-      transition: all 120ms ease;
-    }
-    .chip:hover { color: var(--ink-primary); border-color: var(--border-strong); }
-    .chip.is-active {
-      background: var(--cta-bg);
-      border-color: var(--cta-bg);
-      color: var(--cta-ink);
-    }
-
-    .view-tabs {
-      display: inline-flex;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 9px;
-      padding: 3px;
-      gap: 2px;
-    }
-    .view-tab {
-      border: 0;
-      background: transparent;
-      color: var(--ink-secondary);
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .view-tab:hover { color: var(--ink-primary); }
-    .view-tab.is-active {
-      background: var(--cta-bg);
-      color: var(--cta-ink);
-    }
-
-    /* Kanban Board */
-    .board-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      align-items: start;
-    }
-    .board-col {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      padding: 12px;
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      min-height: 220px;
-    }
-    .col-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 2px 4px 8px;
-      border-bottom: 1px solid var(--border-soft);
-    }
-    .col-title-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .col-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-    .col-count {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--ink-muted);
-      background: var(--bg-elevated);
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-    }
-
-    .idea-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-soft);
-      border-radius: 11px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      transition: border-color 120ms ease;
-    }
-    .idea-card:hover { border-color: var(--border-strong); }
-    .idea-card.is-draft {
-      border-color: color-mix(in srgb, var(--warn) 55%, transparent);
-    }
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .idea-id {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--ink-muted);
-    }
-    .prio-pill {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: var(--radius-pill);
-    }
-    .prio-high { background: var(--up-bg); color: var(--up); }
-    .prio-mid  { background: var(--blue-bg); color: var(--blue); }
-    .prio-low  { background: var(--warn-bg); color: var(--warn); }
-
-    .idea-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      margin: 0;
-    }
-    .idea-summary {
-      font-size: 12px;
-      color: var(--ink-secondary);
-      line-height: 1.45;
-      margin: 0;
-    }
-    .idea-notes {
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 7px;
-      padding: 6px 8px;
-      line-height: 1.4;
-    }
-    .meta-tags {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-    .tag {
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      color: var(--ink-secondary);
-    }
-    .tag-free { background: var(--up-bg); border-color: transparent; color: var(--up); }
-    .tag-paid { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
-    .tag-draft { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
-
-    .card-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding-top: 6px;
-      border-top: 1px solid var(--border-soft);
-    }
-    .status-select {
-      height: 26px;
-      padding: 0 7px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-surface);
-      color: var(--ink-primary);
-      font-size: 11px;
-      font-weight: 600;
-    }
-    .card-btn-row { display: inline-flex; gap: 4px; }
-
-    /* Table View */
-    .table-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-    }
-    .table-scroll { overflow-x: auto; }
-    table.road-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-      min-width: 920px;
-    }
-    .road-table th, .road-table td {
-      padding: 11px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border-soft);
-      vertical-align: top;
-    }
-    .road-table th {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ink-muted);
-      background: var(--bg-elevated);
-      white-space: nowrap;
-    }
-    .road-table th.is-num, .road-table td.is-num { text-align: right; }
-    .road-table tbody tr:hover { background: var(--bg-hover); }
-    .road-table tbody tr:last-child td { border-bottom: 0; }
-    .th-sort {
-      border: 0;
-      background: transparent;
-      color: inherit;
-      font-size: inherit;
-      font-weight: inherit;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
       gap: 4px;
     }
-    .th-sort.is-sorted { color: var(--ink-primary); }
+    .kpi-k {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+    .kpi-v {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .kpi-v.is-green { color: var(--green-bright); }
+    .kpi-v.is-blue  { color: var(--blue); }
+    .kpi-s {
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
 
-    /* Impact x Effort Matrix */
-    .matrix-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .quad-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      padding: 16px;
+    /* 1-Line Formula Strip */
+    .formula-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 16px;
+      margin-bottom: 16px;
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .quad-head {
-      display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border-soft);
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-2);
     }
-    .quad-title { font-size: 14px; font-weight: 700; margin: 0; }
-    .quad-sub { font-size: 11.5px; color: var(--ink-muted); }
-    .quad-list { display: flex; flex-direction: column; gap: 8px; }
-    .quad-item {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-soft);
-      border-radius: 9px;
-      padding: 10px 12px;
+    .formula-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .formula-left strong { color: var(--ink); }
+    .formula-right {
+      font-weight: 700;
+      color: var(--green-bright);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tier-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .tier-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 120ms ease;
+    }
+    .tier-btn:hover { color: var(--ink); background: var(--bg-card); }
+    .tier-btn.is-active {
+      background: var(--bg-inner);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .filter-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctrl-input,
+    .ctrl-select {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-size: 12.5px;
+    }
+    .ctrl-input { width: 185px; }
+
+    /* Ranked Single-Column Idea Cards */
+    .ideas-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .idea-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 248px;
+      gap: 16px;
+      align-items: start;
+      transition: border-color 140ms ease;
+    }
+    .idea-row:hover { border-color: var(--border-strong); }
+    .idea-row.is-draft { border-color: rgba(245, 158, 11, 0.45); }
+    .idea-row.is-shipped { opacity: 0.78; }
+
+    /* Left Rank + Upvote */
+    .rank-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .rank-num {
+      width: 34px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--bg-inner);
+      color: var(--ink-2);
+      border: 1px solid var(--border);
+    }
+    .rank-num.is-top {
+      background: var(--green-bg);
+      color: var(--green-bright);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .vote-btn {
+      width: 34px;
+      padding: 4px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-inner);
+      color: var(--ink-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      transition: all 120ms ease;
+    }
+    .vote-btn:hover,
+    .vote-btn.is-voted {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: var(--green-bg);
+      color: var(--green-bright);
+    }
+
+    /* Center Copy */
+    .idea-main {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .idea-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .tier-pill {
+      padding: 2px 9px;
+      border-radius: var(--pill);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .tier-must   { background: var(--green-bg); color: var(--green-bright); }
+    .tier-high   { background: var(--blue-bg); color: var(--blue); }
+    .tier-good   { background: var(--amber-bg); color: var(--amber); }
+    .tier-later  { background: var(--bg-inner); color: var(--ink-3); border: 1px solid var(--border); }
+    .tier-ship   { background: rgba(16, 185, 129, 0.22); color: var(--green-bright); }
+
+    .area-lbl { color: var(--ink-3); font-weight: 600; }
+    .qw-pill {
+      padding: 2px 8px;
+      border-radius: var(--pill);
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .cost-pill {
+      padding: 2px 7px;
+      border-radius: var(--pill);
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .idea-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .idea-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.52;
+    }
+    .idea-why {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      line-height: 1.48;
+    }
+    .idea-why strong {
+      color: var(--ink-2);
+      font-weight: 700;
+    }
+
+    /* Right Score Panel */
+    .score-panel {
+      background: var(--bg-inner);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
       gap: 10px;
     }
+    .sp-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sp-k {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+    .sp-prio {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--green-bright);
+    }
+    .sp-prio small {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+    }
+    .sp-prio.is-mid { color: var(--blue); }
+    .sp-prio.is-low { color: var(--amber); }
+
+    .sp-meter {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sp-meter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+    .sp-meter-val { font-weight: 700; }
+    .sp-meter-val.is-green { color: var(--green-bright); }
+    .sp-meter-val.is-blue  { color: var(--blue); }
+    .sp-meter-val.is-amber { color: var(--amber); }
+    .sp-meter-val.is-red   { color: var(--red); }
+
+    .sp-track {
+      height: 5px;
+      border-radius: var(--pill);
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    [data-theme="light"] .sp-track { background: rgba(15, 23, 42, 0.09); }
+    .sp-fill {
+      height: 100%;
+      border-radius: var(--pill);
+    }
+    .sp-fill.is-green { background: var(--green-bright); }
+    .sp-fill.is-blue  { background: var(--blue); }
+    .sp-fill.is-amber { background: var(--amber); }
+    .sp-fill.is-red   { background: var(--red); }
+
+    .sp-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .sp-select {
+      flex: 1;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .sp-mini-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .sp-mini-btn:hover { color: var(--ink); border-color: var(--border-strong); }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 11, 0.72);
+      background: rgba(5, 7, 11, 0.75);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -611,10 +559,9 @@
     .modal-box {
       width: 100%;
       max-width: 560px;
-      background: var(--bg-surface);
+      background: var(--bg-card);
       border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-pop);
+      border-radius: var(--radius);
       padding: 20px;
       max-height: 90vh;
       overflow-y: auto;
@@ -625,7 +572,7 @@
       justify-content: space-between;
       margin-bottom: 14px;
     }
-    .modal-title { margin: 0; font-size: 17px; font-weight: 700; }
+    .modal-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -633,27 +580,22 @@
     }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field.full { grid-column: 1 / -1; }
-    .field label { font-size: 11.5px; font-weight: 600; color: var(--ink-secondary); }
+    .field label { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
     .field input, .field select, .field textarea {
       padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      color: var(--ink-primary);
+      background: var(--bg-inner);
+      color: var(--ink);
       font-size: 13px;
     }
-    .field textarea { min-height: 70px; resize: vertical; }
+    .field textarea { min-height: 66px; resize: vertical; }
     .modal-foot {
       margin-top: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-    .prio-preview {
-      font-size: 12.5px;
-      color: var(--ink-secondary);
-      font-weight: 600;
     }
 
     .toast-region {
@@ -666,25 +608,23 @@
       gap: 8px;
     }
     .toast {
-      background: var(--cta-bg);
-      color: var(--cta-ink);
+      background: var(--ink);
+      color: var(--bg-canvas);
       padding: 9px 14px;
       border-radius: 9px;
       font-size: 12.5px;
       font-weight: 600;
-      box-shadow: var(--shadow-pop);
     }
 
-    @media (max-width: 1080px) {
-      .board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .order-grid { grid-template-columns: 1fr; }
-      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (max-width: 680px) {
-      .shell { padding: 14px 12px 48px; }
-      .board-grid, .matrix-grid, .form-grid { grid-template-columns: 1fr; }
+    @media (max-width: 860px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .search-input { width: 100%; }
+      .idea-row { grid-template-columns: 38px minmax(0, 1fr); }
+      .score-panel { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      .shell { padding: 14px 12px 48px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .ctrl-input { width: 100%; }
     }
   </style>
   <script>
@@ -701,25 +641,26 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand-group">
-        <a class="brand" href="./index.html#screener">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-              <path d="M4 17.5L9.5 11.5L13.5 14.5L20 6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="20" cy="6.5" r="2" fill="currentColor"/>
-            </svg>
-          </span>
-          <span>QuarterNote</span>
-        </a>
-        <span class="studio-pill">Ideas &amp; Roadmap</span>
-        <span class="sync-meta" id="sync-meta">Loading sheet data…</span>
+      <div class="brand-block">
+        <div class="logo-tile" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+            <path d="M3 12H7L10 5L14 19L17 12H21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-line">
+            <h1 class="brand-title">Q Ideas</h1>
+            <span class="brand-by">by Alex</span>
+          </div>
+          <div class="brand-sub" id="brand-sub">Product roadmap · Ranked best to worst</div>
+        </div>
       </div>
 
       <div class="top-actions">
-        <a class="btn btn-ghost btn-sm" href="./index.html#screener">← Live site</a>
-        <a class="btn btn-secondary btn-sm" id="sheet-link-btn" href="https://docs.google.com/spreadsheets/d/1o8aiQ06tNVIy8j96gUYL4yLTZ4SJiitDrvQYkTPqmTs/edit" target="_blank" rel="noopener noreferrer">Open Google Sheet ↗</a>
-        <button type="button" class="btn btn-primary btn-sm" id="open-add-btn">+ Add idea</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="theme-btn" title="Switch dark / light theme">Theme</button>
+        <button type="button" class="btn btn-green" id="open-add-btn">+ Add Idea</button>
+        <a class="btn btn-dark" href="./index.html#screener">← Open App</a>
+        <a class="btn btn-dark" id="sheet-link-btn" href="https://docs.google.com/spreadsheets/d/1o8aiQ06tNVIy8j96gUYL4yLTZ4SJiitDrvQYkTPqmTs/edit" target="_blank" rel="noopener noreferrer">Sheet ↗</a>
+        <button type="button" class="btn btn-dark btn-icon" id="theme-btn" title="Switch dark / light theme" aria-label="Switch theme">☀</button>
       </div>
     </div>
   </header>
@@ -730,7 +671,7 @@
   <div class="modal-backdrop" id="idea-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
     <div class="modal-box">
       <div class="modal-head">
-        <h2 class="modal-title" id="modal-heading">Add new idea</h2>
+        <h2 id="modal-heading">Add Idea</h2>
         <button type="button" class="btn btn-ghost btn-sm" id="close-modal-btn">✕</button>
       </div>
       <form id="idea-form">
@@ -738,71 +679,56 @@
         <div class="form-grid">
           <div class="field full">
             <label for="f-title">Idea title</label>
-            <input id="f-title" type="text" required placeholder="e.g. Promoter Buying Alert Badge">
+            <input id="f-title" type="text" required placeholder="e.g. Nifty 100 Guidance-Lite Pages">
+          </div>
+          <div class="field">
+            <label for="f-tier">Tier</label>
+            <select id="f-tier">
+              <option value="Must Build">Must Build</option>
+              <option value="High Value" selected>High Value</option>
+              <option value="Good to Have">Good to Have</option>
+              <option value="Later / Skip">Later / Skip</option>
+            </select>
           </div>
           <div class="field">
             <label for="f-status">Status</label>
             <select id="f-status">
-              <option value="Build Next">Build Next</option>
-              <option value="Up Next">Up Next</option>
-              <option value="Ideas" selected>Ideas</option>
+              <option value="Idea" selected>Idea</option>
+              <option value="In Progress">In Progress</option>
               <option value="Shipped">Shipped</option>
-              <option value="Parked">Parked</option>
+              <option value="Skipped">Skipped</option>
             </select>
           </div>
           <div class="field">
-            <label for="f-category">Category</label>
-            <select id="f-category">
-              <option value="Standout Feature">Standout Feature</option>
-              <option value="Screener">Screener</option>
-              <option value="Stock Page">Stock Page</option>
-              <option value="Forecast Engine">Forecast Engine</option>
-              <option value="Data & Scale">Data &amp; Scale</option>
-              <option value="Growth">Growth</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-impact">Impact (1–5)</label>
-            <select id="f-impact">
-              <option value="5">5 — Game-changer</option>
-              <option value="4" selected>4 — High value</option>
-              <option value="3">3 — Useful</option>
-              <option value="2">2 — Minor</option>
-              <option value="1">1 — Small tweak</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-effort">Effort (1–5)</label>
-            <select id="f-effort">
-              <option value="1">1 — Super quick (~30 min)</option>
-              <option value="2" selected>2 — Easy (~1–2 hrs)</option>
-              <option value="3">3 — Medium (half day)</option>
-              <option value="4">4 — Heavy (multi-day)</option>
-              <option value="5">5 — Major build</option>
-            </select>
+            <label for="f-area">Area</label>
+            <input id="f-area" type="text" value="Forecast Engine" placeholder="Screener / Stock Page / Growth">
           </div>
           <div class="field">
             <label for="f-cost">Monthly cost</label>
             <input id="f-cost" type="text" value="₹0/mo" placeholder="₹0/mo">
           </div>
           <div class="field">
-            <label for="f-where">Where on site</label>
-            <input id="f-where" type="text" placeholder="e.g. Screener / Stock Page">
+            <label for="f-impact">Impact (1–10)</label>
+            <input id="f-impact" type="number" min="1" max="10" value="8">
+          </div>
+          <div class="field">
+            <label for="f-effort">Effort (1–10, 1 = easiest)</label>
+            <input id="f-effort" type="number" min="1" max="10" value="3">
           </div>
           <div class="field full">
-            <label for="f-summary">Why it matters (1–2 lines)</label>
-            <textarea id="f-summary" placeholder="What problem does it solve for users?"></textarea>
+            <label for="f-desc">What it does</label>
+            <textarea id="f-desc" placeholder="Describe the feature in plain English…"></textarea>
           </div>
           <div class="field full">
-            <label for="f-notes">Next step / notes</label>
-            <textarea id="f-notes" placeholder="Implementation notes or references..."></textarea>
+            <label for="f-why">Why it matters</label>
+            <textarea id="f-why" placeholder="Why everyday investors will care…"></textarea>
           </div>
         </div>
         <div class="modal-foot">
-          <span class="prio-preview" id="f-prio-preview">Priority Score: 6 / 9</span>
+          <strong style="font-size:13px;color:var(--green-bright);" id="f-prio-preview">Priority: 80/100</strong>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-ghost btn-sm" id="cancel-modal-btn">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm">Save idea</button>
+            <button type="submit" class="btn btn-green btn-sm">Save Idea</button>
           </div>
         </div>
       </form>
@@ -815,41 +741,38 @@
     (function () {
       "use strict";
 
-      const DRAFTS_KEY = "quarternote_roadmap_drafts_v1";
+      const DRAFTS_KEY = "q_ideas_drafts_v2";
+      const VOTES_KEY = "q_ideas_votes_v2";
       const THEME_KEY = "quarternote_theme_v3";
-      const STATUSES = ["Build Next", "Up Next", "Ideas", "Shipped", "Parked"];
-      const BOARD_COLS = [
-        { key: "Build Next", dot: "var(--up)", label: "Build Next" },
-        { key: "Up Next", dot: "var(--blue)", label: "Up Next" },
-        { key: "Ideas", dot: "var(--violet)", label: "Ideas Backlog" },
-        { key: "Shipped", dot: "var(--ink-muted)", label: "Shipped" }
-      ];
+      const STATUSES = ["Idea", "In Progress", "Shipped", "Skipped"];
 
-      let basePayload = { syncedLabel: "", spreadsheetUrl: "", items: [] };
-      let drafts = loadDrafts(); // { added: [...], overrides: { [id]: {...} } }
+      let basePayload = { updatedDate: "", spreadsheetUrl: "", items: [] };
+      let drafts = loadJSON(DRAFTS_KEY, { added: [], overrides: {} });
+      let votes = loadJSON(VOTES_KEY, {});
 
       const ui = {
-        view: "board", // 'board' | 'table' | 'matrix'
-        category: "All",
+        tierTab: "All", // 'All' | 'Must Build' | 'High Value' | 'Good to Have' | 'Later / Skip' | 'Shipped'
         search: "",
-        sortCol: "priority",
-        sortDir: "desc"
+        statusFilter: "All",
+        areaFilter: "All",
+        sortBy: "priority_desc"
       };
 
-      function loadDrafts() {
+      function loadJSON(key, fallback) {
         try {
-          const parsed = JSON.parse(localStorage.getItem(DRAFTS_KEY) || "{}");
-          return {
-            added: Array.isArray(parsed.added) ? parsed.added : [],
-            overrides: parsed.overrides && typeof parsed.overrides === "object" ? parsed.overrides : {}
-          };
+          const parsed = JSON.parse(localStorage.getItem(key) || "null");
+          return parsed && typeof parsed === "object" ? parsed : fallback;
         } catch {
-          return { added: [], overrides: {} };
+          return fallback;
         }
       }
 
       function saveDrafts() {
         try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts)); } catch {}
+      }
+
+      function saveVotes() {
+        try { localStorage.setItem(VOTES_KEY, JSON.stringify(votes)); } catch {}
       }
 
       function toast(msg) {
@@ -859,7 +782,7 @@
         el.className = "toast";
         el.textContent = msg;
         reg.appendChild(el);
-        setTimeout(() => el.remove(), 2400);
+        setTimeout(() => el.remove(), 2200);
       }
 
       function esc(s) {
@@ -871,11 +794,23 @@
       }
 
       function calcPriority(impact, effort) {
-        return Number(impact) * 2 - Number(effort);
+        return Math.round(Number(impact) * 7.5 + (11 - Number(effort)) * 2.5);
+      }
+
+      function impactLabel(n) {
+        if (n >= 8) return { txt: "High", cls: "is-green" };
+        if (n >= 5) return { txt: "Medium", cls: "is-blue" };
+        return { txt: "Low", cls: "is-amber" };
+      }
+
+      function effortLabel(n) {
+        if (n <= 3) return { txt: "Easy", cls: "is-green" };
+        if (n <= 6) return { txt: "Medium", cls: "is-amber" };
+        return { txt: "Hard", cls: "is-red" };
       }
 
       function getMergedItems() {
-        const merged = basePayload.items.map((it) => {
+        const list = basePayload.items.map((it) => {
           const ov = drafts.overrides[it.id];
           if (!ov) return { ...it, _draft: false };
           const combined = { ...it, ...ov, _draft: true };
@@ -883,35 +818,13 @@
           return combined;
         });
         drafts.added.forEach((it) => {
-          merged.push({ ...it, priority: calcPriority(it.impact, it.effort), _draft: true, _isNew: true });
+          list.push({ ...it, priority: calcPriority(it.impact, it.effort), _draft: true });
         });
-        return merged;
+        return list;
       }
 
       function getDraftCount() {
         return drafts.added.length + Object.keys(drafts.overrides).length;
-      }
-
-      function prioClass(p) {
-        if (p >= 7) return "prio-high";
-        if (p >= 4) return "prio-mid";
-        return "prio-low";
-      }
-
-      function isFreeCost(cost) {
-        return String(cost || "").includes("₹0");
-      }
-
-      function getFilteredItems(items) {
-        const q = ui.search.trim().toLowerCase();
-        return items.filter((it) => {
-          if (ui.category !== "All" && it.category !== ui.category) return false;
-          if (q) {
-            const hay = `${it.id} ${it.title} ${it.category} ${it.where} ${it.summary} ${it.notes} ${it.cost}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        });
       }
 
       function copyText(str, okMsg) {
@@ -932,9 +845,9 @@
       }
 
       function buildSyncPrompt() {
-        const lines = ["Please sync these roadmap updates to my QuarterNote Google Sheet and live dashboard:"];
+        const lines = ["Please sync these Q Ideas updates into my Google Sheet and live Q Ideas dashboard:"];
         drafts.added.forEach((it) => {
-          lines.push(`- ADD [${it.status}] ${it.title} | Category: ${it.category} | Impact: ${it.impact} | Effort: ${it.effort} | Cost: ${it.cost} | Where: ${it.where} | Summary: ${it.summary} | Notes: ${it.notes}`);
+          lines.push(`- ADD [${it.tier} / ${it.status}] ${it.title} | Area: ${it.area} | Impact: ${it.impact}/10 | Effort: ${it.effort}/10 | Cost: ${it.cost} | Desc: ${it.description} | Why: ${it.why}`);
         });
         Object.entries(drafts.overrides).forEach(([id, ov]) => {
           const orig = basePayload.items.find((x) => x.id === id);
@@ -945,297 +858,216 @@
         return lines.join("\n");
       }
 
-      function renderCard(it) {
-        return `
-          <article class="idea-card ${it._draft ? "is-draft" : ""}">
-            <div class="card-top">
-              <span class="idea-id">${esc(it.id)} · ${esc(it.where)}</span>
-              <span class="prio-pill ${prioClass(it.priority)}" title="Priority Score = Impact×2 − Effort">Score ${it.priority}/9</span>
-            </div>
-            <h3 class="idea-title">${esc(it.title)}</h3>
-            <p class="idea-summary">${esc(it.summary)}</p>
-            ${it.notes ? `<div class="idea-notes">${esc(it.notes)}</div>` : ""}
-            <div class="meta-tags">
-              <span class="tag">${esc(it.category)}</span>
-              <span class="tag">Impact ${it.impact}/5 · Effort ${it.effort}/5</span>
-              <span class="tag ${isFreeCost(it.cost) ? "tag-free" : "tag-paid"}">${esc(it.cost)}</span>
-              ${it._draft ? `<span class="tag tag-draft">Draft</span>` : ""}
-            </div>
-            <div class="card-controls">
-              <select class="status-select" data-move-id="${esc(it.id)}" aria-label="Change status for ${esc(it.title)}">
-                ${STATUSES.map((st) => `<option value="${st}" ${it.status === st ? "selected" : ""}>${st}</option>`).join("")}
-              </select>
-              <div class="card-btn-row">
-                <button type="button" class="btn btn-ghost btn-sm" data-edit-id="${esc(it.id)}">Edit</button>
-                ${it.status !== "Shipped" ? `<button type="button" class="btn btn-accent btn-sm" data-build-prompt="${esc(it.id)}">Build →</button>` : ""}
-              </div>
-            </div>
-          </article>
-        `;
-      }
-
-      function renderBoardView(items) {
-        return `
-          <div class="board-grid">
-            ${BOARD_COLS.map((col) => {
-              const colItems = items
-                .filter((it) => it.status === col.key)
-                .sort((a, b) => b.priority - a.priority || b.impact - a.impact);
-              return `
-                <section class="board-col" aria-label="${col.label}">
-                  <div class="col-head">
-                    <span class="col-title-wrap">
-                      <span class="col-dot" style="background:${col.dot};"></span>
-                      <span>${col.label}</span>
-                    </span>
-                    <span class="col-count">${colItems.length}</span>
-                  </div>
-                  ${colItems.length === 0 ? `<div style="font-size:12px;color:var(--ink-muted);padding:12px 4px;">No items here</div>` : colItems.map(renderCard).join("")}
-                </section>
-              `;
-            }).join("")}
-          </div>
-        `;
-      }
-
-      function renderTableView(items) {
-        const dir = ui.sortDir === "asc" ? 1 : -1;
-        const sorted = [...items].sort((a, b) => {
-          switch (ui.sortCol) {
-            case "title": return a.title.localeCompare(b.title) * dir;
-            case "status": return (STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status)) * dir;
-            case "impact": return (a.impact - b.impact) * dir;
-            case "effort": return (a.effort - b.effort) * dir;
-            case "priority":
-            default: return (a.priority - b.priority) * dir;
-          }
-        });
-        const th = (col, label, isNum) => {
-          const active = ui.sortCol === col;
-          const arrow = active ? (ui.sortDir === "asc" ? "↑" : "↓") : "↕";
-          return `<th class="${isNum ? "is-num" : ""}"><button type="button" class="th-sort ${active ? "is-sorted" : ""}" data-sort="${col}">${label} <span>${arrow}</span></button></th>`;
-        };
-        return `
-          <div class="table-card">
-            <div class="table-scroll">
-              <table class="road-table">
-                <thead>
-                  <tr>
-                    ${th("title", "Idea", false)}
-                    ${th("status", "Status", false)}
-                    <th>Category</th>
-                    ${th("priority", "Score", true)}
-                    ${th("impact", "Impact", true)}
-                    ${th("effort", "Effort", true)}
-                    <th>Cost</th>
-                    <th>Summary &amp; Next Step</th>
-                    <th class="is-num">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${sorted.map((it) => `
-                    <tr>
-                      <td style="min-width:210px;">
-                        <strong style="display:block;">${esc(it.title)}</strong>
-                        <span style="font-size:11px;color:var(--ink-muted);">${esc(it.id)} · ${esc(it.where)}</span>
-                      </td>
-                      <td>
-                        <select class="status-select" data-move-id="${esc(it.id)}">
-                          ${STATUSES.map((st) => `<option value="${st}" ${it.status === st ? "selected" : ""}>${st}</option>`).join("")}
-                        </select>
-                      </td>
-                      <td><span class="tag">${esc(it.category)}</span></td>
-                      <td class="is-num"><span class="prio-pill ${prioClass(it.priority)}">${it.priority}/9</span></td>
-                      <td class="is-num"><strong>${it.impact}/5</strong></td>
-                      <td class="is-num">${it.effort}/5</td>
-                      <td><span class="tag ${isFreeCost(it.cost) ? "tag-free" : "tag-paid"}">${esc(it.cost)}</span></td>
-                      <td style="max-width:340px;">
-                        <div style="color:var(--ink-primary);line-height:1.4;">${esc(it.summary)}</div>
-                        ${it.notes ? `<div style="color:var(--ink-muted);font-size:11.5px;margin-top:4px;">Next: ${esc(it.notes)}</div>` : ""}
-                      </td>
-                      <td class="is-num" style="white-space:nowrap;">
-                        <button type="button" class="btn btn-ghost btn-sm" data-edit-id="${esc(it.id)}">Edit</button>
-                      </td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }
-
-      function renderMatrixView(items) {
-        const openItems = items.filter((it) => it.status !== "Shipped" && it.status !== "Parked");
-        const quads = [
-          {
-            title: "Quick Wins — Build First",
-            sub: "High Impact (4–5) · Low Effort (1–2)",
-            color: "var(--up)",
-            list: openItems.filter((it) => it.impact >= 4 && it.effort <= 2)
-          },
-          {
-            title: "Big Bets — Plan Carefully",
-            sub: "High Impact (4–5) · Higher Effort (3–5)",
-            color: "var(--blue)",
-            list: openItems.filter((it) => it.impact >= 4 && it.effort >= 3)
-          },
-          {
-            title: "Easy Polish — Fill-Ins",
-            sub: "Moderate Impact (1–3) · Low Effort (1–2)",
-            color: "var(--violet)",
-            list: openItems.filter((it) => it.impact <= 3 && it.effort <= 2)
-          },
-          {
-            title: "Wait / Reconsider",
-            sub: "Moderate Impact (1–3) · Heavy Effort (3–5)",
-            color: "var(--warn)",
-            list: openItems.filter((it) => it.impact <= 3 && it.effort >= 3)
-          }
-        ];
-
-        return `
-          <div class="matrix-grid">
-            ${quads.map((q) => `
-              <section class="quad-card" style="border-top:3px solid ${q.color};">
-                <div class="quad-head">
-                  <h3 class="quad-title" style="color:${q.color};">${q.title}</h3>
-                  <span class="quad-sub">${q.sub}</span>
-                </div>
-                <div class="quad-list">
-                  ${q.list.length === 0 ? `<div style="font-size:12px;color:var(--ink-muted);">Nothing in this quadrant</div>` : q.list.sort((a, b) => b.priority - a.priority).map((it) => `
-                    <div class="quad-item">
-                      <div>
-                        <strong style="font-size:13px;display:block;">${esc(it.title)}</strong>
-                        <span style="font-size:11.5px;color:var(--ink-secondary);">${esc(it.status)} · Impact ${it.impact} / Effort ${it.effort} · ${esc(it.cost)}</span>
-                      </div>
-                      <span class="prio-pill ${prioClass(it.priority)}">${it.priority}/9</span>
-                    </div>
-                  `).join("")}
-                </div>
-              </section>
-            `).join("")}
-          </div>
-        `;
+      function tierBadgeHtml(it) {
+        if (it.status === "Shipped") return `<span class="tier-pill tier-ship">SHIPPED</span>`;
+        if (it.tier === "Must Build") return `<span class="tier-pill tier-must">MUST BUILD NEXT</span>`;
+        if (it.tier === "High Value") return `<span class="tier-pill tier-high">HIGH VALUE</span>`;
+        if (it.tier === "Good to Have") return `<span class="tier-pill tier-good">GOOD TO HAVE</span>`;
+        return `<span class="tier-pill tier-later">LATER / SKIP</span>`;
       }
 
       function render() {
         const all = getMergedItems();
-        const filtered = getFilteredItems(all);
-        const draftCount = getDraftCount();
-
-        const buildNext = all.filter((x) => x.status === "Build Next").sort((a, b) => b.priority - a.priority);
-        const upNextCount = all.filter((x) => x.status === "Up Next").length;
-        const ideasCount = all.filter((x) => x.status === "Ideas").length;
+        const openIdeas = all.filter((x) => x.status !== "Shipped");
+        const mustCount = openIdeas.filter((x) => x.tier === "Must Build").length;
+        const highCount = openIdeas.filter((x) => x.tier === "High Value").length;
+        const goodCount = openIdeas.filter((x) => x.tier === "Good to Have").length;
+        const laterCount = openIdeas.filter((x) => x.tier === "Later / Skip").length;
+        const quickWinCount = openIdeas.filter((x) => x.effort <= 3 && x.tier !== "Later / Skip").length;
+        const activeOrShipped = all.filter((x) => x.status === "In Progress" || x.status === "Shipped").length;
         const shippedCount = all.filter((x) => x.status === "Shipped").length;
-        const freeOpenCount = all.filter((x) => x.status !== "Shipped" && isFreeCost(x.cost)).length;
 
-        const categories = ["All", ...new Set(all.map((x) => x.category))];
-        const top3 = buildNext.slice(0, 3);
+        const areas = ["All", ...new Set(all.map((x) => x.area).filter(Boolean))];
+        const q = ui.search.trim().toLowerCase();
 
+        let filtered = all.filter((it) => {
+          if (ui.tierTab === "Shipped") {
+            if (it.status !== "Shipped") return false;
+          } else if (ui.tierTab === "All") {
+            if (ui.statusFilter === "All" && it.status === "Shipped") return false;
+          } else {
+            if (it.status === "Shipped" || it.tier !== ui.tierTab) return false;
+          }
+          if (ui.statusFilter !== "All" && it.status !== ui.statusFilter) return false;
+          if (ui.areaFilter !== "All" && it.area !== ui.areaFilter) return false;
+          if (q) {
+            const hay = `${it.id} ${it.title} ${it.area} ${it.description} ${it.why} ${it.notes}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (ui.sortBy === "effort_asc") return a.effort - b.effort || b.priority - a.priority;
+          if (ui.sortBy === "impact_desc") return b.impact - a.impact || b.priority - a.priority;
+          if (ui.sortBy === "votes_desc") return (votes[b.id] || 0) - (votes[a.id] || 0) || b.priority - a.priority;
+          return b.priority - a.priority || b.impact - a.impact;
+        });
+
+        const draftCount = getDraftCount();
         const root = document.getElementById("app-root");
+
         root.innerHTML = `
           ${draftCount > 0 ? `
-            <div class="draft-banner">
-              <div><strong>${draftCount} unsynced local ${draftCount === 1 ? "change" : "changes"}</strong> — copy &amp; paste to Antigravity to sync into your Google Sheet and live site.</div>
-              <div class="draft-banner-actions">
-                <button type="button" class="btn btn-primary btn-sm" id="copy-sync-btn">Copy sync update</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="discard-drafts-btn">Discard drafts</button>
+            <div class="draft-bar">
+              <div><strong>${draftCount} unsynced local ${draftCount === 1 ? "edit" : "edits"}</strong> — click Copy Sync Update and paste in chat to save to your Google Sheet.</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-green btn-sm" id="copy-sync-btn">Copy Sync Update</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="discard-drafts-btn">Discard</button>
               </div>
             </div>
           ` : ""}
 
-          <section class="kpi-grid" aria-label="Roadmap summary">
-            <div class="kpi-card k-next">
-              <span class="kpi-label">Build Next</span>
-              <span class="kpi-val" style="color:var(--up);">${buildNext.length}</span>
-              <span class="kpi-sub">Highest impact ÷ effort</span>
+          <section class="kpi-grid" aria-label="Roadmap overview">
+            <div class="kpi-card">
+              <span class="kpi-k">Total Ideas</span>
+              <span class="kpi-v">${openIdeas.length}</span>
+              <span class="kpi-s">Ranked #1 best to worst</span>
             </div>
-            <div class="kpi-card k-up">
-              <span class="kpi-label">Up Next</span>
-              <span class="kpi-val" style="color:var(--blue);">${upNextCount}</span>
-              <span class="kpi-sub">Queued differentiators</span>
+            <div class="kpi-card">
+              <span class="kpi-k">Must Build Next</span>
+              <span class="kpi-v is-green">${mustCount}</span>
+              <span class="kpi-s">Highest ROI priorities</span>
             </div>
-            <div class="kpi-card k-ideas">
-              <span class="kpi-label">Ideas Backlog</span>
-              <span class="kpi-val" style="color:var(--violet);">${ideasCount}</span>
-              <span class="kpi-sub">Scale &amp; future bets</span>
+            <div class="kpi-card">
+              <span class="kpi-k">Quick Wins</span>
+              <span class="kpi-v is-blue">${quickWinCount}</span>
+              <span class="kpi-s">Effort score 1–3 (fast build)</span>
             </div>
-            <div class="kpi-card k-ship">
-              <span class="kpi-label">Shipped Live</span>
-              <span class="kpi-val">${shippedCount}</span>
-              <span class="kpi-sub">Already on QuarterNote</span>
-            </div>
-            <div class="kpi-card k-free">
-              <span class="kpi-label">₹0/mo Open Ideas</span>
-              <span class="kpi-val" style="color:var(--warn);">${freeOpenCount}</span>
-              <span class="kpi-sub">Zero extra data spend</span>
+            <div class="kpi-card">
+              <span class="kpi-k">In Progress / Shipped</span>
+              <span class="kpi-v">${activeOrShipped}</span>
+              <span class="kpi-s">Active &amp; completed builds</span>
             </div>
           </section>
 
-          ${top3.length > 0 ? `
-            <section class="build-order-box" aria-label="Recommended build order">
-              <div class="section-head">
-                <h2 class="section-title">Recommended build order</h2>
-                <span class="section-sub">Ranked by Priority Score (Impact × 2 − Effort) · Click “Copy build prompt” to start any feature</span>
-              </div>
-              <div class="order-grid">
-                ${top3.map((it, idx) => `
-                  <article class="order-card">
-                    <div class="order-rank-row">
-                      <span class="rank-badge">#${idx + 1} Build First · Score ${it.priority}/9</span>
-                      <span class="tag ${isFreeCost(it.cost) ? "tag-free" : "tag-paid"}">${esc(it.cost)}</span>
-                    </div>
-                    <h3 class="order-title">${esc(it.title)}</h3>
-                    <p class="order-desc">${esc(it.summary)}</p>
-                    <div class="order-foot">
-                      <span style="font-size:11.5px;color:var(--ink-muted);">Impact ${it.impact}/5 · Effort ${it.effort}/5 · ${esc(it.where)}</span>
-                      <button type="button" class="btn btn-accent btn-sm" data-build-prompt="${esc(it.id)}">Copy build prompt</button>
-                    </div>
-                  </article>
-                `).join("")}
-              </div>
-            </section>
-          ` : ""}
-
-          <div class="toolbar">
-            <div class="toolbar-left">
-              <input type="search" id="search-box" class="search-input" placeholder="Search ideas, notes, cost…" value="${esc(ui.search)}">
-              <div class="chip-row">
-                ${categories.map((cat) => `
-                  <button type="button" class="chip ${ui.category === cat ? "is-active" : ""}" data-cat="${esc(cat)}">${esc(cat)}</button>
-                `).join("")}
-              </div>
+          <div class="formula-bar">
+            <div class="formula-left">
+              <span><strong>Impact (1–10):</strong> Value for everyday investors &amp; growth (10 = huge)</span>
+              <span><strong>Effort (1–10):</strong> Time &amp; complexity to build (1 = easiest, 10 = hardest)</span>
             </div>
-            <div class="view-tabs" role="tablist">
-              <button type="button" class="view-tab ${ui.view === "board" ? "is-active" : ""}" data-view="board">Board</button>
-              <button type="button" class="view-tab ${ui.view === "table" ? "is-active" : ""}" data-view="table">Priority Table</button>
-              <button type="button" class="view-tab ${ui.view === "matrix" ? "is-active" : ""}" data-view="matrix">Impact × Effort</button>
+            <span class="formula-right">Priority Score = 75% Impact + 25% Ease</span>
+          </div>
+
+          <div class="filter-bar">
+            <div class="tier-tabs" role="tablist">
+              ${[
+                ["All", `All (${openIdeas.length})`],
+                ["Must Build", `Must Build (${mustCount})`],
+                ["High Value", `High Value (${highCount})`],
+                ["Good to Have", `Good to Have (${goodCount})`],
+                ["Later / Skip", `Later / Skip (${laterCount})`],
+                ["Shipped", `Shipped (${shippedCount})`]
+              ].map(([k, lbl]) => `
+                <button type="button" class="tier-btn ${ui.tierTab === k ? "is-active" : ""}" data-tier-tab="${k}">${lbl}</button>
+              `).join("")}
+            </div>
+
+            <div class="filter-controls">
+              <input type="search" id="search-box" class="ctrl-input" placeholder="Search ideas…" value="${esc(ui.search)}">
+              <select id="status-sel" class="ctrl-select" aria-label="Filter by status">
+                <option value="All" ${ui.statusFilter === "All" ? "selected" : ""}>All Statuses</option>
+                ${STATUSES.map((s) => `<option value="${s}" ${ui.statusFilter === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <select id="area-sel" class="ctrl-select" aria-label="Filter by area">
+                ${areas.map((a) => `<option value="${esc(a)}" ${ui.areaFilter === a ? "selected" : ""}>${a === "All" ? "All Areas" : esc(a)}</option>`).join("")}
+              </select>
+              <select id="sort-sel" class="ctrl-select" aria-label="Sort order">
+                <option value="priority_desc" ${ui.sortBy === "priority_desc" ? "selected" : ""}>Best → Worst (Priority)</option>
+                <option value="effort_asc" ${ui.sortBy === "effort_asc" ? "selected" : ""}>Quickest First (Effort)</option>
+                <option value="impact_desc" ${ui.sortBy === "impact_desc" ? "selected" : ""}>Highest Impact</option>
+                <option value="votes_desc" ${ui.sortBy === "votes_desc" ? "selected" : ""}>Most Upvoted</option>
+              </select>
             </div>
           </div>
 
-          ${ui.view === "board" ? renderBoardView(filtered) : ui.view === "table" ? renderTableView(filtered) : renderMatrixView(filtered)}
+          <section class="ideas-list" aria-label="Ranked product ideas">
+            ${filtered.length === 0 ? `
+              <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:36px;text-align:center;color:var(--ink-3);">
+                No ideas match that filter.
+              </div>
+            ` : filtered.map((it, idx) => {
+              const imp = impactLabel(it.impact);
+              const eff = effortLabel(it.effort);
+              const prioCls = it.priority >= 80 ? "" : it.priority >= 60 ? "is-mid" : "is-low";
+              const isQuickWin = it.effort <= 3 && it.status !== "Shipped" && it.tier !== "Later / Skip";
+              const isPaid = it.cost && !it.cost.includes("₹0");
+              const vCount = votes[it.id] || 0;
+              return `
+                <article class="idea-row ${it._draft ? "is-draft" : ""} ${it.status === "Shipped" ? "is-shipped" : ""}">
+                  <div class="rank-col">
+                    <span class="rank-num ${idx < 3 && it.status !== "Shipped" ? "is-top" : ""}">#${idx + 1}</span>
+                    <button type="button" class="vote-btn ${vCount > 0 ? "is-voted" : ""}" data-vote-id="${esc(it.id)}" title="Upvote this idea">
+                      <span>▲</span>
+                      <span>${vCount}</span>
+                    </button>
+                  </div>
+
+                  <div class="idea-main">
+                    <div class="idea-meta-line">
+                      ${tierBadgeHtml(it)}
+                      <span class="area-lbl">${esc(it.area)}</span>
+                      ${isQuickWin ? `<span class="qw-pill">⚡ Quick Win</span>` : ""}
+                      ${isPaid ? `<span class="cost-pill">${esc(it.cost)}</span>` : ""}
+                    </div>
+                    <h2 class="idea-title">${esc(it.title)}</h2>
+                    <p class="idea-desc">${esc(it.description)}</p>
+                    ${it.why ? `<p class="idea-why"><strong>Why:</strong> ${esc(it.why)}</p>` : ""}
+                  </div>
+
+                  <div class="score-panel">
+                    <div class="sp-top">
+                      <span class="sp-k">Priority</span>
+                      <span class="sp-prio ${prioCls}">${it.priority}<small>/100</small></span>
+                    </div>
+
+                    <div class="sp-meter">
+                      <div class="sp-meter-row">
+                        <span>Impact</span>
+                        <span class="sp-meter-val ${imp.cls}">${it.impact}/10 · ${imp.txt}</span>
+                      </div>
+                      <div class="sp-track"><div class="sp-fill ${imp.cls}" style="width:${it.impact * 10}%"></div></div>
+                    </div>
+
+                    <div class="sp-meter">
+                      <div class="sp-meter-row">
+                        <span>Effort</span>
+                        <span class="sp-meter-val ${eff.cls}">${it.effort}/10 · ${eff.txt}</span>
+                      </div>
+                      <div class="sp-track"><div class="sp-fill ${eff.cls}" style="width:${it.effort * 10}%"></div></div>
+                    </div>
+
+                    <div class="sp-actions">
+                      <select class="sp-select" data-move-id="${esc(it.id)}" aria-label="Status for ${esc(it.title)}">
+                        ${STATUSES.map((st) => `<option value="${st}" ${it.status === st ? "selected" : ""}>${st}</option>`).join("")}
+                      </select>
+                      <button type="button" class="sp-mini-btn" data-edit-id="${esc(it.id)}">Edit</button>
+                      ${it.status !== "Shipped" ? `<button type="button" class="sp-mini-btn" data-build-id="${esc(it.id)}" title="Copy prompt to build this">→</button>` : ""}
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </section>
         `;
 
         bindEvents(all);
       }
 
       function openModal(item) {
-        const modal = document.getElementById("idea-modal");
-        const heading = document.getElementById("modal-heading");
         document.getElementById("f-id").value = item ? item.id : "";
         document.getElementById("f-title").value = item ? item.title : "";
-        document.getElementById("f-status").value = item ? item.status : "Build Next";
-        document.getElementById("f-category").value = item ? item.category : "Standout Feature";
-        document.getElementById("f-impact").value = item ? String(item.impact) : "4";
-        document.getElementById("f-effort").value = item ? String(item.effort) : "2";
+        document.getElementById("f-tier").value = item ? item.tier : "Must Build";
+        document.getElementById("f-status").value = item ? item.status : "Idea";
+        document.getElementById("f-area").value = item ? item.area : "Forecast Engine";
         document.getElementById("f-cost").value = item ? item.cost : "₹0/mo";
-        document.getElementById("f-where").value = item ? item.where : "Stock Page";
-        document.getElementById("f-summary").value = item ? item.summary : "";
-        document.getElementById("f-notes").value = item ? item.notes : "";
-        heading.textContent = item ? `Edit ${item.id}` : "Add new idea";
-        updateModalPrioPreview();
-        modal.classList.add("is-open");
+        document.getElementById("f-impact").value = item ? String(item.impact) : "8";
+        document.getElementById("f-effort").value = item ? String(item.effort) : "3";
+        document.getElementById("f-desc").value = item ? item.description : "";
+        document.getElementById("f-why").value = item ? item.why : "";
+        document.getElementById("modal-heading").textContent = item ? `Edit ${item.id}` : "Add Idea";
+        updatePrioPreview();
+        document.getElementById("idea-modal").classList.add("is-open");
         document.getElementById("f-title").focus();
       }
 
@@ -1243,42 +1075,44 @@
         document.getElementById("idea-modal").classList.remove("is-open");
       }
 
-      function updateModalPrioPreview() {
-        const imp = Number(document.getElementById("f-impact").value);
-        const eff = Number(document.getElementById("f-effort").value);
-        document.getElementById("f-prio-preview").textContent = `Priority Score: ${calcPriority(imp, eff)} / 9`;
+      function updatePrioPreview() {
+        const imp = Math.max(1, Math.min(10, Number(document.getElementById("f-impact").value) || 5));
+        const eff = Math.max(1, Math.min(10, Number(document.getElementById("f-effort").value) || 5));
+        document.getElementById("f-prio-preview").textContent = `Priority: ${calcPriority(imp, eff)}/100`;
       }
 
       function bindEvents(allItems) {
-        const searchBox = document.getElementById("search-box");
-        if (searchBox) {
-          searchBox.addEventListener("input", () => {
-            ui.search = searchBox.value;
+        document.querySelectorAll("[data-tier-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            ui.tierTab = btn.dataset.tierTab;
+            render();
+          });
+        });
+
+        const sb = document.getElementById("search-box");
+        if (sb) {
+          sb.addEventListener("input", () => {
+            ui.search = sb.value;
             render();
             const ref = document.getElementById("search-box");
             if (ref) { ref.focus(); ref.setSelectionRange(ref.value.length, ref.value.length); }
           });
         }
 
-        document.querySelectorAll("[data-cat]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            ui.category = btn.dataset.cat;
-            render();
-          });
-        });
+        const stSel = document.getElementById("status-sel");
+        if (stSel) stSel.addEventListener("change", () => { ui.statusFilter = stSel.value; render(); });
 
-        document.querySelectorAll("[data-view]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            ui.view = btn.dataset.view;
-            render();
-          });
-        });
+        const arSel = document.getElementById("area-sel");
+        if (arSel) arSel.addEventListener("change", () => { ui.areaFilter = arSel.value; render(); });
 
-        document.querySelectorAll("[data-sort]").forEach((btn) => {
+        const soSel = document.getElementById("sort-sel");
+        if (soSel) soSel.addEventListener("change", () => { ui.sortBy = soSel.value; render(); });
+
+        document.querySelectorAll("[data-vote-id]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            const col = btn.dataset.sort;
-            if (ui.sortCol === col) ui.sortDir = ui.sortDir === "asc" ? "desc" : "asc";
-            else { ui.sortCol = col; ui.sortDir = ["title", "effort", "status"].includes(col) ? "asc" : "desc"; }
+            const id = btn.dataset.voteId;
+            votes[id] = (votes[id] || 0) + 1;
+            saveVotes();
             render();
           });
         });
@@ -1287,14 +1121,11 @@
           sel.addEventListener("change", () => {
             const id = sel.dataset.moveId;
             const nextStatus = sel.value;
-            const addedIdx = drafts.added.findIndex((x) => x.id === id);
-            if (addedIdx >= 0) {
-              drafts.added[addedIdx].status = nextStatus;
-            } else {
-              drafts.overrides[id] = { ...(drafts.overrides[id] || {}), status: nextStatus };
-            }
+            const idx = drafts.added.findIndex((x) => x.id === id);
+            if (idx >= 0) drafts.added[idx].status = nextStatus;
+            else drafts.overrides[id] = { ...(drafts.overrides[id] || {}), status: nextStatus };
             saveDrafts();
-            toast(`Moved ${id} → ${nextStatus}`);
+            toast(`Updated ${id} → ${nextStatus}`);
             render();
           });
         });
@@ -1306,28 +1137,24 @@
           });
         });
 
-        document.querySelectorAll("[data-build-prompt]").forEach((btn) => {
+        document.querySelectorAll("[data-build-id]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            const it = allItems.find((x) => x.id === btn.dataset.buildPrompt);
+            const it = allItems.find((x) => x.id === btn.dataset.buildId);
             if (!it) return;
-            const prompt = `Let's build ${it.id}: ${it.title} (${it.where}). Goal: ${it.summary}${it.notes ? " Plan: " + it.notes : ""} When shipped, mark ${it.id} as Shipped in my Roadmap Google Sheet and dashboard.`;
+            const prompt = `Let's build ${it.id}: ${it.title}. Details: ${it.description} Why: ${it.why} When done, mark ${it.id} as Shipped in Q Ideas.`;
             copyText(prompt, `Copied build prompt for ${it.id}`);
           });
         });
 
-        const copySyncBtn = document.getElementById("copy-sync-btn");
-        if (copySyncBtn) {
-          copySyncBtn.addEventListener("click", () => {
-            copyText(buildSyncPrompt(), "Copied updates — paste in chat to sync Google Sheet!");
-          });
-        }
+        const copyBtn = document.getElementById("copy-sync-btn");
+        if (copyBtn) copyBtn.addEventListener("click", () => copyText(buildSyncPrompt(), "Copied — paste in chat to sync Google Sheet!"));
 
-        const discardBtn = document.getElementById("discard-drafts-btn");
-        if (discardBtn) {
-          discardBtn.addEventListener("click", () => {
+        const discBtn = document.getElementById("discard-drafts-btn");
+        if (discBtn) {
+          discBtn.addEventListener("click", () => {
             drafts = { added: [], overrides: {} };
             saveDrafts();
-            toast("Local drafts cleared");
+            toast("Local edits cleared");
             render();
           });
         }
@@ -1336,41 +1163,35 @@
       document.getElementById("open-add-btn").addEventListener("click", () => openModal(null));
       document.getElementById("close-modal-btn").addEventListener("click", closeModal);
       document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
-      document.getElementById("idea-modal").addEventListener("click", (e) => {
-        if (e.target.id === "idea-modal") closeModal();
-      });
-      document.getElementById("f-impact").addEventListener("change", updateModalPrioPreview);
-      document.getElementById("f-effort").addEventListener("change", updateModalPrioPreview);
+      document.getElementById("idea-modal").addEventListener("click", (e) => { if (e.target.id === "idea-modal") closeModal(); });
+      document.getElementById("f-impact").addEventListener("input", updatePrioPreview);
+      document.getElementById("f-effort").addEventListener("input", updatePrioPreview);
 
       document.getElementById("idea-form").addEventListener("submit", (e) => {
         e.preventDefault();
         const existingId = document.getElementById("f-id").value.trim();
         const entry = {
           title: document.getElementById("f-title").value.trim(),
+          tier: document.getElementById("f-tier").value,
           status: document.getElementById("f-status").value,
-          category: document.getElementById("f-category").value,
-          impact: Number(document.getElementById("f-impact").value),
-          effort: Number(document.getElementById("f-effort").value),
+          area: document.getElementById("f-area").value.trim() || "Product",
           cost: document.getElementById("f-cost").value.trim() || "₹0/mo",
-          where: document.getElementById("f-where").value.trim() || "Website",
-          summary: document.getElementById("f-summary").value.trim(),
-          notes: document.getElementById("f-notes").value.trim()
+          impact: Math.max(1, Math.min(10, Number(document.getElementById("f-impact").value) || 5)),
+          effort: Math.max(1, Math.min(10, Number(document.getElementById("f-effort").value) || 5)),
+          description: document.getElementById("f-desc").value.trim(),
+          why: document.getElementById("f-why").value.trim()
         };
         if (!entry.title) return;
 
         if (existingId) {
-          const addedIdx = drafts.added.findIndex((x) => x.id === existingId);
-          if (addedIdx >= 0) {
-            drafts.added[addedIdx] = { ...drafts.added[addedIdx], ...entry };
-          } else {
-            drafts.overrides[existingId] = { ...(drafts.overrides[existingId] || {}), ...entry };
-          }
-          toast(`Updated ${existingId} (draft)`);
+          const idx = drafts.added.findIndex((x) => x.id === existingId);
+          if (idx >= 0) drafts.added[idx] = { ...drafts.added[idx], ...entry };
+          else drafts.overrides[existingId] = { ...(drafts.overrides[existingId] || {}), ...entry };
+          toast(`Saved edit for ${existingId}`);
         } else {
-          const nextNum = basePayload.items.length + drafts.added.length + 1;
-          const newId = `QN-NEW-${nextNum}`;
+          const newId = `QI-NEW-${basePayload.items.length + drafts.added.length + 1}`;
           drafts.added.push({ id: newId, ...entry });
-          toast(`Added ${entry.title} (draft)`);
+          toast(`Added ${entry.title}`);
         }
         saveDrafts();
         closeModal();
@@ -1389,16 +1210,14 @@
           const resp = await fetch(`./roadmap-data.json?t=${Date.now()}`, { cache: "no-store" });
           if (!resp.ok) throw new Error("HTTP " + resp.status);
           basePayload = await resp.json();
-          const syncEl = document.getElementById("sync-meta");
-          if (syncEl && basePayload.syncedLabel) {
-            syncEl.textContent = `Synced from Google Sheet · ${basePayload.syncedLabel}`;
+          const sub = document.getElementById("brand-sub");
+          if (sub && basePayload.updatedDate) {
+            sub.textContent = `Product roadmap · Updated ${basePayload.updatedDate} · Ranked best to worst`;
           }
           const sheetBtn = document.getElementById("sheet-link-btn");
-          if (sheetBtn && basePayload.spreadsheetUrl) {
-            sheetBtn.href = basePayload.spreadsheetUrl;
-          }
-        } catch (err) {
-          document.getElementById("sync-meta").textContent = "Offline / could not load roadmap-data.json";
+          if (sheetBtn && basePayload.spreadsheetUrl) sheetBtn.href = basePayload.spreadsheetUrl;
+        } catch {
+          document.getElementById("brand-sub").textContent = "Product roadmap · Offline";
         }
         render();
       }
