@@ -117,11 +117,11 @@ const STOCKS = [
       reliabilityScore: 92,
       reliabilityLabel: "High",
       periods: [
-        { period: "FY24", guided: "+12–15%", actual: "+14.8%", delta: "+1.3 pp", status: "beat" },
-        { period: "FY25", guided: "+20–25%", actual: "+27.8%", delta: "+5.3 pp", status: "beat" },
-        { period: "FY26", guided: "+20–25% init.", actual: "+45.2%", delta: "+22.7 pp", status: "beat" },
-        { period: "Q1 FY27", guided: "~₹600+ Cr", actual: "₹640 Cr", delta: "+6.7%", status: "beat" },
-        { period: "Q2 FY27", guided: "~₹725+ Cr", actual: "₹841 Cr", delta: "+16.0%", status: "beat" },
+        { period: "FY24", guided: "+12–15%", actual: "+14.8%", delta: "Beat +1.3%", status: "beat" },
+        { period: "FY25", guided: "+20–25%", actual: "+27.8%", delta: "Beat +5.3%", status: "beat" },
+        { period: "FY26", guided: "+20–25%", actual: "+45.2%", delta: "Beat +22.7%", status: "beat" },
+        { period: "Q1 FY27", guided: "₹600+ Cr", actual: "₹640 Cr", delta: "Beat +6.7%", status: "beat" },
+        { period: "Q2 FY27", guided: "₹725+ Cr", actual: "₹841 Cr", delta: "Beat +16.0%", status: "beat" },
         { period: "FY27E", guided: "₹2,900–3,000 Cr", actual: "₹1,481 Cr H1", delta: "50.2% done", status: "progress", progressPct: 50.2 }
       ]
     },
@@ -137,9 +137,15 @@ const STOCKS = [
     },
     guidance: {
       status: "raised",
-      statusLabel: "Raised",
+      statusLabel: "Guidance raised",
       revenueDisplay: "56–62%",
       revenueNote: "₹2,900–3,000 Cr FY27 · ₹3,400–3,500 Cr FY28",
+      shortDetail: "56–62% · ₹2.9–3k Cr FY27",
+      lines: [
+        { label: "Range", value: "56–62%" },
+        { label: "FY27 Guide", value: "₹2,900–3,000 Cr" },
+        { label: "FY28 Guide", value: "₹3,400–3,500 Cr" }
+      ],
       sortGrowthPct: 58.9,
       callLabel: "Q2 FY27 call · 13 Nov 2026",
       callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=dab07915-b382-4b02-bbe8-f8b5724cb3c4.pdf",
@@ -280,11 +286,11 @@ const STOCKS = [
       reliabilityScore: 54,
       reliabilityLabel: "Mixed",
       periods: [
-        { period: "FY24", guided: "+45–50% init.", actual: "+1.2%", delta: "-46.3 pp", status: "miss" },
-        { period: "FY25", guided: "+30–35% init.", actual: "+16.4%", delta: "-16.1 pp", status: "miss" },
-        { period: "FY26", guided: "+25–30%", actual: "+29.6%", delta: "+2.1 pp", status: "beat" },
+        { period: "FY24", guided: "+45–50%", actual: "+1.2%", delta: "Missed -46.3%", status: "miss" },
+        { period: "FY25", guided: "+30–35%", actual: "+16.4%", delta: "Missed -16.1%", status: "miss" },
+        { period: "FY26", guided: "+25–30%", actual: "+29.6%", delta: "Beat +2.1%", status: "beat" },
         { period: "Q1 FY27", guided: "Strong ramp", actual: "₹361 Cr (+130%)", delta: "Beat", status: "beat" },
-        { period: "Q2 FY27", guided: "24% EBITDA", actual: "₹407 Cr (24.4%)", delta: "+0.4 pp", status: "beat" },
+        { period: "Q2 FY27", guided: "24% EBITDA", actual: "₹407 Cr (24.4%)", delta: "Beat +0.4%", status: "beat" },
         { period: "FY27E", guided: "+80% (₹1,577 Cr)", actual: "₹768 Cr H1", delta: "48.7% done", status: "progress", progressPct: 48.7 }
       ]
     },
@@ -300,9 +306,14 @@ const STOCKS = [
     },
     guidance: {
       status: "maintained",
-      statusLabel: "Maintained",
+      statusLabel: "Guidance maintained",
       revenueDisplay: "80%",
       revenueNote: "Management expects to exceed",
+      shortDetail: "Expects to beat · ₹1,577 Cr",
+      lines: [
+        { label: "FY27 Guide", value: "₹1,577 Cr (+80%)" },
+        { label: "EBITDA Guide", value: "24% (may beat)" }
+      ],
       sortGrowthPct: 80.0,
       callLabel: "Q2 FY27 call · 30 Oct 2026",
       callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=315a79b0-dc7d-4251-a6c8-3bb01c937c99.pdf",
@@ -444,11 +455,11 @@ const STOCKS = [
       reliabilityLabel: "Good",
       periods: [
         { period: "FY24", guided: "+18–20%", actual: "+18.2%", delta: "Met", status: "met" },
-        { period: "FY25", guided: "+15–20%", actual: "+18.2%", delta: "+0.7 pp", status: "beat" },
+        { period: "FY25", guided: "+15–20%", actual: "+18.2%", delta: "Beat +0.7%", status: "beat" },
         { period: "FY26", guided: "Mid-teens+", actual: "+17.5%", delta: "Met", status: "met" },
         { period: "Q1 FY27", guided: "Scaling skids", actual: "₹145 Cr (+73%)", delta: "Beat", status: "beat" },
-        { period: "Q2 FY27", guided: "First ₹200 Cr qtr", actual: "₹207 Cr (+87%)", delta: "+3.5%", status: "beat" },
-        { period: "FY27E", guided: "₹715–725 Cr (~63%)", actual: "₹352 Cr H1", delta: "48.9% done", status: "progress", progressPct: 48.9 }
+        { period: "Q2 FY27", guided: "₹200 Cr qtr", actual: "₹207 Cr (+87%)", delta: "Beat +3.5%", status: "beat" },
+        { period: "FY27E", guided: "₹715–725 Cr", actual: "₹352 Cr H1", delta: "48.9% done", status: "progress", progressPct: 48.9 }
       ]
     },
     peHistory: {
@@ -463,9 +474,15 @@ const STOCKS = [
     },
     guidance: {
       status: "raised",
-      statusLabel: "Raised",
+      statusLabel: "Guidance raised",
       revenueDisplay: "~60–63%",
       revenueNote: "₹715–725 Cr FY27 · ₹1,500 Cr FY30 goal",
+      shortDetail: "60–63% · ₹715–725 Cr FY27",
+      lines: [
+        { label: "Range", value: "60–63%" },
+        { label: "FY27 Guide", value: "₹715–725 Cr" },
+        { label: "FY30 Goal", value: "₹1,500 Cr" }
+      ],
       sortGrowthPct: 62.9,
       callLabel: "Q2 FY27 call · 29 Oct 2026",
       callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=c26bfa06-ac5f-4156-9e28-7c1839fbbf9f.pdf",
@@ -608,9 +625,9 @@ const STOCKS = [
       periods: [
         { period: "FY24", guided: "Pre-IPO", actual: "₹2,782 Cr (+22%)", delta: "—", status: "none" },
         { period: "FY25", guided: "Pre-IPO", actual: "₹3,112 Cr (+12%)", delta: "—", status: "none" },
-        { period: "FY26", guided: "₹3,900–4,100 Cr", actual: "₹4,221 Cr (+36%)", delta: "+5.5%", status: "beat" },
+        { period: "FY26", guided: "₹3,900–4,100 Cr", actual: "₹4,221 Cr (+36%)", delta: "Beat +5.5%", status: "beat" },
         { period: "Q1 FY27", guided: "STQC ramp", actual: "₹1,402 Cr (+89%)", delta: "Beat", status: "beat" },
-        { period: "Q2 FY27", guided: "14–15% EBITDA", actual: "₹1,746 Cr (17.4%)", delta: "+2.9 pp", status: "beat" },
+        { period: "Q2 FY27", guided: "14–15% EBITDA", actual: "₹1,746 Cr (17.4%)", delta: "Beat +2.9%", status: "beat" },
         { period: "FY27E", guided: "₹6,500–6,800 Cr", actual: "₹3,148 Cr H1", delta: "47.3% done", status: "progress", progressPct: 47.3 }
       ]
     },
@@ -626,9 +643,15 @@ const STOCKS = [
     },
     guidance: {
       status: "raised",
-      statusLabel: "Raised",
+      statusLabel: "Guidance raised",
       revenueDisplay: "54–61%",
       revenueNote: "₹6,500–6,800 Cr FY27 · 9–10% PAT margin",
+      shortDetail: "54–61% · ₹6.5–6.8k Cr FY27",
+      lines: [
+        { label: "Range", value: "54–61%" },
+        { label: "FY27 Guide", value: "₹6,500–6,800 Cr" },
+        { label: "PAT Margin", value: "9–10%" }
+      ],
       sortGrowthPct: 57.5,
       callLabel: "Q2 FY27 call · 6 Nov 2026",
       callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=c1903e99-00a8-4d4d-8707-e38e4a52474a.pdf",
@@ -769,12 +792,12 @@ const STOCKS = [
       reliabilityScore: 76,
       reliabilityLabel: "Good",
       periods: [
-        { period: "FY24", guided: "+40–45%", actual: "+54.0%", delta: "+11.5 pp", status: "beat" },
-        { period: "FY25", guided: "+35–40% init.", actual: "+20.1%", delta: "-17.4 pp", status: "miss" },
-        { period: "FY26", guided: "~30% · ₹400 Cr EB", actual: "+27.2% · ₹546 Cr EB", delta: "-2.8 pp rev", status: "mixed" },
+        { period: "FY24", guided: "+40–45%", actual: "+54.0%", delta: "Beat +11.5%", status: "beat" },
+        { period: "FY25", guided: "+35–40%", actual: "+20.1%", delta: "Missed -17.4%", status: "miss" },
+        { period: "FY26", guided: "30% · ₹400 Cr EB", actual: "+27.2% · ₹546 Cr", delta: "Missed -2.8%", status: "mixed" },
         { period: "Q1 FY27", guided: "+35%+ pace", actual: "₹1,589 Cr (+68%)", delta: "Beat", status: "beat" },
-        { period: "Q2 FY27", guided: "10% EBITDA", actual: "₹1,990 Cr (9.7%)", delta: "-0.3 pp", status: "met" },
-        { period: "FY27E", guided: "+40–45% (~₹6,867 Cr)", actual: "₹3,579 Cr H1", delta: "52.1% done", status: "progress", progressPct: 52.1 }
+        { period: "Q2 FY27", guided: "10% EBITDA", actual: "₹1,990 Cr (9.7%)", delta: "Met -0.3%", status: "met" },
+        { period: "FY27E", guided: "+40–45% (₹6,867 Cr)", actual: "₹3,579 Cr H1", delta: "52.1% done", status: "progress", progressPct: 52.1 }
       ]
     },
     peHistory: {
@@ -789,9 +812,14 @@ const STOCKS = [
     },
     guidance: {
       status: "raised",
-      statusLabel: "Raised",
+      statusLabel: "Guidance raised",
       revenueDisplay: "40–45%",
       revenueNote: "Up from 35%+ · 30–35% 3–5Y CAGR",
+      shortDetail: "40–45% · 30–35% 3–5Y",
+      lines: [
+        { label: "FY27 Guide", value: "40–45% (₹6,867 Cr)" },
+        { label: "3–5Y CAGR", value: "30–35% ($1B FY28)" }
+      ],
       sortGrowthPct: 42.5,
       callLabel: "Q2 FY27 call · Nov 2026",
       callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=57d2288c-61ce-4573-b2ea-d6140b9b2eac.pdf",
@@ -932,12 +960,12 @@ const STOCKS = [
       reliabilityScore: 78,
       reliabilityLabel: "Good",
       periods: [
-        { period: "FY24", guided: "+10–15% init.", actual: "-8.3%", delta: "-20.8 pp", status: "miss" },
-        { period: "FY25", guided: "+18–22%", actual: "+26.6%", delta: "+6.6 pp", status: "beat" },
-        { period: "FY26", guided: "~40%", actual: "+46.0%", delta: "+6.0 pp", status: "beat" },
+        { period: "FY24", guided: "+10–15%", actual: "-8.3%", delta: "Missed -20.8%", status: "miss" },
+        { period: "FY25", guided: "+18–22%", actual: "+26.6%", delta: "Beat +6.6%", status: "beat" },
+        { period: "FY26", guided: "40%", actual: "+46.0%", delta: "Beat +6.0%", status: "beat" },
         { period: "Q1 FY27", guided: "26–30% pace", actual: "₹484 Cr (+50%)", delta: "Beat", status: "beat" },
-        { period: "Q2 FY27", guided: "33–35% GM", actual: "₹525 Cr (34.1% GM)", delta: "Met", status: "met" },
-        { period: "FY27E", guided: "~30% (~₹2,084 Cr)", actual: "₹1,009 Cr H1", delta: "48.4% done", status: "progress", progressPct: 48.4 }
+        { period: "Q2 FY27", guided: "33–35% GM", actual: "₹525 Cr (34.1%)", delta: "Met", status: "met" },
+        { period: "FY27E", guided: "₹2,084 Cr (+30%)", actual: "₹1,009 Cr H1", delta: "48.4% done", status: "progress", progressPct: 48.4 }
       ]
     },
     peHistory: {
@@ -952,9 +980,14 @@ const STOCKS = [
     },
     guidance: {
       status: "raised",
-      statusLabel: "Upper end",
+      statusLabel: "Guidance: upper end",
       revenueDisplay: "~30%",
       revenueNote: "Top of 26–30% · Double FY26–FY29",
+      shortDetail: "Top of 26–30% · 2× by FY29",
+      lines: [
+        { label: "FY27 Guide", value: "26–30% (₹2,084 Cr)" },
+        { label: "FY29 Goal", value: "2× FY26 revenue" }
+      ],
       sortGrowthPct: 30.0,
       callLabel: "Q2 FY27 call · 13 Nov 2026",
       callUrl: "https://www.avalontec.com/investor/weblink/Avalon-Technologies-Earning-call-Transcript-Q2-FY27.pdf",
@@ -1095,12 +1128,12 @@ const STOCKS = [
       reliabilityScore: 68,
       reliabilityLabel: "Moderate",
       periods: [
-        { period: "FY24", guided: "+50–55%", actual: "+60.3%", delta: "+7.8 pp", status: "beat" },
-        { period: "FY25", guided: "+60% init.", actual: "+50.8%", delta: "-9.2 pp", status: "miss" },
-        { period: "FY26", guided: "~₹4,500 Cr init.", actual: "₹3,626 Cr (+33%)", delta: "-19.4%", status: "miss" },
-        { period: "Q1 FY27", guided: "+35%+ ramp", actual: "₹946 Cr (+40%)", delta: "+5.0 pp", status: "beat" },
-        { period: "Q2 FY27", guided: "Smart-meter pause", actual: "₹953 Cr (+4%)", delta: "Slow Q2", status: "miss" },
-        { period: "FY27E", guided: "30%+ EMS (~₹4,714 Cr)", actual: "₹1,899 Cr H1", delta: "40.3% done", status: "progress", progressPct: 40.3 }
+        { period: "FY24", guided: "+50–55%", actual: "+60.3%", delta: "Beat +7.8%", status: "beat" },
+        { period: "FY25", guided: "+60%", actual: "+50.8%", delta: "Missed -9.2%", status: "miss" },
+        { period: "FY26", guided: "₹4,500 Cr", actual: "₹3,626 Cr (+33%)", delta: "Missed -19.4%", status: "miss" },
+        { period: "Q1 FY27", guided: "+35%+ ramp", actual: "₹946 Cr (+40%)", delta: "Beat +5.0%", status: "beat" },
+        { period: "Q2 FY27", guided: "Meter pause", actual: "₹953 Cr (+4%)", delta: "Missed", status: "miss" },
+        { period: "FY27E", guided: "30%+ (₹4,714 Cr)", actual: "₹1,899 Cr H1", delta: "40.3% done", status: "progress", progressPct: 40.3 }
       ]
     },
     peHistory: {
@@ -1115,9 +1148,14 @@ const STOCKS = [
     },
     guidance: {
       status: "maintained",
-      statusLabel: "Maintained",
+      statusLabel: "Guidance maintained",
       revenueDisplay: "30%+",
       revenueNote: "Core EMS 30%+ · Smart meters moderated",
+      shortDetail: "Core EMS 30%+ · Meters paused",
+      lines: [
+        { label: "FY27 Guide", value: "30%+ core EMS" },
+        { label: "Est. Sales", value: "₹4,714 Cr" }
+      ],
       sortGrowthPct: 30.0,
       callLabel: "Q2 FY27 call · Nov 2026",
       callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=4ae9981d-2a6b-4fe2-a66c-a098af4d27e4.pdf",
@@ -1258,11 +1296,11 @@ const STOCKS = [
       reliabilityScore: 66,
       reliabilityLabel: "Moderate",
       periods: [
-        { period: "FY24", guided: "₹400+ Cr", actual: "₹440 Cr (+101%)", delta: "+10.0%", status: "beat" },
-        { period: "FY25", guided: "₹900 Cr", actual: "₹974 Cr (+121%)", delta: "+8.2%", status: "beat" },
-        { period: "FY26", guided: "High base growth", actual: "₹688 Cr (-29%)", delta: "Tender lag", status: "miss" },
-        { period: "Q1 FY27", guided: "Gradual start", actual: "₹142 Cr (-10%)", delta: "Soft Q1", status: "miss" },
-        { period: "Q2 FY27", guided: "Anti-drone ramp", actual: "₹345 Cr (+99%)", delta: "38.2% EB", status: "beat" },
+        { period: "FY24", guided: "₹400+ Cr", actual: "₹440 Cr (+101%)", delta: "Beat +10.0%", status: "beat" },
+        { period: "FY25", guided: "₹900 Cr", actual: "₹974 Cr (+121%)", delta: "Beat +8.2%", status: "beat" },
+        { period: "FY26", guided: "Growth base", actual: "₹688 Cr (-29%)", delta: "Missed", status: "miss" },
+        { period: "Q1 FY27", guided: "Gradual start", actual: "₹142 Cr (-10%)", delta: "Missed", status: "miss" },
+        { period: "Q2 FY27", guided: "Drone ramp", actual: "₹345 Cr (+99%)", delta: "Beat", status: "beat" },
         { period: "FY27E", guided: "₹1,200–1,300 Cr", actual: "₹487 Cr H1", delta: "39.0% done", status: "progress", progressPct: 39.0 }
       ]
     },
@@ -1278,9 +1316,15 @@ const STOCKS = [
     },
     guidance: {
       status: "maintained",
-      statusLabel: "Maintained",
+      statusLabel: "Guidance maintained",
       revenueDisplay: "74–89%",
       revenueNote: "₹1,200–1,300 Cr FY27 · ~35% EBITDA",
+      shortDetail: "74–89% · ₹1.2–1.3k Cr FY27",
+      lines: [
+        { label: "Range", value: "74–89%" },
+        { label: "FY27 Guide", value: "₹1,200–1,300 Cr" },
+        { label: "EBITDA Guide", value: "Mid-30s%" }
+      ],
       sortGrowthPct: 81.7,
       callLabel: "Q2 FY27 call · Nov 2026",
       callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=50a5ff5f-7ac9-48a2-9089-50264dd507a7.pdf",
@@ -1421,11 +1465,11 @@ const STOCKS = [
       reliabilityScore: 64,
       reliabilityLabel: "Moderate",
       periods: [
-        { period: "FY24", guided: "Turnaround", actual: "₹1,291 Cr (-7%)", delta: "Delayed", status: "miss" },
-        { period: "FY25", guided: "₹2,000 Cr", actual: "₹2,017 Cr (+56%)", delta: "+0.9%", status: "beat" },
-        { period: "FY26", guided: "₹3,500 Cr init.", actual: "₹2,507 Cr (+24%)", delta: "-28.4%", status: "miss" },
-        { period: "Q1 FY27", guided: "16% EBITDA", actual: "₹572 Cr (16.3%)", delta: "+0.3 pp", status: "met" },
-        { period: "Q2 FY27", guided: "Strong H1 wins", actual: "₹739 Cr (+61%)", delta: "17.5% EB", status: "beat" },
+        { period: "FY24", guided: "Turnaround", actual: "₹1,291 Cr (-7%)", delta: "Missed", status: "miss" },
+        { period: "FY25", guided: "₹2,000 Cr", actual: "₹2,017 Cr (+56%)", delta: "Beat +0.9%", status: "beat" },
+        { period: "FY26", guided: "₹3,500 Cr", actual: "₹2,507 Cr (+24%)", delta: "Missed -28.4%", status: "miss" },
+        { period: "Q1 FY27", guided: "16% EBITDA", actual: "₹572 Cr (16.3%)", delta: "Met +0.3%", status: "met" },
+        { period: "Q2 FY27", guided: "H1 ramp", actual: "₹739 Cr (+61%)", delta: "Beat", status: "beat" },
         { period: "FY27E", guided: "₹3,200 Cr (+28%)", actual: "₹1,311 Cr H1", delta: "41.0% done", status: "progress", progressPct: 41.0 }
       ]
     },
@@ -1441,9 +1485,14 @@ const STOCKS = [
     },
     guidance: {
       status: "maintained",
-      statusLabel: "Maintained",
+      statusLabel: "Guidance maintained",
       revenueDisplay: "~25–28%",
       revenueNote: "₹3,200 Cr FY27 · ~16% EBITDA · 9–10% PAT",
+      shortDetail: "25–28% · ₹3,200 Cr FY27",
+      lines: [
+        { label: "FY27 Guide", value: "₹3,200 Cr (+28%)" },
+        { label: "EBITDA Guide", value: "16% (9–10% PAT)" }
+      ],
       sortGrowthPct: 27.6,
       callLabel: "Q2 FY27 call · Oct 2026",
       callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=c6ea7143-b11b-476d-b641-f95e60046a6c.pdf",
@@ -1582,14 +1631,14 @@ const STOCKS = [
     },
     guidanceHistory: {
       reliabilityScore: 88,
-      reliabilityLabel: "High (guardrails)",
+      reliabilityLabel: "High",
       periods: [
-        { period: "FY24", guided: "11–13% W&C EB", actual: "13.8% · +28% rev", delta: "+0.8 pp", status: "beat" },
-        { period: "FY25", guided: "11–13% W&C EB", actual: "13.2% · +24% rev", delta: "+0.2 pp", status: "beat" },
-        { period: "FY26", guided: "11–13% W&C EB", actual: "13.9% · +29% rev", delta: "+0.9 pp", status: "beat" },
-        { period: "Q1 FY27", guided: "1.5–2× ind. FMEG", actual: "₹8,210 Cr (+39%)", delta: "Beat", status: "beat" },
-        { period: "Q2 FY27", guided: "11–13% W&C EB", actual: "₹9,899 Cr (14.4%)", delta: "+1.4 pp", status: "beat" },
-        { period: "FY27E", guided: "No rev guide (5Y 26.9%)", actual: "₹18,109 Cr H1", delta: "+46.2% YoY", status: "progress", progressPct: 62.7 }
+        { period: "FY24", guided: "11–13% W&C EB", actual: "13.8% · +28% rev", delta: "Beat +0.8%", status: "beat" },
+        { period: "FY25", guided: "11–13% W&C EB", actual: "13.2% · +24% rev", delta: "Beat +0.2%", status: "beat" },
+        { period: "FY26", guided: "11–13% W&C EB", actual: "13.9% · +29% rev", delta: "Beat +0.9%", status: "beat" },
+        { period: "Q1 FY27", guided: "1.5–2× FMEG", actual: "₹8,210 Cr (+39%)", delta: "Beat", status: "beat" },
+        { period: "Q2 FY27", guided: "11–13% W&C EB", actual: "₹9,899 Cr (14.4%)", delta: "Beat +1.4%", status: "beat" },
+        { period: "FY27E", guided: "No rev guide", actual: "₹18,109 Cr H1", delta: "+46.2% YoY", status: "progress", progressPct: 62.7 }
       ]
     },
     peHistory: {
@@ -1604,9 +1653,14 @@ const STOCKS = [
     },
     guidance: {
       status: "none",
-      statusLabel: "No revenue guide",
+      statusLabel: "No guidance",
       revenueDisplay: "No guide",
       revenueNote: "5Y audited CAGR: 26.9%",
+      shortDetail: "5Y sales CAGR 26.9%",
+      lines: [
+        { label: "Baseline", value: "26.9% (5Y CAGR)" },
+        { label: "W&C Margin", value: "11–13% guardrail" }
+      ],
       sortGrowthPct: null,
       callLabel: "Q2 FY27 call · 15 Oct 2026",
       callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=77b6d277-0ffc-440d-ba8a-2bd9bc3dc43e.pdf",
@@ -1741,14 +1795,14 @@ const STOCKS = [
     },
     guidanceHistory: {
       reliabilityScore: 84,
-      reliabilityLabel: "Steady (margins)",
+      reliabilityLabel: "Steady",
       periods: [
-        { period: "FY24", guided: "No rev · 26% EBIT", actual: "+6.8% · 24.6% EBIT", delta: "-1.4 pp EB", status: "mixed" },
-        { period: "FY25", guided: "No rev · 26% EBIT", actual: "+6.0% · 24.3% EBIT", delta: "-1.7 pp EB", status: "mixed" },
-        { period: "FY26", guided: "No rev · 24–26% EB", actual: "+4.6% · 25.0% EBIT", delta: "Met EBIT", status: "met" },
-        { period: "Q1 FY27", guided: "24%+ EBIT band", actual: "₹72,275 Cr (24.0%)", delta: "Met", status: "met" },
-        { period: "Q2 FY27", guided: "24%+ EBIT band", actual: "₹73,188 Cr (24.0%)", delta: "Met", status: "met" },
-        { period: "FY27E", guided: "No rev guide (5Y 10.2%)", actual: "₹1,45,463 Cr H1", delta: "+12.6% YoY", status: "progress", progressPct: 54.5 }
+        { period: "FY24", guided: "26% EBIT", actual: "+6.8% · 24.6% EB", delta: "Missed -1.4%", status: "mixed" },
+        { period: "FY25", guided: "26% EBIT", actual: "+6.0% · 24.3% EB", delta: "Missed -1.7%", status: "mixed" },
+        { period: "FY26", guided: "24–26% EBIT", actual: "+4.6% · 25.0% EB", delta: "Met", status: "met" },
+        { period: "Q1 FY27", guided: "24%+ EBIT", actual: "₹72,275 Cr (24.0%)", delta: "Met", status: "met" },
+        { period: "Q2 FY27", guided: "24%+ EBIT", actual: "₹73,188 Cr (24.0%)", delta: "Met", status: "met" },
+        { period: "FY27E", guided: "No rev guide", actual: "₹1,45,463 Cr H1", delta: "+12.6% YoY", status: "progress", progressPct: 54.5 }
       ]
     },
     peHistory: {
@@ -1763,9 +1817,14 @@ const STOCKS = [
     },
     guidance: {
       status: "none",
-      statusLabel: "No revenue guide",
+      statusLabel: "No guidance",
       revenueDisplay: "No guide",
       revenueNote: "5Y audited CAGR: 10.2%",
+      shortDetail: "5Y sales CAGR 10.2%",
+      lines: [
+        { label: "Baseline", value: "10.2% (5Y CAGR)" },
+        { label: "EBIT Band", value: "24%+ operating" }
+      ],
       sortGrowthPct: null,
       callLabel: "Q2 FY27 call · 8 Oct 2026",
       callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=7dc14216-f892-46f1-bf82-5c7b387a83b9.pdf",
