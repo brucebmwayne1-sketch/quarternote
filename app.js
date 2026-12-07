@@ -3,6 +3,7 @@
   "use strict";
 
   const STORAGE_KEY = "quarternote_saved_slugs_v1";
+  const THESIS_KEY = "quarternote_thesis_v1";
   const THEME_KEY = "quarternote_theme_v3";
   const FORECAST_YEARS = [
     { key: "FY27E", endDate: "2027-03-31" },
@@ -50,7 +51,12 @@
     onlyBelowMed: false,
     onlyZeroPledge: false,
     onlyLowDebt: false,
+    onlyHighChecks: false,
+    compareSlugs: ["td-power-systems", "zen-technologies"],
+    compareHalfGrowth: false,
+    compareMedianPe: false,
     savedSlugs: loadSaved(),
+    thesisBySlug: loadThesisMap(),
     forecastOpenBySlug: {},
     forecastModelBySlug: {},
     priceRangeBySlug: {}, // '1Y' | '6M' | '3M'
@@ -82,6 +88,47 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedSlugs));
     } catch {}
     updateSavedBadge();
+  }
+
+  function loadThesisMap() {
+    try {
+      const raw = localStorage.getItem(THESIS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function persistThesisMap() {
+    try {
+      localStorage.setItem(THESIS_KEY, JSON.stringify(state.thesisBySlug));
+    } catch {}
+  }
+
+  function saveStockThesisFromForecast(stock) {
+    const model = getForecastModel(stock);
+    const fc = calculateForecast(stock, model);
+    const fy29 = fc[2];
+    const rev3yCagr = roundTo((Math.pow(fy29.revenue / stock.pl.fy26.revenue, 1 / 3) - 1) * 100, 1);
+    const prev = state.thesisBySlug[stock.slug] || {};
+    state.thesisBySlug[stock.slug] = {
+      savedAt: activeSnapshotLabel,
+      savedPrice: stock.price,
+      revCagr: rev3yCagr,
+      exitPe: roundTo(model.exitPes[2], 1),
+      marginMode: model.marginMode,
+      marginPct: roundTo(model.marginMode === "net" ? model.netMargins[2].value : model.ebitdaMargins[2].value, 1),
+      fy29Price: Math.round(fy29.impliedPrice),
+      fy29Cagr: fy29.priceCagr !== null ? roundTo(fy29.priceCagr, 1) : null,
+      note: prev.note || ""
+    };
+    if (!state.savedSlugs.includes(stock.slug)) {
+      state.savedSlugs.push(stock.slug);
+      persistSaved();
+    }
+    persistThesisMap();
+    showToast(`Saved ${stock.name} forecast to My Thesis`);
   }
 
   function updateSavedBadge() {
@@ -309,6 +356,198 @@
       fy29Cagr: fy29.priceCagr,
       fy29Multiple
     };
+  }
+
+  // ==================== 4-POINT DECISION SCORECARD (GROWTH · PRICE · DELIVERY · SAFETY) ====================
+  function computeFourChecks(stock, m, scores) {
+    // 1. Growth
+    const hasGuide = stock.guidance.status !== "none" && stock.guidance.sortGrowthPct !== null;
+    const growthNum = hasGuide ? stock.guidance.sortGrowthPct : m.histCagr.cagrPct;
+    let growthCheck;
+    if (hasGuide && growthNum >= 25) {
+      growthCheck = { key: "Growth", status: "pass", badge: "Strong", tip: `Guided ${Math.round(growthNum)}% FY27 revenue growth` };
+    } else if (growthNum >= 15) {
+      growthCheck = { key: "Growth", status: "watch", badge: "Steady", tip: `${hasGuide ? "Guided" : "5Y CAGR"} ${growthNum.toFixed(0)}% growth` };
+    } else {
+      growthCheck = { key: "Growth", status: "fail", badge: "Slow", tip: `Only ${growthNum.toFixed(1)}% historical revenue pace` };
+    }
+
+    // 2. Price (Valuation)
+    const peDiff = m.peVsMedianPct ?? 0;
+    let priceCheck;
+    if (peDiff <= 0 || scores.peg <= 1.5) {
+      priceCheck = {
+        key: "Price",
+        status: "pass",
+        badge: peDiff <= -10 ? "Cheap" : "Reasonable",
+        tip: `${m.trailingPe.toFixed(1)}× P/E (${peDiff <= 0 ? Math.abs(peDiff).toFixed(0) + "% below" : "+" + peDiff.toFixed(0) + "% vs"} median) · 3Y PEG ${scores.peg}×`
+      };
+    } else if (peDiff <= 20 || scores.peg <= 2.3) {
+      priceCheck = {
+        key: "Price",
+        status: "watch",
+        badge: "Fair",
+        tip: `${m.trailingPe.toFixed(1)}× P/E vs ${stock.peHistory.median}× median · 3Y PEG ${scores.peg}×`
+      };
+    } else {
+      priceCheck = {
+        key: "Price",
+        status: "fail",
+        badge: "Pricey",
+        tip: `${m.trailingPe.toFixed(1)}× P/E (+${peDiff.toFixed(0)}% above median) · 3Y PEG ${scores.peg}×`
+      };
+    }
+
+    // 3. Delivery (Track Record + FY27 Pace)
+    const rel = stock.guidanceHistory.reliabilityScore;
+    const tr = stock.trackRecord;
+    const donePct = tr && tr.fy27TargetMidCr && tr.h1ActualCr ? (tr.h1ActualCr / tr.fy27TargetMidCr) * 100 : null;
+    const behindH1 = donePct !== null && donePct < 42;
+    let deliveryCheck;
+    if (rel >= 75 && !behindH1) {
+      deliveryCheck = { key: "Delivery", status: "pass", badge: "Reliable", tip: `Reliability ${rel}/100${donePct !== null ? ` · ${Math.round(donePct)}% of FY27 done in H1` : ""}` };
+    } else if (rel >= 60 && !behindH1) {
+      deliveryCheck = { key: "Delivery", status: "watch", badge: "Mixed", tip: `Reliability ${rel}/100${donePct !== null ? ` · ${Math.round(donePct)}% done in H1` : ""}` };
+    } else {
+      deliveryCheck = { key: "Delivery", status: "fail", badge: behindH1 ? "Catch-up" : "Mixed", tip: `Reliability ${rel}/100${donePct !== null ? ` · Only ${Math.round(donePct)}% done in H1` : ""}` };
+    }
+
+    // 4. Safety (Forensic Red Flags + Concall Pushback)
+    const redCount = (stock.flags && stock.flags.red) ? stock.flags.red.length : 0;
+    const pushback = stock.concallIndex?.skepticism?.score ?? 5;
+    let safetyCheck;
+    if (redCount <= 1 && pushback <= 5) {
+      safetyCheck = { key: "Safety", status: "pass", badge: "Clean", tip: `${redCount} red flag${redCount === 1 ? "" : "s"} · Pushback ${pushback}/10` };
+    } else if (redCount <= 2 && pushback <= 6) {
+      safetyCheck = { key: "Safety", status: "watch", badge: "Watch", tip: `${redCount} red flags · Pushback ${pushback}/10` };
+    } else {
+      safetyCheck = { key: "Safety", status: "fail", badge: "Caution", tip: `${redCount} red flags · Pushback ${pushback}/10` };
+    }
+
+    const list = [growthCheck, priceCheck, deliveryCheck, safetyCheck];
+    const passCount = list.filter((c) => c.status === "pass").length;
+    const failCount = list.filter((c) => c.status === "fail").length;
+    const tone = passCount >= 3 && failCount === 0
+      ? "is-good"
+      : passCount >= 2 && failCount <= 1
+        ? "is-mid"
+        : "is-low";
+    return { list, passCount, failCount, tone };
+  }
+
+  function renderFourChecksBar(stock, m, scores) {
+    const fc4 = computeFourChecks(stock, m, scores);
+    return `
+      <section class="four-checks-bar" aria-label="4-point quick decision check">
+        <div class="fc4-summary ${fc4.tone}">
+          <span class="fc4-score">${fc4.passCount}/4</span>
+          <span class="fc4-label">Quick check</span>
+        </div>
+        <div class="fc4-lamps">
+          ${fc4.list.map((c) => {
+            const sym = c.status === "pass" ? "✓" : c.status === "watch" ? "•" : "✕";
+            return `
+              <div class="fc4-lamp is-${c.status}" title="${escapeHtml(c.tip)}">
+                <span class="fc4-dot is-${c.status}" aria-hidden="true">${sym}</span>
+                <span class="fc4-key">${c.key}:</span>
+                <strong class="fc4-val">${c.badge}</strong>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </section>
+    `;
+  }
+
+  // ==================== BEAR VS BASE RISK-REWARD (INSIDE FORECAST) ====================
+  function computeRiskReward(stock, activeModel) {
+    const baseFc = calculateForecast(stock, activeModel);
+    const baseCol = baseFc[2]; // FY29E
+    const basePrice = Math.max(0, baseCol.impliedPrice);
+    const baseRetPct = stock.price > 0 ? roundTo(((basePrice - stock.price) / stock.price) * 100, 0) : 0;
+
+    // Safe / Bear case: half growth + conservative P/E (lower of current model exit P/E and median P/E)
+    const bearModel = createDefaultForecastModel(stock);
+    bearModel.marginMode = activeModel.marginMode;
+    bearModel.revRates.forEach((r, i) => {
+      r.value = roundTo(activeModel.revRates[i].defaultValue * 0.5, 1);
+    });
+    bearModel.ebitdaMargins.forEach((em, i) => { em.value = activeModel.ebitdaMargins[i].value; });
+    bearModel.netMargins.forEach((nm, i) => { nm.value = activeModel.netMargins[i].value; });
+    const bearTargetPe = roundTo((stock.peHistory.low + stock.peHistory.median) / 2, 1);
+    const safePe = Math.min(activeModel.exitPes[2], bearTargetPe);
+    bearModel.exitPes = [safePe, safePe, safePe];
+
+    const bearFc = calculateForecast(stock, bearModel);
+    const bearCol = bearFc[2];
+    const bearPrice = Math.max(0, bearCol.impliedPrice);
+    const bearRetPct = stock.price > 0 ? roundTo(((bearPrice - stock.price) / stock.price) * 100, 0) : 0;
+
+    let badge;
+    if (bearRetPct >= 0 && baseRetPct > 20) {
+      badge = { label: "Positive even if growth halves", cls: "is-easy" };
+    } else if (baseRetPct > 0 && bearRetPct < 0) {
+      const ratio = roundTo(baseRetPct / Math.max(1, Math.abs(bearRetPct)), 1);
+      if (ratio >= 2.5) badge = { label: `${ratio.toFixed(1)}× more upside than downside`, cls: "is-easy" };
+      else if (ratio >= 1.2) badge = { label: `${ratio.toFixed(1)}× upside-to-downside`, cls: "is-mid" };
+      else badge = { label: "More downside than upside", cls: "is-hard" };
+    } else {
+      badge = { label: "Downside risk dominates", cls: "is-hard" };
+    }
+
+    return {
+      basePrice: Math.round(basePrice),
+      baseRetPct,
+      baseCagr: baseCol.priceCagr,
+      bearPrice: Math.round(bearPrice),
+      bearRetPct,
+      bearCagr: bearCol.priceCagr,
+      safePe: roundTo(safePe, 1),
+      badge
+    };
+  }
+
+  function renderRiskRewardBar(stock, model) {
+    const rr = computeRiskReward(stock, model);
+    const downMag = Math.max(0, -rr.bearRetPct);
+    const upMag = Math.max(0, rr.baseRetPct);
+    const maxScale = Math.max(60, downMag, upMag);
+    const downW = clamp((downMag / maxScale) * 100, downMag > 0 ? 6 : 0, 100);
+    const upW = clamp((upMag / maxScale) * 100, upMag > 0 ? 6 : 0, 100);
+
+    return `
+      <div class="rr-box" id="rr-box" aria-label="If growth halves versus your forecast">
+        <div class="rr-head">
+          <div class="rr-title-wrap">
+            <span class="rr-title">Upside vs. Downside (FY29)</span>
+            <span class="h2-verdict-pill ${rr.badge.cls}" id="rr-badge">${escapeHtml(rr.badge.label)}</span>
+          </div>
+          <span class="rr-today">Today: <strong>₹${formatInr(stock.price, 0)}</strong></span>
+        </div>
+
+        <div class="rr-split-grid">
+          <div class="rr-side is-bear">
+            <div class="rr-side-top">
+              <span class="rr-side-lbl">If growth halves @ ${rr.safePe}× P/E</span>
+              <strong class="rr-side-val ${rr.bearRetPct >= 0 ? "is-up" : "is-down"}" id="rr-bear-val">₹${formatInr(rr.bearPrice, 0)} (${rr.bearRetPct >= 0 ? "+" : ""}${rr.bearRetPct}%)</strong>
+            </div>
+            <div class="rr-meter-track is-left">
+              <div class="rr-meter-fill ${rr.bearRetPct >= 0 ? "is-up" : "is-down"}" id="rr-bear-bar" style="width:${rr.bearRetPct >= 0 ? clamp((rr.bearRetPct / maxScale) * 100, 6, 100) : downW}%"></div>
+            </div>
+          </div>
+
+          <div class="rr-side is-base">
+            <div class="rr-side-top">
+              <span class="rr-side-lbl">Your forecast (FY29)</span>
+              <strong class="rr-side-val ${rr.baseRetPct >= 0 ? "is-up" : "is-down"}" id="rr-base-val">₹${formatInr(rr.basePrice, 0)} (${rr.baseRetPct >= 0 ? "+" : ""}${rr.baseRetPct}%)</strong>
+            </div>
+            <div class="rr-meter-track">
+              <div class="rr-meter-fill ${rr.baseRetPct >= 0 ? "is-up" : "is-down"}" id="rr-base-bar" style="width:${upW}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function scoreToneClass(score) {
@@ -1056,6 +1295,11 @@
       const openConcall = raw.includes("concall=1");
       return { view: "stock", slug, openForecast, openConcall };
     }
+    if (raw === "compare" || raw.startsWith("compare/")) {
+      const pairStr = raw.startsWith("compare/") ? raw.slice(8) : "";
+      const slugs = pairStr.split(",").map((s) => s.trim()).filter((s) => Boolean(getStockBySlug(s))).slice(0, 3);
+      return { view: "compare", slugs };
+    }
     if (raw === "screener") return { view: "screener" };
     if (raw === "saved") return { view: "saved" };
     return { view: "discover" };
@@ -1118,6 +1362,16 @@
     if (route.view === "screener") {
       main.innerHTML = renderScreenerPage();
       bindScreenerEvents();
+      if (isRouteChanged) window.scrollTo(0, 0);
+      return;
+    }
+
+    if (route.view === "compare") {
+      if (route.slugs && route.slugs.length >= 2) {
+        state.compareSlugs = route.slugs;
+      }
+      main.innerHTML = renderComparePage();
+      bindCompareEvents();
       if (isRouteChanged) window.scrollTo(0, 0);
       return;
     }
@@ -1614,11 +1868,12 @@
     if (state.onlyBelowMed) tags.push({ key: "onlyBelowMed", label: "Below median P/E" });
     if (state.onlyZeroPledge) tags.push({ key: "onlyZeroPledge", label: "0% pledge" });
     if (state.onlyLowDebt) tags.push({ key: "onlyLowDebt", label: "Debt / Eq ≤ 0.2" });
+    if (state.onlyHighChecks) tags.push({ key: "onlyHighChecks", label: "3/4+ Quick checks" });
     return tags;
   }
 
   function clearSingleFilter(key) {
-    if (key === "onlyBelowMed" || key === "onlyZeroPledge" || key === "onlyLowDebt") {
+    if (key === "onlyBelowMed" || key === "onlyZeroPledge" || key === "onlyLowDebt" || key === "onlyHighChecks") {
       state[key] = false;
     } else if (key in state) {
       state[key] = "";
@@ -1638,6 +1893,7 @@
     state.onlyBelowMed = false;
     state.onlyZeroPledge = false;
     state.onlyLowDebt = false;
+    state.onlyHighChecks = false;
   }
 
   function getFilteredSortedStocks() {
@@ -1698,6 +1954,9 @@
     }
     if (state.onlyLowDebt) {
       list = list.filter((item) => item.stock.fundamentals.debtToEquity <= 0.2);
+    }
+    if (state.onlyHighChecks) {
+      list = list.filter((item) => computeFourChecks(item.stock, item.m, item.scores).passCount >= 3);
     }
 
     const dir = state.screenerSortDir === "asc" ? 1 : -1;
@@ -1901,6 +2160,7 @@
 
           <div class="filter-panel-foot">
             <div class="filter-toggles-row">
+              <button type="button" class="chip ${state.onlyHighChecks ? "is-active" : ""}" data-bool-filter="onlyHighChecks">3/4+ Quick checks</button>
               <button type="button" class="chip ${state.onlyBelowMed ? "is-active" : ""}" data-bool-filter="onlyBelowMed">Below median P/E (+ col)</button>
               <button type="button" class="chip ${state.onlyLowDebt ? "is-active" : ""}" data-bool-filter="onlyLowDebt">Debt / Eq ≤ 0.2 (+ col)</button>
               <button type="button" class="chip ${state.onlyZeroPledge ? "is-active" : ""}" data-bool-filter="onlyZeroPledge">0% pledge</button>
@@ -2291,32 +2551,397 @@
     });
   }
 
-  // ---------- 3. SAVED VIEW ----------
+  // ---------- 3. FACE-OFF COMPARE ARENA ----------
+  function getComparePresetPairs() {
+    return [
+      { label: "TD Power vs ZenTech", slugs: ["td-power-systems", "zen-technologies"] },
+      { label: "EMS 3-Way (Syrma · Avalon · Kaynes)", slugs: ["syrma-sgs", "avalon-technologies", "kaynes-technology"] },
+      { label: "MTAR vs TARIL", slugs: ["mtar-technologies", "transformers-and-rectifiers"] },
+      { label: "Polycab vs TCS", slugs: ["polycab-india", "tcs"] }
+    ];
+  }
+
+  function evaluateCompareStock(stock) {
+    const m = computeDerivedMetrics(stock);
+    const scores = computeStockScores(stock, m);
+    const fc4 = computeFourChecks(stock, m, scores);
+    const model = createDefaultForecastModel(stock);
+
+    if (state.compareHalfGrowth) {
+      model.revRates.forEach((r) => { r.value = roundTo(r.defaultValue * 0.5, 1); });
+    }
+    if (state.compareMedianPe) {
+      const med = stock.peHistory.median;
+      model.exitPes = [med, med, med];
+    }
+
+    const fc = calculateForecast(stock, model);
+    const fy29 = fc[2];
+    const fy29Mult = stock.price > 0 && fy29.impliedPrice > 0 ? roundTo(fy29.impliedPrice / stock.price, 1) : 0;
+    const rr = computeRiskReward(stock, createDefaultForecastModel(stock));
+
+    const tr = stock.trackRecord;
+    const donePct = tr && tr.fy27TargetMidCr && tr.h1ActualCr ? Math.round((tr.h1ActualCr / tr.fy27TargetMidCr) * 100) : null;
+    const redCount = (stock.flags && stock.flags.red) ? stock.flags.red.length : 0;
+    const congrats = stock.concallIndex?.congrats ?? 0;
+    const pushback = stock.concallIndex?.skepticism?.score ?? 5;
+    const peDiff = m.peVsMedianPct ?? 0;
+    const peTag = peDiff <= -10 ? "Cheap" : peDiff >= 10 ? "Expensive" : "Fair";
+
+    return {
+      stock, m, scores, fc4, fy29, fy29Mult, rr,
+      donePct, redCount, congrats, pushback, peDiff, peTag
+    };
+  }
+
+  function findWinners(evals, getter, higherIsBetter = true) {
+    const vals = evals.map(getter);
+    const finite = vals.filter((v) => typeof v === "number" && Number.isFinite(v));
+    if (finite.length < 2) return evals.map(() => false);
+    const best = higherIsBetter ? Math.max(...finite) : Math.min(...finite);
+    const allEqual = finite.every((v) => Math.abs(v - best) < 1e-6);
+    if (allEqual) return evals.map(() => false);
+    return vals.map((v) => typeof v === "number" && Number.isFinite(v) && Math.abs(v - best) < 1e-6);
+  }
+
+  function renderComparePage() {
+    const slugs = (state.compareSlugs || []).filter((s) => Boolean(getStockBySlug(s)));
+    const activeSlugs = slugs.length >= 2 ? slugs.slice(0, 3) : ["td-power-systems", "zen-technologies"];
+    state.compareSlugs = activeSlugs;
+    const evals = activeSlugs.map((sl) => evaluateCompareStock(getStockBySlug(sl)));
+
+    const rows = [
+      {
+        label: "3Y return forecast",
+        sub: state.compareHalfGrowth || state.compareMedianPe ? "Under active stress test" : "At current P/E & guidance",
+        winners: findWinners(evals, (e) => e.fy29.priceCagr, true),
+        render: (e) => {
+          const c = formatCagrDisplay(e.fy29.priceCagr);
+          const cls = e.fy29.priceCagr >= 0 ? "cagr-up" : "cagr-down";
+          return `<strong class="fo-big ${cls}">${c.text}/yr</strong><span class="fo-sub">₹${formatInr(e.fy29.impliedPrice, 0)} (${e.fy29Mult.toFixed(1)}×)</span>`;
+        }
+      },
+      {
+        label: "If growth halves",
+        sub: "Safe-case FY29 outcome",
+        winners: findWinners(evals, (e) => e.rr.bearRetPct, true),
+        render: (e) => {
+          const cls = e.rr.bearRetPct >= 0 ? "cagr-up" : "cagr-down";
+          return `<strong class="fo-val ${cls}">${e.rr.bearRetPct >= 0 ? "+" : ""}${e.rr.bearRetPct}%</strong><span class="fo-sub">₹${formatInr(e.rr.bearPrice, 0)} @ ${e.rr.safePe}× P/E</span>`;
+        }
+      },
+      {
+        label: "FY27 revenue guide",
+        sub: "Management outlook",
+        winners: findWinners(evals, (e) => e.stock.guidance.sortGrowthPct ?? -1, true),
+        render: (e) => {
+          const g = e.stock.guidance.status === "none" ? "No guide" : formatGuidanceMidpoint(e.stock);
+          return `<strong class="fo-val">${escapeHtml(g)}</strong><span class="fo-sub">${escapeHtml(e.stock.guidance.statusLabel)}</span>`;
+        }
+      },
+      {
+        label: "FY27 target progress",
+        sub: "Done in H1 vs target",
+        winners: findWinners(evals, (e) => e.donePct ?? -1, true),
+        render: (e) => {
+          if (e.donePct === null) return `<strong class="fo-val">NA</strong><span class="fo-sub">No annual target</span>`;
+          const tag = e.donePct >= 46 ? "On track" : "Catch-up needed";
+          const cls = e.donePct >= 46 ? "cagr-up" : "is-warn-txt";
+          return `<strong class="fo-val">${e.donePct}% done</strong><span class="fo-sub ${cls}">${tag}</span>`;
+        }
+      },
+      {
+        label: "Order book",
+        sub: "Coverage of TTM sales",
+        winners: findWinners(evals, (e) => e.m.orderBookCoverage ?? -1, true),
+        render: (e) => {
+          if (!e.stock.orderBook?.hasOrderBook || e.m.orderBookCoverage === null) {
+            return `<strong class="fo-val" style="color:var(--ink-muted);">NA</strong><span class="fo-sub">No order book</span>`;
+          }
+          return `<strong class="fo-val">${e.m.orderBookCoverage.toFixed(1)}× TTM</strong><span class="fo-sub">₹${formatInr(e.stock.orderBook.amountCr)} Cr</span>`;
+        }
+      },
+      {
+        label: "Valuation (TTM P/E)",
+        sub: "Relative to median P/E",
+        winners: findWinners(evals, (e) => e.peDiff, false),
+        render: (e) => {
+          const cls = e.peTag === "Cheap" ? "is-cheap" : e.peTag === "Fair" ? "is-fair" : "is-expensive";
+          return `<strong class="fo-val">${e.m.trailingPe.toFixed(1)}×</strong> <span class="pe-verdict-pill ${cls}">${e.peTag}</span><span class="fo-sub">Med ${e.stock.peHistory.median}× · PEG ${e.scores.peg}×</span>`;
+        }
+      },
+      {
+        label: "Concall pulse",
+        sub: "Analyst cheers vs pushback",
+        winners: findWinners(evals, (e) => e.congrats - e.pushback, true),
+        render: (e) => `
+          <strong class="fo-val">Congrats ${e.congrats}</strong>
+          <span class="fo-sub">Pushback ${e.pushback}/10 · Rel ${e.stock.guidanceHistory.reliabilityScore}</span>
+        `
+      },
+      {
+        label: "Safety & Quick check",
+        sub: "4-point score & red flags",
+        winners: findWinners(evals, (e) => e.fc4.passCount * 10 - e.redCount * 3, true),
+        render: (e) => `
+          <strong class="fo-val">${e.fc4.passCount}/4 checks</strong>
+          <span class="fo-sub">${e.redCount} red flag${e.redCount === 1 ? "" : "s"} · D/E ${e.stock.fundamentals.debtToEquity}</span>
+        `
+      }
+    ];
+
+    const winCounts = evals.map((_, i) => rows.reduce((acc, r) => acc + (r.winners[i] ? 1 : 0), 0));
+    const maxWins = Math.max(...winCounts);
+    const presets = getComparePresetPairs();
+
+    return `
+      <section class="faceoff-head">
+        <div>
+          <h1 class="page-title" style="margin-bottom:4px;">Face-Off</h1>
+          <p class="page-subtitle" style="margin:0;">Put 2 or 3 stocks head-to-head and stress-test them together.</p>
+        </div>
+        <div class="fo-stress-bar" role="group" aria-label="Shared stress tests">
+          <span class="fo-stress-lbl">Stress-test both:</span>
+          <button type="button" class="scenario-btn ${state.compareHalfGrowth ? "is-active" : ""}" id="fo-half-btn" aria-pressed="${state.compareHalfGrowth}">Half growth</button>
+          <button type="button" class="scenario-btn ${state.compareMedianPe ? "is-active" : ""}" id="fo-medpe-btn" aria-pressed="${state.compareMedianPe}">Median P/E</button>
+        </div>
+      </section>
+
+      <div class="fo-presets-row">
+        ${presets.map((p) => {
+          const isCur = p.slugs.join(",") === activeSlugs.join(",");
+          return `<button type="button" class="chip ${isCur ? "is-active" : ""}" data-fo-preset="${p.slugs.join(",")}">${escapeHtml(p.label)}</button>`;
+        }).join("")}
+        ${activeSlugs.length < 3 ? `<button type="button" class="btn btn-secondary btn-sm" id="fo-add-slot">+ Add 3rd stock</button>` : ""}
+      </div>
+
+      <section class="fo-board-card">
+        <div class="fo-scroll">
+          <table class="fo-table cols-${evals.length}">
+            <thead>
+              <tr>
+                <th class="fo-metric-col">Decision check</th>
+                ${evals.map((e, idx) => {
+                  const isLead = winCounts[idx] === maxWins && winCounts.filter((w) => w === maxWins).length === 1;
+                  return `
+                    <th class="fo-stock-th ${isLead ? "is-leader" : ""}">
+                      <div class="fo-picker-row">
+                        <select class="fo-select" data-fo-slot="${idx}" aria-label="Choose stock ${idx + 1}">
+                          ${STOCKS.map((st) => `<option value="${st.slug}" ${st.slug === e.stock.slug ? "selected" : ""}>${escapeHtml(st.name)}</option>`).join("")}
+                        </select>
+                        ${evals.length > 2 ? `<button type="button" class="fo-remove-btn" data-fo-remove="${idx}" title="Remove column">✕</button>` : ""}
+                      </div>
+                      <div class="fo-th-meta">
+                        <span class="fo-price-tag">₹${formatInr(e.stock.price, 0)}</span>
+                        <span class="fo-wins-pill ${isLead ? "is-leader" : ""}">${isLead ? "★ " : ""}${winCounts[idx]}/${rows.length} wins</span>
+                      </div>
+                    </th>
+                  `;
+                }).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r) => `
+                <tr>
+                  <td class="fo-metric-td">
+                    <strong>${r.label}</strong>
+                    <span>${r.sub}</span>
+                  </td>
+                  ${evals.map((e, idx) => `
+                    <td class="fo-val-td ${r.winners[idx] ? "is-winner" : ""}">
+                      ${r.winners[idx] ? `<span class="fo-win-dot" title="Best in this category">★</span>` : ""}
+                      ${r.render(e)}
+                    </td>
+                  `).join("")}
+                </tr>
+              `).join("")}
+              <tr class="fo-action-row">
+                <td class="fo-metric-td"><strong>Next step</strong></td>
+                ${evals.map((e) => `
+                  <td class="fo-val-td">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <a class="btn btn-primary btn-sm" href="#stock/${e.stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
+                      <a class="btn btn-secondary btn-sm" href="#stock/${e.stock.slug}">Open</a>
+                    </div>
+                  </td>
+                `).join("")}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+  }
+
+  function bindCompareEvents() {
+    const halfBtn = document.getElementById("fo-half-btn");
+    if (halfBtn) {
+      halfBtn.addEventListener("click", () => {
+        state.compareHalfGrowth = !state.compareHalfGrowth;
+        render();
+      });
+    }
+    const medBtn = document.getElementById("fo-medpe-btn");
+    if (medBtn) {
+      medBtn.addEventListener("click", () => {
+        state.compareMedianPe = !state.compareMedianPe;
+        render();
+      });
+    }
+    document.querySelectorAll("[data-fo-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.compareSlugs = btn.dataset.foPreset.split(",");
+        navigate(`#compare/${state.compareSlugs.join(",")}`);
+      });
+    });
+    document.querySelectorAll("[data-fo-slot]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const idx = Number(sel.dataset.foSlot);
+        const next = [...state.compareSlugs];
+        next[idx] = sel.value;
+        state.compareSlugs = next;
+        navigate(`#compare/${next.join(",")}`);
+      });
+    });
+    document.querySelectorAll("[data-fo-remove]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.foRemove);
+        const next = state.compareSlugs.filter((_, i) => i !== idx);
+        state.compareSlugs = next;
+        navigate(`#compare/${next.join(",")}`);
+      });
+    });
+    const addSlot = document.getElementById("fo-add-slot");
+    if (addSlot) {
+      addSlot.addEventListener("click", () => {
+        const pick = STOCKS.find((s) => !state.compareSlugs.includes(s.slug));
+        if (pick) {
+          state.compareSlugs = [...state.compareSlugs, pick.slug];
+          navigate(`#compare/${state.compareSlugs.join(",")}`);
+        }
+      });
+    }
+  }
+
+  // ---------- 4. MY THESIS (LIVING SAVED WATCHLIST) ----------
   function renderSavedPage() {
     const savedStocks = STOCKS.filter((s) => state.savedSlugs.includes(s.slug));
     if (savedStocks.length === 0) {
       return `
         <div class="empty-state">
-          <h2>Your saved list is empty</h2>
-          <p>Save any company while reading its earnings call or testing a forecast so you can compare it later.</p>
-          <a class="btn btn-primary" href="#discover">Explore Q2 FY27 stories</a>
+          <h2>Your thesis list is empty</h2>
+          <p>Save any stock — or click “Save to My Thesis” inside a P&amp;L Forecast — to track your return assumptions, buy triggers, and live thesis health here.</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <a class="btn btn-primary" href="#screener">Open Screener</a>
+            <a class="btn btn-secondary" href="#compare">Try Face-Off</a>
+          </div>
         </div>
       `;
     }
+
+    const faceOffHref = savedStocks.length >= 2
+      ? `#compare/${savedStocks.slice(0, 3).map((s) => s.slug).join(",")}`
+      : "#compare";
+
     return `
-      <section class="discover-intro" style="margin-bottom:18px;">
+      <section class="faceoff-head" style="margin-bottom:16px;">
         <div>
-          <h1 class="page-title">Saved companies</h1>
-          <p class="page-subtitle">Your shortlist of ${savedStocks.length} Indian ${savedStocks.length === 1 ? "stock" : "stocks"} to track and stress-test.</p>
+          <h1 class="page-title" style="margin-bottom:4px;">My Thesis</h1>
+          <p class="page-subtitle" style="margin:0;">${savedStocks.length} ${savedStocks.length === 1 ? "stock" : "stocks"} with your saved forecast assumptions &amp; live health status.</p>
         </div>
+        ${savedStocks.length >= 2 ? `<a class="btn btn-primary btn-sm" href="${faceOffHref}">Face-Off my saved stocks →</a>` : ""}
       </section>
-      <div class="coverage-grid">
-        ${savedStocks.map((s) => renderCoverageCell(s)).join("")}
+
+      <div class="thesis-grid">
+        ${savedStocks.map((stock) => {
+          const m = computeDerivedMetrics(stock);
+          const scores = computeStockScores(stock, m);
+          const fc4 = computeFourChecks(stock, m, scores);
+          const saved = state.thesisBySlug[stock.slug] || null;
+          const redCount = (stock.flags && stock.flags.red) ? stock.flags.red.length : 0;
+          const pushback = stock.concallIndex?.skepticism?.score ?? 5;
+
+          const health = (fc4.passCount >= 3 && redCount <= 1 && pushback <= 5)
+            ? { label: "Thesis intact", cls: "is-easy", dot: "●" }
+            : (redCount >= 3 || pushback >= 7)
+              ? { label: "Re-check thesis", cls: "is-hard", dot: "●" }
+              : { label: "Watch closely", cls: "is-mid", dot: "●" };
+
+          const expCagr = saved && saved.fy29Cagr !== null ? saved.fy29Cagr : scores.fy29Cagr;
+          const expPrice = saved && saved.fy29Price ? saved.fy29Price : Math.round(scores.fy29Price);
+          const revAssump = saved ? saved.revCagr : scores.rev3yCagr;
+          const peAssump = saved ? saved.exitPe : m.trailingPe;
+          const priceMove = saved && saved.savedPrice > 0
+            ? roundTo(((stock.price - saved.savedPrice) / saved.savedPrice) * 100, 1)
+            : null;
+          const noteVal = saved ? (saved.note || "") : "";
+
+          return `
+            <article class="thesis-card">
+              <div class="thesis-top">
+                <div>
+                  <a class="thesis-name" href="#stock/${stock.slug}">${escapeHtml(stock.name)}</a>
+                  <span class="thesis-price">₹${formatInr(stock.price, 2)} · ${m.trailingPe.toFixed(1)}× P/E${priceMove !== null ? ` · <span class="${priceMove >= 0 ? "cagr-up" : "cagr-down"}">${priceMove >= 0 ? "+" : ""}${priceMove}% since saved</span>` : ""}</span>
+                </div>
+                <span class="h2-verdict-pill ${health.cls}">${health.dot} ${health.label}</span>
+              </div>
+
+              <div class="thesis-assump-strip">
+                <div>
+                  <span class="cell-stat-label">${saved ? "Your 3Y rev. growth" : "Default 3Y rev."}</span>
+                  <strong class="thesis-metric">${revAssump}%/yr</strong>
+                </div>
+                <div>
+                  <span class="cell-stat-label">${saved ? "Your exit P/E" : "Current P/E"}</span>
+                  <strong class="thesis-metric">${peAssump}×</strong>
+                </div>
+                <div>
+                  <span class="cell-stat-label">FY29 forecast</span>
+                  <strong class="thesis-metric ${expCagr >= 0 ? "cagr-up" : "cagr-down"}">${expCagr !== null ? (expCagr >= 0 ? "+" : "") + expCagr.toFixed(0) + "%/yr" : "—"} (₹${formatInr(expPrice, 0)})</strong>
+                </div>
+                <div>
+                  <span class="cell-stat-label">Quick check</span>
+                  <strong class="thesis-metric">${fc4.passCount}/4 green</strong>
+                </div>
+              </div>
+
+              <div class="thesis-note-wrap">
+                <label class="thesis-note-lbl" for="thesis-note-${stock.slug}">My note / buy trigger</label>
+                <input
+                  id="thesis-note-${stock.slug}"
+                  type="text"
+                  class="thesis-note-input"
+                  data-thesis-note="${stock.slug}"
+                  value="${escapeHtml(noteVal)}"
+                  placeholder="e.g. Buy if Q3 stays on pace or P/E dips near median…"
+                >
+              </div>
+
+              <div class="thesis-foot">
+                <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                  <a class="btn btn-primary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Update forecast</a>
+                  <a class="btn btn-secondary btn-sm" href="#compare/${stock.slug},${(stock.compareWith && stock.compareWith[0]) || "td-power-systems"}">Face-Off</a>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-toggle-save="${stock.slug}">Remove</button>
+              </div>
+            </article>
+          `;
+        }).join("")}
       </div>
     `;
   }
 
-  function bindSavedEvents() { bindSaveButtons(); }
+  function bindSavedEvents() {
+    bindSaveButtons();
+    document.querySelectorAll("[data-thesis-note]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const slug = inp.dataset.thesisNote;
+        const prev = state.thesisBySlug[slug] || {};
+        state.thesisBySlug[slug] = { ...prev, note: inp.value };
+        persistThesisMap();
+      });
+    });
+  }
 
   // ---------- 4. COMPANY DETAIL & VISUAL COCKPIT ----------
   function renderPriceChartSection(stock) {
@@ -2697,6 +3322,9 @@
         </div>
       </section>
 
+      <!-- 2b. 4-Point Visual Quick Check (Growth · Price · Delivery · Safety) -->
+      ${renderFourChecksBar(stock, m, scores)}
+
       <!-- 3. Compact Cockpit: Price Chart + 3 Score Rings on Top | Green & Red Flags -->
       <section class="cockpit-grid" aria-label="Scores, stock price chart, and governance flags">
         <div class="chart-scores-box">
@@ -2805,7 +3433,10 @@
 
       <!-- 8. What to Try Next -->
       <section class="panel-card" style="margin-bottom:0;" aria-label="Compare next">
-        <h2 class="section-title" style="font-size:17px;">Compare next</h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <h2 class="section-title" style="font-size:17px;">Compare next</h2>
+          ${compareStocks.length > 0 ? `<a class="btn btn-secondary btn-sm" href="#compare/${stock.slug},${compareStocks.map((p) => p.slug).join(",")}">Open in Face-Off →</a>` : ""}
+        </div>
         <div class="next-grid">
           ${compareStocks.map((peer) => {
             const pm = computeDerivedMetrics(peer);
@@ -3200,6 +3831,8 @@
           <button type="button" class="scenario-btn ${model.activeScenarios?.halveGrowth ? "is-active" : ""}" data-scenario="fade-half" aria-pressed="${Boolean(model.activeScenarios?.halveGrowth)}">Half growth</button>
         </div>
 
+        ${renderRiskRewardBar(stock, model)}
+
         <div class="forecast-footer">
           <details class="method-details" style="margin-top:0;">
             <summary>How this forecast is calculated</summary>
@@ -3214,7 +3847,10 @@
               </div>
             </div>
           </details>
-          <button type="button" id="reset-forecast-btn" class="btn btn-secondary btn-sm">Reset forecast</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="save-thesis-btn" class="btn btn-primary btn-sm">${ICON_BOOKMARK} Save to My Thesis</button>
+            <button type="button" id="reset-forecast-btn" class="btn btn-secondary btn-sm">Reset forecast</button>
+          </div>
         </div>
       ` : ""}
     `;
@@ -3300,6 +3936,37 @@
         if (inp && document.activeElement !== inp) inp.value = roundTo(mArr[idx].value, 2);
       }
     });
+
+    // Live-sync Bear vs Base Risk-Reward bar
+    const rrBox = document.getElementById("rr-box");
+    if (rrBox) {
+      const rr = computeRiskReward(stock, model);
+      const downMag = Math.max(0, -rr.bearRetPct);
+      const upMag = Math.max(0, rr.baseRetPct);
+      const maxScale = Math.max(60, downMag, upMag);
+      const bdg = document.getElementById("rr-badge");
+      if (bdg) { bdg.textContent = rr.badge.label; bdg.className = `h2-verdict-pill ${rr.badge.cls}`; }
+      const bearVal = document.getElementById("rr-bear-val");
+      if (bearVal) {
+        bearVal.textContent = `₹${formatInr(rr.bearPrice, 0)} (${rr.bearRetPct >= 0 ? "+" : ""}${rr.bearRetPct}%)`;
+        bearVal.className = `rr-side-val ${rr.bearRetPct >= 0 ? "is-up" : "is-down"}`;
+      }
+      const bearBar = document.getElementById("rr-bear-bar");
+      if (bearBar) {
+        bearBar.style.width = `${rr.bearRetPct >= 0 ? clamp((rr.bearRetPct / maxScale) * 100, 6, 100) : clamp((downMag / maxScale) * 100, downMag > 0 ? 6 : 0, 100)}%`;
+        bearBar.className = `rr-meter-fill ${rr.bearRetPct >= 0 ? "is-up" : "is-down"}`;
+      }
+      const baseVal = document.getElementById("rr-base-val");
+      if (baseVal) {
+        baseVal.textContent = `₹${formatInr(rr.basePrice, 0)} (${rr.baseRetPct >= 0 ? "+" : ""}${rr.baseRetPct}%)`;
+        baseVal.className = `rr-side-val ${rr.baseRetPct >= 0 ? "is-up" : "is-down"}`;
+      }
+      const baseBar = document.getElementById("rr-base-bar");
+      if (baseBar) {
+        baseBar.style.width = `${clamp((upMag / maxScale) * 100, upMag > 0 ? 6 : 0, 100)}%`;
+        baseBar.className = `rr-meter-fill ${rr.baseRetPct >= 0 ? "is-up" : "is-down"}`;
+      }
+    }
   }
 
   function rerenderPlRegion(stock) {
@@ -3564,6 +4231,13 @@
         rerenderPlRegion(stock);
       });
     });
+
+    const saveThesisBtn = document.getElementById("save-thesis-btn");
+    if (saveThesisBtn) {
+      saveThesisBtn.addEventListener("click", () => {
+        saveStockThesisFromForecast(stock);
+      });
+    }
 
     const resetBtn = document.getElementById("reset-forecast-btn");
     if (resetBtn) {

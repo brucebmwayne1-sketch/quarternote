@@ -1,8 +1,8 @@
 {
   "spreadsheetId": "1o8aiQ06tNVIy8j96gUYL4yLTZ4SJiitDrvQYkTPqmTs",
   "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1o8aiQ06tNVIy8j96gUYL4yLTZ4SJiitDrvQYkTPqmTs/edit",
-  "syncedAt": "2026-12-07T22:34:51+05:30",
-  "syncedLabel": "7 Dec 2026, 10:34 PM IST",
+  "syncedAt": "2026-12-07T22:40:56+05:30",
+  "syncedLabel": "7 Dec 2026, 10:40 PM IST",
   "items": [
     {
       "id": "QN-01",
@@ -134,7 +134,7 @@
       "id": "QN-06",
       "row": 11,
       "title": "Side-by-Side Face-Off Compare Mode",
-      "status": "Up Next",
+      "status": "Shipped",
       "category": "Standout Feature",
       "impact": 4,
       "effort": 3,
