@@ -13,6 +13,7 @@
   const ICON_EXT = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const ICON_BACK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const ICON_SLIDERS = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 21V14M4 10V3M12 21V12M12 8V3M20 21V16M20 12V3M2 14H6M10 8H14M18 16H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+  const ICON_FILTER = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5H21L14 13.5V19.5L10 21V13.5L3 5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>`;
   const ICON_BOOKMARK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21V4.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>`;
   const ICON_BOOKMARK_FILL = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21V4.5Z"/></svg>`;
   const ICON_CHECK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/><path d="M8.5 12.2L10.8 14.5L15.8 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -33,10 +34,18 @@
     spotlightPeMode: "current", // 'current' | 'median'
     discoverTheme: "guided",
     screenerTab: "guided",
-    screenerSort: "guidance_desc",
-    quickFilter: "", // '' | 'ob_1x' | 'rel_80' | 'below_med' | 'peg_15' | 'zero_pledge'
+    screenerSortCol: "guidance", // 'name' | 'guidance' | 'orderbook' | 'reliability' | 'pe' | 'median_pe' | 'peg' | 'momentum' | 'quality' | 'value'
+    screenerSortDir: "desc",     // 'asc' | 'desc'
+    filtersOpen: false,
     minGrowth: "",
     maxPe: "",
+    maxPeg: "",
+    minOrderBook: "",
+    minReliability: "",
+    sectorFilter: "",
+    onlyBelowMed: false,
+    onlyZeroPledge: false,
+    onlyLowDebt: false,
     savedSlugs: loadSaved(),
     forecastOpenBySlug: {},
     forecastModelBySlug: {},
@@ -200,21 +209,50 @@
     return `<span class="mscore-pill ${cls}">${prefix} ${val}</span>`;
   }
 
+  function getPeSpanShort(peHistory) {
+    if (!peHistory) return "5Y";
+    if (peHistory.isFullFiveYear) return "5Y";
+    const match = String(peHistory.spanLabel || "").match(/(\d+(?:\.\d+)?)\s*years?/i);
+    if (match) {
+      const yrs = parseFloat(match[1]);
+      return Number.isInteger(yrs) ? `${yrs}Y` : `${yrs.toFixed(1)}Y`;
+    }
+    return "Hist.";
+  }
+
+  function formatGuidanceMidpoint(stock) {
+    if (!stock.guidance || stock.guidance.status === "none" || stock.guidance.sortGrowthPct === null || stock.guidance.sortGrowthPct === undefined) {
+      return "—";
+    }
+    return `${Math.round(stock.guidance.sortGrowthPct)}%`;
+  }
+
+  function getGuidanceDetails(stock) {
+    if (!stock.guidance) return "—";
+    if (stock.guidance.status === "none") {
+      return stock.guidance.revenueNote || "No formal revenue guidance";
+    }
+    const disp = stock.guidance.revenueDisplay || "";
+    const note = stock.guidance.revenueNote || "";
+    const hasRange = disp.includes("–") || disp.includes("-") || disp.includes("+") || disp.includes("~");
+    if (hasRange && note && !note.includes(disp.replace(/^~/, ""))) {
+      return `${disp} (${note})`;
+    }
+    return note || disp || "—";
+  }
+
   function renderOrderBookCell(stock, m) {
     const ob = stock.orderBook;
     if (!ob) return `<span class="table-company-sub">—</span>`;
     if (ob.hasOrderBook && ob.amountCr) {
-      const cov = m.orderBookCoverage !== null ? `${m.orderBookCoverage.toFixed(1)}× TTM` : "";
+      const cov = m.orderBookCoverage !== null ? `${m.orderBookCoverage.toFixed(1)}× TTM sales` : "";
       const covCls = m.orderBookCoverage >= 1.5 ? "is-strong" : "is-normal";
       return `
         <strong class="mono">₹${formatInr(ob.amountCr)} Cr</strong>
         ${cov ? `<span class="ob-cov-pill ${covCls}">${cov}</span>` : ""}
       `;
     }
-    return `
-      <span class="ob-model-label">${escapeHtml(ob.modelLabel || "Short-cycle")}</span>
-      <span class="table-company-sub" style="display:block;">${escapeHtml(ob.inflowNote || "")}</span>
-    `;
+    return `<span class="ob-model-label">${escapeHtml(ob.modelLabel || "Short-cycle")}</span>`;
   }
 
   // ==================== 3 VISUAL SCORES (MOMENTUM, QUALITY, VALUE PEG) ====================
@@ -480,7 +518,7 @@
     const medPos = Math.max(3, Math.min(97, ((pe.median - min) / span) * 100));
     const curPos = Math.max(3, Math.min(97, ((m.trailingPe - min) / span) * 100));
     const isBelow = m.trailingPe <= pe.median;
-    const spanWord = pe.isFullFiveYear ? "5Y" : "Hist.";
+    const spanWord = getPeSpanShort(pe);
     const diffLabel = isBelow
       ? `${Math.abs(m.peVsMedianPct).toFixed(0)}% below ${spanWord} median`
       : `${m.peVsMedianPct.toFixed(0)}% above ${spanWord} median`;
@@ -504,27 +542,36 @@
     `;
   }
 
-  // ==================== TICKER TAPE ====================
-  function renderTickerTape(activeSlug) {
+  // ==================== CONTINUOUS MARQUEE TICKER TAPE ====================
+  let lastTickerSignature = "";
+
+  function renderTickerTape(activeSlug, force = false) {
     const el = document.getElementById("ticker-tape");
     if (!el) return;
+    const sig = `${activeSlug || ""}:${activeSnapshotDate}:${STOCKS.map((s) => s.price).join(",")}`;
+    if (!force && sig === lastTickerSignature && el.childElementCount > 0) return;
+    lastTickerSignature = sig;
+
+    const chipsHtml = STOCKS.map((s) => {
+      const m = computeDerivedMetrics(s);
+      const isCur = s.slug === activeSlug;
+      const tag = s.guidance.status === "none"
+        ? `${m.trailingPe.toFixed(1)}× P/E`
+        : `${formatGuidanceMidpoint(s)} guide`;
+      const cls = s.guidance.status === "none" ? "is-val" : "is-up";
+      return `
+        <a class="tape-chip ${isCur ? "is-current" : ""}" href="#stock/${s.slug}">
+          <span class="tape-sym">${escapeHtml(s.ticker)}</span>
+          <span class="tape-price">₹${formatInr(s.price, 0)}</span>
+          <span class="tape-tag ${cls}">${escapeHtml(tag)}</span>
+        </a>
+      `;
+    }).join("");
+
     el.innerHTML = `
-      <div class="ticker-tape-inner">
-        ${STOCKS.map((s) => {
-          const m = computeDerivedMetrics(s);
-          const isCur = s.slug === activeSlug;
-          const tag = s.guidance.status === "none"
-            ? `${m.trailingPe.toFixed(1)}× P/E`
-            : `${s.guidance.revenueDisplay} guide`;
-          const cls = s.guidance.status === "none" ? "is-val" : "is-up";
-          return `
-            <a class="tape-chip ${isCur ? "is-current" : ""}" href="#stock/${s.slug}">
-              <span class="tape-sym">${escapeHtml(s.ticker)}</span>
-              <span class="tape-price">₹${formatInr(s.price, 0)}</span>
-              <span class="tape-tag ${cls}">${escapeHtml(tag)}</span>
-            </a>
-          `;
-        }).join("")}
+      <div class="ticker-marquee-track">
+        <div class="ticker-marquee-group">${chipsHtml}</div>
+        <div class="ticker-marquee-group" aria-hidden="true">${chipsHtml}</div>
       </div>
     `;
   }
@@ -846,19 +893,16 @@
 
         <div class="stage-outcomes">
           <div>
-            <span class="outcome-label">${stock.guidance.status === "none" ? "5Y sales CAGR" : "FY27 revenue guide"}</span>
-            <span class="outcome-val">${escapeHtml(stock.guidance.status === "none" ? m.histCagr.cagrPct.toFixed(1) + "%" : stock.guidance.revenueDisplay)}</span>
-            <span class="outcome-sub" style="color:var(--ink-muted);">${escapeHtml(stock.trackRecord.fy26Verdict === "No guide" ? "Historical baseline" : stock.trackRecord.fy26Verdict + " FY26")}</span>
+            <span class="outcome-label">${stock.guidance.status === "none" ? "5Y sales CAGR" : "Revenue guidance"}</span>
+            <span class="outcome-val">${escapeHtml(stock.guidance.status === "none" ? m.histCagr.cagrPct.toFixed(0) + "%" : formatGuidanceMidpoint(stock))}</span>
           </div>
           <div>
-            <span class="outcome-label">FY29E implied @ ${activePe.toFixed(1)}×</span>
+            <span class="outcome-label">FY29E forecast @ ${activePe.toFixed(1)}×</span>
             <span class="outcome-val">₹${formatInr(fy29.impliedPrice, 0)}</span>
-            <span class="outcome-sub" style="color:var(--ink-muted);">vs ₹${formatInr(stock.price, 0)} today</span>
           </div>
           <div>
             <span class="outcome-label">FY29E price CAGR</span>
             <span class="outcome-val ${fy29.priceCagr >= 0 ? "cagr-up" : "cagr-down"}">${fy29Cagr.text}</span>
-            <span class="outcome-sub" style="color:var(--ink-muted);">to Mar 2029</span>
           </div>
         </div>
       </div>
@@ -892,15 +936,11 @@
 
     return `
       <section class="discover-intro">
-        <div>
-          <h1 class="page-title">What changed on the call, modeled in three clicks.</h1>
-          <p class="page-subtitle">Forward-guided Indian stocks with verified order books, reliability scorecards, and an interactive three-year P&amp;L studio.</p>
-        </div>
+        <h1 class="page-title">Forward guidance, modeled in three clicks.</h1>
         <div class="intro-meta-strip">
           <span class="intro-stat"><strong>${guidedCount}</strong> guided</span>
-          <span class="intro-stat"><strong>${raisedCount}</strong> raised FY27</span>
+          <span class="intro-stat"><strong>${raisedCount}</strong> raised</span>
           <span class="intro-stat"><strong>${belowMedCount}</strong> below med. P/E</span>
-          <span class="intro-stat">NSE <strong>${escapeHtml(activeSnapshotLabel)}</strong></span>
         </div>
       </section>
 
@@ -912,7 +952,6 @@
         <aside class="stage-right" aria-label="Q2 FY27 quarter signals">
           <div class="rail-header">
             <h2 class="rail-title">Quarter signals</h2>
-            <span class="rail-hint">Click any row to preview</span>
           </div>
           <div class="signal-list">
             ${STOCKS.map((s) => {
@@ -920,7 +959,7 @@
               const isSel = s.slug === spotlightStock.slug;
               const guideText = s.guidance.status === "none"
                 ? `5Y ${m.histCagr.cagrPct.toFixed(0)}%`
-                : s.guidance.revenueDisplay;
+                : formatGuidanceMidpoint(s);
               return `
                 <button type="button" class="signal-row ${isSel ? "is-selected" : ""}" data-spot-select="${s.slug}">
                   <div style="min-width:0;">
@@ -941,12 +980,9 @@
 
       <section aria-label="Explore Q2 FY27 coverage">
         <div class="section-bar">
-          <div>
-            <h2 class="section-title">Explore the quarter</h2>
-            <p class="section-note">${escapeHtml(activeThemeObj.description)}</p>
-          </div>
+          <h2 class="section-title">Explore the quarter</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" id="jump-track-btn">Projected vs delivered</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="jump-track-btn">Track record</button>
             <a class="btn btn-secondary btn-sm" href="#screener">Open screener</a>
           </div>
         </div>
@@ -981,11 +1017,11 @@
         : "pill-none";
 
     const growthVal = stock.guidance.status === "none"
-      ? `${m.histCagr.cagrPct.toFixed(1)}%`
-      : stock.guidance.revenueDisplay;
-    const growthLabel = stock.guidance.status === "none" ? "5Y CAGR" : "FY27 guide";
+      ? `${m.histCagr.cagrPct.toFixed(0)}%`
+      : formatGuidanceMidpoint(stock);
+    const growthLabel = stock.guidance.status === "none" ? "5Y CAGR" : "Rev. guidance";
     const obSummary = stock.orderBook && stock.orderBook.hasOrderBook && m.orderBookCoverage !== null
-      ? `OB ₹${formatInr(stock.orderBook.amountCr)} Cr (${m.orderBookCoverage.toFixed(1)}×)`
+      ? `OB ₹${formatInr(stock.orderBook.amountCr)} Cr (${m.orderBookCoverage.toFixed(1)}× TTM sales)`
       : (stock.orderBook && stock.orderBook.modelLabel ? stock.orderBook.modelLabel : "");
 
     return `
@@ -1006,7 +1042,7 @@
             <span class="cell-stat-val">${escapeHtml(growthVal)}</span>
           </div>
           <div>
-            <span class="cell-stat-label">Price (${escapeHtml(formatShortSnapshot(stock.priceDate || activeSnapshotDate))})</span>
+            <span class="cell-stat-label">Price</span>
             <span class="cell-stat-val">₹${formatInr(stock.price, 0)}</span>
           </div>
           <div>
@@ -1097,6 +1133,40 @@
   }
 
   // ---------- 2. SCREENER VIEW ----------
+  function getActiveFilterTags() {
+    const tags = [];
+    if (state.minGrowth !== "") tags.push({ key: "minGrowth", label: `Guide ≥ ${state.minGrowth}%` });
+    if (state.maxPe !== "") tags.push({ key: "maxPe", label: `P/E ≤ ${state.maxPe}×` });
+    if (state.maxPeg !== "") tags.push({ key: "maxPeg", label: `3Y PEG ≤ ${state.maxPeg}` });
+    if (state.minOrderBook !== "") tags.push({ key: "minOrderBook", label: `Order book ≥ ${state.minOrderBook}×` });
+    if (state.minReliability !== "") tags.push({ key: "minReliability", label: `Reliability ≥ ${state.minReliability}` });
+    if (state.sectorFilter !== "") tags.push({ key: "sectorFilter", label: state.sectorFilter });
+    if (state.onlyBelowMed) tags.push({ key: "onlyBelowMed", label: "Below median P/E" });
+    if (state.onlyZeroPledge) tags.push({ key: "onlyZeroPledge", label: "0% pledge" });
+    if (state.onlyLowDebt) tags.push({ key: "onlyLowDebt", label: "D/E ≤ 0.2" });
+    return tags;
+  }
+
+  function clearSingleFilter(key) {
+    if (key === "onlyBelowMed" || key === "onlyZeroPledge" || key === "onlyLowDebt") {
+      state[key] = false;
+    } else if (key in state) {
+      state[key] = "";
+    }
+  }
+
+  function resetAllFilters() {
+    state.minGrowth = "";
+    state.maxPe = "";
+    state.maxPeg = "";
+    state.minOrderBook = "";
+    state.minReliability = "";
+    state.sectorFilter = "";
+    state.onlyBelowMed = false;
+    state.onlyZeroPledge = false;
+    state.onlyLowDebt = false;
+  }
+
   function getFilteredSortedStocks() {
     let list = STOCKS.map((stock) => {
       const m = computeDerivedMetrics(stock);
@@ -1112,18 +1182,6 @@
       list = list.filter((item) => item.stock.guidance.status === "none");
     }
 
-    if (state.quickFilter === "ob_1x") {
-      list = list.filter((item) => item.m.orderBookCoverage !== null && item.m.orderBookCoverage >= 1.0);
-    } else if (state.quickFilter === "rel_80") {
-      list = list.filter((item) => item.stock.guidanceHistory.reliabilityScore >= 80);
-    } else if (state.quickFilter === "below_med") {
-      list = list.filter((item) => item.m.peVsMedianPct !== null && item.m.peVsMedianPct < 0);
-    } else if (state.quickFilter === "peg_15") {
-      list = list.filter((item) => item.scores.peg <= 1.5);
-    } else if (state.quickFilter === "zero_pledge") {
-      list = list.filter((item) => item.stock.fundamentals.pledgePct === 0);
-    }
-
     const minG = state.minGrowth !== "" ? Number(state.minGrowth) : null;
     if (minG !== null && Number.isFinite(minG)) {
       list = list.filter((item) => item.stock.guidance.sortGrowthPct !== null && item.stock.guidance.sortGrowthPct >= minG);
@@ -1132,23 +1190,75 @@
     if (maxP !== null && Number.isFinite(maxP)) {
       list = list.filter((item) => item.m.trailingPe <= maxP);
     }
+    const maxPeg = state.maxPeg !== "" ? Number(state.maxPeg) : null;
+    if (maxPeg !== null && Number.isFinite(maxPeg)) {
+      list = list.filter((item) => item.scores.peg <= maxPeg);
+    }
+    const minOb = state.minOrderBook !== "" ? Number(state.minOrderBook) : null;
+    if (minOb !== null && Number.isFinite(minOb)) {
+      list = list.filter((item) => item.m.orderBookCoverage !== null && item.m.orderBookCoverage >= minOb);
+    }
+    const minRel = state.minReliability !== "" ? Number(state.minReliability) : null;
+    if (minRel !== null && Number.isFinite(minRel)) {
+      list = list.filter((item) => item.stock.guidanceHistory.reliabilityScore >= minRel);
+    }
+    if (state.sectorFilter) {
+      list = list.filter((item) => item.stock.sector === state.sectorFilter);
+    }
+    if (state.onlyBelowMed) {
+      list = list.filter((item) => item.m.peVsMedianPct !== null && item.m.peVsMedianPct < 0);
+    }
+    if (state.onlyZeroPledge) {
+      list = list.filter((item) => item.stock.fundamentals.pledgePct === 0);
+    }
+    if (state.onlyLowDebt) {
+      list = list.filter((item) => item.stock.fundamentals.debtToEquity <= 0.2);
+    }
 
+    const dir = state.screenerSortDir === "asc" ? 1 : -1;
     list.sort((a, b) => {
-      switch (state.screenerSort) {
-        case "value_desc": return b.scores.value - a.scores.value;
-        case "momentum_desc": return b.scores.momentum - a.scores.momentum;
-        case "quality_desc": return b.scores.quality - a.scores.quality;
-        case "reliability_desc": return b.stock.guidanceHistory.reliabilityScore - a.stock.guidanceHistory.reliabilityScore;
-        case "orderbook_desc": return (b.m.orderBookCoverage ?? -1) - (a.m.orderBookCoverage ?? -1);
-        case "pe_asc": return a.m.trailingPe - b.m.trailingPe;
-        case "pe_desc": return b.m.trailingPe - a.m.trailingPe;
-        case "discount_median": return (a.m.peVsMedianPct ?? 999) - (b.m.peVsMedianPct ?? 999);
-        case "peg_asc": return a.scores.peg - b.scores.peg;
-        case "guidance_desc":
-        default: return (b.stock.guidance.sortGrowthPct ?? -1) - (a.stock.guidance.sortGrowthPct ?? -1);
+      switch (state.screenerSortCol) {
+        case "name":
+          return a.stock.name.localeCompare(b.stock.name) * dir;
+        case "orderbook": {
+          const av = a.m.orderBookCoverage ?? -1;
+          const bv = b.m.orderBookCoverage ?? -1;
+          return (av - bv) * dir;
+        }
+        case "reliability":
+          return (a.stock.guidanceHistory.reliabilityScore - b.stock.guidanceHistory.reliabilityScore) * dir;
+        case "pe":
+          return (a.m.trailingPe - b.m.trailingPe) * dir;
+        case "median_pe": {
+          const av = a.m.peVsMedianPct ?? 999;
+          const bv = b.m.peVsMedianPct ?? 999;
+          return (av - bv) * dir;
+        }
+        case "peg":
+          return (a.scores.peg - b.scores.peg) * dir;
+        case "guidance":
+        default: {
+          const av = a.stock.guidance.sortGrowthPct ?? -1;
+          const bv = b.stock.guidance.sortGrowthPct ?? -1;
+          return (av - bv) * dir;
+        }
       }
     });
     return list;
+  }
+
+  function renderSortTh(colKey, label, isNum = false) {
+    const active = state.screenerSortCol === colKey;
+    const arrow = active ? (state.screenerSortDir === "asc" ? "↑" : "↓") : "↕";
+    const ariaSort = active ? (state.screenerSortDir === "asc" ? "ascending" : "descending") : "none";
+    return `
+      <th class="${isNum ? "is-num" : ""}" aria-sort="${ariaSort}">
+        <button type="button" class="th-sort-btn ${active ? "is-sorted" : ""} ${isNum ? "is-num" : ""}" data-sort-col="${colKey}">
+          <span>${label}</span>
+          <span class="sort-chevron" aria-hidden="true">${arrow}</span>
+        </button>
+      </th>
+    `;
   }
 
   function renderScreenerPage() {
@@ -1157,70 +1267,125 @@
     const guidedCount = STOCKS.filter((s) => s.guidance.status !== "none").length;
     const raisedCount = STOCKS.filter((s) => s.guidance.status === "raised").length;
     const benchCount = STOCKS.filter((s) => s.guidance.status === "none").length;
-
-    const quickChips = [
-      { id: "ob_1x", label: "Order book ≥ 1× sales" },
-      { id: "rel_80", label: "Reliability ≥ 80" },
-      { id: "below_med", label: "Below median P/E" },
-      { id: "peg_15", label: "3Y PEG ≤ 1.5" },
-      { id: "zero_pledge", label: "0% pledge" }
-    ];
+    const activeTags = getActiveFilterTags();
+    const sectors = [...new Set(STOCKS.map((s) => s.sector))];
 
     return `
-      <section class="discover-intro" style="margin-bottom:18px;">
-        <div>
-          <h1 class="page-title">Forward guidance screener</h1>
-          <p class="page-subtitle">Screen forward-guided companies by Momentum, Quality, Value (3Y PEG), Reliability, and Order Book coverage. NSE sync ${escapeHtml(activeSnapshotLabel)}.</p>
+      <div class="screener-toolbar">
+        <div class="screener-tabs" role="tablist" aria-label="Screener views">
+          <button type="button" class="tab-btn ${state.screenerTab === "guided" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "guided"}" data-screener-tab="guided">Guided (${guidedCount})</button>
+          <button type="button" class="tab-btn ${state.screenerTab === "raised" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "raised"}" data-screener-tab="raised">Raised (${raisedCount})</button>
+          <button type="button" class="tab-btn ${state.screenerTab === "track" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "track"}" data-screener-tab="track">Track record</button>
+          <button type="button" class="tab-btn ${state.screenerTab === "benchmarks" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "benchmarks"}" data-screener-tab="benchmarks">Benchmarks (${benchCount})</button>
+          <button type="button" class="tab-btn ${state.screenerTab === "all" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "all"}" data-screener-tab="all">All (${STOCKS.length})</button>
         </div>
-      </section>
 
-      <div class="screener-tabs" role="tablist" aria-label="Screener views">
-        <button type="button" class="tab-btn ${state.screenerTab === "guided" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "guided"}" data-screener-tab="guided">Guided stocks (${guidedCount})</button>
-        <button type="button" class="tab-btn ${state.screenerTab === "raised" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "raised"}" data-screener-tab="raised">Guidance raised (${raisedCount})</button>
-        <button type="button" class="tab-btn ${state.screenerTab === "track" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "track"}" data-screener-tab="track">Projected vs delivered</button>
-        <button type="button" class="tab-btn ${state.screenerTab === "benchmarks" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "benchmarks"}" data-screener-tab="benchmarks">Benchmarks · No guide (${benchCount})</button>
-        <button type="button" class="tab-btn ${state.screenerTab === "all" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "all"}" data-screener-tab="all">All (${STOCKS.length})</button>
+        ${!isTrack ? `
+          <div class="screener-toolbar-right">
+            <button
+              type="button"
+              id="toggle-filters-btn"
+              class="btn ${state.filtersOpen || activeTags.length > 0 ? "btn-primary" : "btn-secondary"} btn-sm"
+              aria-expanded="${state.filtersOpen}"
+              aria-controls="screener-filter-panel"
+            >${ICON_FILTER} Filters${activeTags.length > 0 ? ` <span class="filter-count-pill">${activeTags.length}</span>` : ""}</button>
+          </div>
+        ` : ""}
       </div>
 
-      ${!isTrack ? `
-        <div class="filter-bar">
-          <div class="filter-field">
-            <label for="sort-select">Sort by</label>
-            <select id="sort-select" class="filter-select">
-              <option value="guidance_desc" ${state.screenerSort === "guidance_desc" ? "selected" : ""}>Highest guided growth</option>
-              <option value="value_desc" ${state.screenerSort === "value_desc" ? "selected" : ""}>Best Value Score (lowest 3Y PEG)</option>
-              <option value="momentum_desc" ${state.screenerSort === "momentum_desc" ? "selected" : ""}>Highest Momentum Score</option>
-              <option value="quality_desc" ${state.screenerSort === "quality_desc" ? "selected" : ""}>Highest Quality Score</option>
-              <option value="reliability_desc" ${state.screenerSort === "reliability_desc" ? "selected" : ""}>Highest Reliability Score</option>
-              <option value="orderbook_desc" ${state.screenerSort === "orderbook_desc" ? "selected" : ""}>Biggest Order Book (× sales)</option>
-              <option value="discount_median" ${state.screenerSort === "discount_median" ? "selected" : ""}>Biggest discount to median P/E</option>
-              <option value="pe_asc" ${state.screenerSort === "pe_asc" ? "selected" : ""}>Lowest trailing P/E</option>
-            </select>
-          </div>
-          <div class="filter-field">
-            <label for="min-growth-input">Min. guide %</label>
-            <input id="min-growth-input" type="number" class="filter-input" placeholder="Any" value="${escapeHtml(state.minGrowth)}">
-          </div>
-          <div class="filter-field">
-            <label for="max-pe-input">Max. P/E</label>
-            <input id="max-pe-input" type="number" class="filter-input" placeholder="Any" value="${escapeHtml(state.maxPe)}">
-          </div>
-          <button type="button" id="reset-filters-btn" class="btn btn-ghost btn-sm">Reset</button>
+      ${!isTrack && state.filtersOpen ? `
+        <section id="screener-filter-panel" class="filter-panel" aria-label="Screener filters">
+          <div class="filter-grid">
+            <div class="filter-group">
+              <label class="filter-group-label" for="min-growth-input">Min. revenue guidance (%)</label>
+              <div class="filter-control-row">
+                <input id="min-growth-input" type="number" class="filter-input" placeholder="Any" value="${escapeHtml(state.minGrowth)}">
+                <div class="filter-presets">
+                  ${[25, 40, 60].map((v) => `<button type="button" class="fp-chip ${String(state.minGrowth) === String(v) ? "is-active" : ""}" data-preset-field="minGrowth" data-preset-val="${v}">${v}%+</button>`).join("")}
+                </div>
+              </div>
+            </div>
 
-          <div class="quick-chips-row" role="group" aria-label="Quick screener filters">
-            ${quickChips.map((qc) => `
-              <button type="button" class="chip ${state.quickFilter === qc.id ? "is-active" : ""}" data-quick-filter="${qc.id}">${escapeHtml(qc.label)}</button>
-            `).join("")}
+            <div class="filter-group">
+              <label class="filter-group-label" for="max-pe-input">Max. trailing P/E</label>
+              <div class="filter-control-row">
+                <input id="max-pe-input" type="number" class="filter-input" placeholder="Any" value="${escapeHtml(state.maxPe)}">
+                <div class="filter-presets">
+                  ${[40, 70, 100].map((v) => `<button type="button" class="fp-chip ${String(state.maxPe) === String(v) ? "is-active" : ""}" data-preset-field="maxPe" data-preset-val="${v}">≤${v}×</button>`).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-group-label" for="max-peg-input">Max. 3Y PEG</label>
+              <div class="filter-control-row">
+                <input id="max-peg-input" type="number" step="0.1" class="filter-input" placeholder="Any" value="${escapeHtml(state.maxPeg)}">
+                <div class="filter-presets">
+                  ${[1.2, 1.5, 2.0].map((v) => `<button type="button" class="fp-chip ${String(state.maxPeg) === String(v) ? "is-active" : ""}" data-preset-field="maxPeg" data-preset-val="${v}">≤${v}</button>`).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <span class="filter-group-label">Min. order book (× TTM sales)</span>
+              <div class="filter-presets">
+                ${[["", "Any"], ["1", "≥1×"], ["1.5", "≥1.5×"], ["2.5", "≥2.5×"]].map(([v, lbl]) => `
+                  <button type="button" class="fp-chip ${String(state.minOrderBook) === v ? "is-active" : ""}" data-preset-field="minOrderBook" data-preset-val="${v}">${lbl}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <span class="filter-group-label">Min. reliability score</span>
+              <div class="filter-presets">
+                ${[["", "Any"], ["70", "≥70"], ["80", "≥80"]].map(([v, lbl]) => `
+                  <button type="button" class="fp-chip ${String(state.minReliability) === v ? "is-active" : ""}" data-preset-field="minReliability" data-preset-val="${v}">${lbl}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-group-label" for="sector-filter-select">Sector</label>
+              <select id="sector-filter-select" class="filter-select" style="width:100%;">
+                <option value="">All sectors</option>
+                ${sectors.map((sec) => `<option value="${escapeHtml(sec)}" ${state.sectorFilter === sec ? "selected" : ""}>${escapeHtml(sec)}</option>`).join("")}
+              </select>
+            </div>
           </div>
+
+          <div class="filter-panel-foot">
+            <div class="filter-toggles-row">
+              <button type="button" class="chip ${state.onlyBelowMed ? "is-active" : ""}" data-bool-filter="onlyBelowMed">Below median P/E</button>
+              <button type="button" class="chip ${state.onlyZeroPledge ? "is-active" : ""}" data-bool-filter="onlyZeroPledge">0% promoter pledge</button>
+              <button type="button" class="chip ${state.onlyLowDebt ? "is-active" : ""}" data-bool-filter="onlyLowDebt">Low debt (D/E ≤ 0.2)</button>
+            </div>
+            <div class="filter-foot-actions">
+              <span class="mono" style="font-size:12px;color:var(--ink-muted);">${items.length} matches</span>
+              <button type="button" id="reset-filters-btn" class="btn btn-ghost btn-sm">Clear all</button>
+              <button type="button" id="close-filters-btn" class="btn btn-primary btn-sm">Done</button>
+            </div>
+          </div>
+        </section>
+      ` : ""}
+
+      ${!isTrack && !state.filtersOpen && activeTags.length > 0 ? `
+        <div class="active-filter-bar" aria-label="Active filters">
+          ${activeTags.map((t) => `
+            <button type="button" class="active-filter-tag" data-remove-filter="${t.key}">
+              <span>${escapeHtml(t.label)}</span>
+              <span aria-hidden="true">×</span>
+            </button>
+          `).join("")}
+          <button type="button" id="inline-clear-filters" class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11.5px;">Clear all</button>
         </div>
+      ` : ""}
 
-        <p class="section-note" style="margin-bottom:10px;">Showing ${items.length} of ${STOCKS.length} stocks · Scores refresh daily from NSE closes &amp; 3Y guided CAGR.</p>
-
+      ${!isTrack ? `
         ${items.length === 0 ? `
           <div class="empty-state">
             <h2>No stocks match those filters</h2>
-            <p>Relax a threshold or clear the quick filter pill to see more companies.</p>
-            <button type="button" class="btn btn-primary" id="empty-reset-btn">Reset filters</button>
+            <p>Relax a threshold to see more companies.</p>
+            <button type="button" class="btn btn-primary" id="empty-reset-btn">Clear filters</button>
           </div>
         ` : `
           <div class="table-card screener-desktop-table">
@@ -1228,13 +1393,15 @@
               <table class="screener-table">
                 <thead>
                   <tr>
-                    <th>Company</th>
-                    <th>FY27 guide</th>
-                    <th>Order book</th>
-                    <th>Scores (M · Q · V)</th>
-                    <th class="is-num">Reliability</th>
-                    <th class="is-num">Trailing P/E</th>
-                    <th class="is-num">3Y PEG</th>
+                    ${renderSortTh("name", "Company", false)}
+                    ${renderSortTh("guidance", "Revenue guidance", true)}
+                    ${renderSortTh("orderbook", "Order book", false)}
+                    <th>Scores</th>
+                    ${renderSortTh("reliability", "Reliability", true)}
+                    ${renderSortTh("pe", "Trailing P/E", true)}
+                    ${renderSortTh("median_pe", "Median P/E", true)}
+                    ${renderSortTh("peg", "3Y PEG", true)}
+                    <th>Details</th>
                     <th class="is-num">Action</th>
                   </tr>
                 </thead>
@@ -1246,9 +1413,10 @@
                         ? "pill-maintained"
                         : "pill-none";
                     const peCls = m.peVsMedianPct < 0 ? "pe-below" : "pe-above";
-                    const peTxt = m.peVsMedianPct < 0
-                      ? `${Math.abs(m.peVsMedianPct).toFixed(0)}% below med`
-                      : `+${m.peVsMedianPct.toFixed(0)}% vs med`;
+                    const peSpan = getPeSpanShort(stock.peHistory);
+                    const peDiffTxt = m.peVsMedianPct < 0
+                      ? `${Math.abs(m.peVsMedianPct).toFixed(0)}% below median`
+                      : `${m.peVsMedianPct.toFixed(0)}% above median`;
                     const rel = stock.guidanceHistory.reliabilityScore;
                     const relCls = rel >= 80 ? "pill-raised" : rel >= 60 ? "pill-maintained" : "pill-warn";
                     return `
@@ -1258,11 +1426,10 @@
                             <a class="table-company-link" href="#stock/${stock.slug}">${escapeHtml(stock.name)}</a>
                             <span class="pill ${pillClass}">${escapeHtml(stock.guidance.statusLabel)}</span>
                           </div>
-                          <span class="table-company-sub">${escapeHtml(stock.ticker)} · ${escapeHtml(stock.sector)}</span>
+                          <span class="table-company-sub">${escapeHtml(stock.ticker)}</span>
                         </td>
-                        <td>
-                          <strong class="mono">${escapeHtml(stock.guidance.revenueDisplay)}</strong>
-                          <span class="table-company-sub" style="display:block;">${escapeHtml(stock.guidance.revenueNote)}</span>
+                        <td class="is-num">
+                          <strong class="mono rev-guide-num">${escapeHtml(formatGuidanceMidpoint(stock))}</strong>
                         </td>
                         <td>
                           ${renderOrderBookCell(stock, m)}
@@ -1279,11 +1446,16 @@
                         </td>
                         <td class="is-num">
                           <strong>${m.trailingPe.toFixed(1)}×</strong>
-                          <span class="pe-context-sub ${peCls}">${peTxt}</span>
+                        </td>
+                        <td class="is-num">
+                          <span class="mono"><strong>${stock.peHistory.median.toFixed(1)}×</strong> <span class="pe-span-tag">(${escapeHtml(peSpan)})</span></span>
+                          <span class="pe-context-sub ${peCls}">${peDiffTxt}</span>
                         </td>
                         <td class="is-num">
                           <strong>${scores.peg.toFixed(2)}×</strong>
-                          <span class="table-company-sub" style="display:block;">${scores.rev3yCagr.toFixed(0)}% CAGR</span>
+                        </td>
+                        <td class="details-col">
+                          ${escapeHtml(getGuidanceDetails(stock))}
                         </td>
                         <td class="is-num">
                           <a class="btn btn-secondary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
@@ -1304,37 +1476,38 @@
                   ? "pill-maintained"
                   : "pill-none";
               const peCls = m.peVsMedianPct < 0 ? "pe-below" : "pe-above";
+              const peSpan = getPeSpanShort(stock.peHistory);
               const obTxt = stock.orderBook && stock.orderBook.hasOrderBook && m.orderBookCoverage !== null
-                ? `${m.orderBookCoverage.toFixed(1)}× sales`
+                ? `${m.orderBookCoverage.toFixed(1)}× TTM sales`
                 : (stock.orderBook ? stock.orderBook.modelLabel : "—");
               return `
                 <article class="screener-m-card">
                   <div class="screener-m-top">
                     <div>
                       <a class="table-company-link" href="#stock/${stock.slug}">${escapeHtml(stock.name)}</a>
-                      <span class="table-company-sub">${escapeHtml(stock.ticker)} · ${escapeHtml(stock.sector)}</span>
+                      <span class="table-company-sub">${escapeHtml(stock.ticker)}</span>
                     </div>
                     <span class="pill ${pillClass}">${escapeHtml(stock.guidance.statusLabel)}</span>
                   </div>
                   <div class="screener-m-metrics">
                     <div>
-                      <span class="cell-stat-label">FY27 guide</span>
-                      <span class="cell-stat-val">${escapeHtml(stock.guidance.revenueDisplay)}</span>
+                      <span class="cell-stat-label">Rev. guidance</span>
+                      <span class="cell-stat-val">${escapeHtml(formatGuidanceMidpoint(stock))}</span>
                     </div>
                     <div>
                       <span class="cell-stat-label">Order book</span>
                       <span class="cell-stat-val">${escapeHtml(obTxt)}</span>
                     </div>
                     <div>
-                      <span class="cell-stat-label">P/E · 3Y PEG</span>
-                      <span class="cell-stat-val ${peCls}">${m.trailingPe.toFixed(0)}× · ${scores.peg.toFixed(1)}</span>
+                      <span class="cell-stat-label">P/E vs ${escapeHtml(peSpan)} med</span>
+                      <span class="cell-stat-val ${peCls}">${m.trailingPe.toFixed(0)}× / ${stock.peHistory.median.toFixed(0)}×</span>
                     </div>
                   </div>
                   <div class="mini-scores-strip">
                     ${renderMiniScorePill("M", scores.momentum)}
                     ${renderMiniScorePill("Q", scores.quality)}
                     ${renderMiniScorePill("V", scores.value)}
-                    <span class="mscore-rel">Rel ${stock.guidanceHistory.reliabilityScore}</span>
+                    <span class="mscore-rel">PEG ${scores.peg.toFixed(2)}× · Rel ${stock.guidanceHistory.reliabilityScore}</span>
                   </div>
                   <div class="cell-actions">
                     <a class="btn btn-primary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
@@ -1351,7 +1524,6 @@
 
   function renderTrackRecordTable() {
     return `
-      <p class="section-note" style="margin-bottom:12px;">Audit management promises against FY26 delivery, H1 FY27 execution progress, and order-book visibility.</p>
       <div class="table-card screener-desktop-table">
         <div class="table-scroll">
           <table class="screener-table">
@@ -1362,7 +1534,7 @@
                 <th>FY26 delivered</th>
                 <th>Reliability</th>
                 <th>Order book</th>
-                <th>FY27 H1 progress vs guidance</th>
+                <th>FY27 H1 progress</th>
                 <th class="is-num">Source</th>
               </tr>
             </thead>
@@ -1389,14 +1561,14 @@
                       ${pct !== null ? `
                         <div class="progress-wrap">
                           <strong class="mono">₹${formatInr(tr.h1ActualCr)} Cr</strong>
-                          <span class="table-company-sub"> of ${escapeHtml(tr.fy27TargetLabel)}</span>
+                          <span class="table-company-sub"> / ${escapeHtml(tr.fy27TargetLabel)}</span>
                           <div class="progress-track" aria-hidden="true">
                             <div class="progress-fill ${pct >= 50 ? "is-ahead" : ""}" style="width:${pct}%"></div>
                           </div>
-                          <span class="progress-caption">${pct.toFixed(1)}% reached in H1 FY27</span>
+                          <span class="progress-caption">${pct.toFixed(1)}% in H1</span>
                         </div>
                       ` : `
-                        <strong class="mono">₹${formatInr(tr.h1ActualCr)} Cr in H1</strong>
+                        <strong class="mono">₹${formatInr(tr.h1ActualCr)} Cr</strong>
                         <span class="table-company-sub" style="display:block;">${escapeHtml(tr.fy27TargetLabel)}</span>
                       `}
                     </td>
@@ -1439,7 +1611,7 @@
               </div>
               ${pct !== null ? `
                 <div>
-                  <div style="font-size:12px;font-weight:600;" class="mono">H1 FY27: ₹${formatInr(tr.h1ActualCr)} Cr of ${escapeHtml(tr.fy27TargetLabel)} (${pct.toFixed(1)}%)</div>
+                  <div style="font-size:12px;font-weight:600;" class="mono">H1 FY27: ₹${formatInr(tr.h1ActualCr)} Cr / ${escapeHtml(tr.fy27TargetLabel)} (${pct.toFixed(1)}%)</div>
                   <div class="progress-track"><div class="progress-fill ${pct >= 50 ? "is-ahead" : ""}" style="width:${pct}%"></div></div>
                 </div>
               ` : `<div style="font-size:12px;color:var(--ink-secondary);">${escapeHtml(tr.h1Note)}</div>`}
@@ -1461,44 +1633,86 @@
       });
     });
 
-    document.querySelectorAll("[data-quick-filter]").forEach((btn) => {
+    const toggleFiltersBtn = document.getElementById("toggle-filters-btn");
+    if (toggleFiltersBtn) {
+      toggleFiltersBtn.addEventListener("click", () => {
+        state.filtersOpen = !state.filtersOpen;
+        render();
+      });
+    }
+    const closeFiltersBtn = document.getElementById("close-filters-btn");
+    if (closeFiltersBtn) {
+      closeFiltersBtn.addEventListener("click", () => {
+        state.filtersOpen = false;
+        render();
+      });
+    }
+
+    document.querySelectorAll("[data-sort-col]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const qid = btn.dataset.quickFilter;
-        state.quickFilter = state.quickFilter === qid ? "" : qid;
+        const col = btn.dataset.sortCol;
+        if (state.screenerSortCol === col) {
+          state.screenerSortDir = state.screenerSortDir === "asc" ? "desc" : "asc";
+        } else {
+          state.screenerSortCol = col;
+          // Sensible defaults: A-Z for name, low-to-high for PE / Median discount / PEG, high-to-low for growth/OB/reliability
+          state.screenerSortDir = ["name", "pe", "median_pe", "peg"].includes(col) ? "asc" : "desc";
+        }
         render();
       });
     });
 
-    const sortSel = document.getElementById("sort-select");
-    if (sortSel) {
-      sortSel.addEventListener("change", () => { state.screenerSort = sortSel.value; render(); });
-    }
-
-    const minG = document.getElementById("min-growth-input");
-    if (minG) {
-      minG.addEventListener("input", () => {
-        state.minGrowth = minG.value; render();
-        const el = document.getElementById("min-growth-input");
-        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    document.querySelectorAll("[data-preset-field]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const field = btn.dataset.presetField;
+        const val = btn.dataset.presetVal;
+        state[field] = String(state[field]) === val ? "" : val;
+        render();
       });
-    }
+    });
 
-    const maxP = document.getElementById("max-pe-input");
-    if (maxP) {
-      maxP.addEventListener("input", () => {
-        state.maxPe = maxP.value; render();
-        const el = document.getElementById("max-pe-input");
-        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    document.querySelectorAll("[data-bool-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.boolFilter;
+        state[key] = !state[key];
+        render();
       });
-    }
+    });
 
-    const resetAction = () => {
-      state.minGrowth = ""; state.maxPe = ""; state.quickFilter = ""; state.screenerSort = "guidance_desc"; render();
+    document.querySelectorAll("[data-remove-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        clearSingleFilter(btn.dataset.removeFilter);
+        render();
+      });
+    });
+
+    const bindNumInput = (id, stateKey) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", () => {
+        state[stateKey] = el.value;
+        render();
+        const ref = document.getElementById(id);
+        if (ref) { ref.focus(); ref.setSelectionRange(ref.value.length, ref.value.length); }
+      });
     };
-    const r1 = document.getElementById("reset-filters-btn");
-    const r2 = document.getElementById("empty-reset-btn");
-    if (r1) r1.addEventListener("click", resetAction);
-    if (r2) r2.addEventListener("click", resetAction);
+    bindNumInput("min-growth-input", "minGrowth");
+    bindNumInput("max-pe-input", "maxPe");
+    bindNumInput("max-peg-input", "maxPeg");
+
+    const secSel = document.getElementById("sector-filter-select");
+    if (secSel) {
+      secSel.addEventListener("change", () => {
+        state.sectorFilter = secSel.value;
+        render();
+      });
+    }
+
+    const resetAction = () => { resetAllFilters(); render(); };
+    ["reset-filters-btn", "empty-reset-btn", "inline-clear-filters"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", resetAction);
+    });
   }
 
   // ---------- 3. SAVED VIEW ----------
@@ -1668,7 +1882,7 @@
           <div class="quote-top-row">
             <div>
               <span class="quote-val">₹${formatInr(stock.price, 2)}</span>
-              <span class="quote-label">${escapeHtml(activeSnapshotLabel)} · MCap ₹${formatInr(stock.marketCapCr)} Cr</span>
+              <span class="quote-label">MCap ₹${formatInr(stock.marketCapCr)} Cr</span>
             </div>
             <div style="text-align:right;">
               <span class="quote-val">${m.trailingPe.toFixed(1)}×</span>
@@ -1682,27 +1896,26 @@
       <!-- 2. Guided Growth, Order Book & Industry Benchmark Visual Strip -->
       <section class="guidance-strip" aria-label="Guidance, order book, and industry benchmarks">
         <div class="guide-tile">
-          <span class="guide-tile-label">${stock.guidance.status === "none" ? "FY27 guidance" : "FY27 guided growth"}</span>
-          <span class="guide-tile-val ${stock.guidance.status !== "none" ? "cagr-up" : ""}">${escapeHtml(stock.guidance.status === "none" ? "No guide" : stock.guidance.revenueDisplay)}</span>
-          <span class="guide-tile-sub">${escapeHtml(stock.guidance.revenueNote)}</span>
+          <span class="guide-tile-label">Revenue guidance</span>
+          <span class="guide-tile-val ${stock.guidance.status !== "none" ? "cagr-up" : ""}">${escapeHtml(stock.guidance.status === "none" ? "No guide" : formatGuidanceMidpoint(stock))}</span>
+          <span class="guide-tile-sub">${escapeHtml(getGuidanceDetails(stock))}</span>
         </div>
         <div class="guide-tile">
           <span class="guide-tile-label">Order book</span>
           ${stock.orderBook && stock.orderBook.hasOrderBook ? `
             <span class="guide-tile-val">₹${formatInr(stock.orderBook.amountCr)} Cr</span>
-            <span class="guide-tile-sub ${m.orderBookCoverage >= 1.5 ? "cagr-up" : ""}" style="font-weight:600;">${m.orderBookCoverage ? m.orderBookCoverage.toFixed(2) + "× TTM sales" : ""}${stock.orderBook.inflowNote ? " · " + escapeHtml(stock.orderBook.inflowNote) : ""}</span>
+            <span class="guide-tile-sub ${m.orderBookCoverage >= 1.5 ? "cagr-up" : ""}" style="font-weight:600;">${m.orderBookCoverage ? m.orderBookCoverage.toFixed(2) + "× TTM sales" : ""}</span>
           ` : `
             <span class="guide-tile-val" style="font-size:16px;">${escapeHtml((stock.orderBook && stock.orderBook.modelLabel) || "Short-cycle")}</span>
-            <span class="guide-tile-sub">${escapeHtml((stock.orderBook && stock.orderBook.inflowNote) || "Non-backlog revenue model")}</span>
           `}
         </div>
         <div class="guide-tile">
           <span class="guide-tile-label">3Y forecast CAGR</span>
           <span class="guide-tile-val">${scores.rev3yCagr.toFixed(1)}%</span>
-          <span class="guide-tile-sub">FY26–FY29E · PAT ${scores.pat3yCagr.toFixed(1)}% CAGR</span>
+          <span class="guide-tile-sub">PAT ${scores.pat3yCagr.toFixed(1)}% CAGR</span>
         </div>
         <div class="guide-tile">
-          <span class="guide-tile-label">Industry growth CAGR</span>
+          <span class="guide-tile-label">Industry growth</span>
           <span class="guide-tile-val">${escapeHtml(ind.industryGrowthCagr)}</span>
           <span class="guide-tile-sub">${escapeHtml(ind.name)}</span>
         </div>
@@ -1727,7 +1940,7 @@
           <div class="scores-bar" aria-label="Momentum, Quality, and Value scores out of 100">
             ${renderScoreRing("Momentum", scores.momentum, `Avg ROC ${scores.avgRoc >= 0 ? "+" : ""}${scores.avgRoc}%`)}
             ${renderScoreRing("Quality", scores.quality, `ROCE ${f.rocePct}% · D/E ${f.debtToEquity}`)}
-            ${renderScoreRing("Value (PEG)", scores.value, `PEG ${scores.peg} · ${scores.rev3yCagr}% CAGR`)}
+            ${renderScoreRing("Value (PEG)", scores.value, `3Y PEG ${scores.peg}×`)}
           </div>
           ${showFormula ? `
             <div class="score-formula-bar">
@@ -1794,9 +2007,9 @@
       <!-- 5. Profit & Loss + Interactive Forecast Studio -->
       <section id="pl-section" class="panel-card" aria-label="Profit and loss statement and forecast">
         <div class="pl-header">
-          <div>
+          <div style="display:flex;align-items:baseline;gap:10px;">
             <h2 class="pl-title">Profit &amp; loss</h2>
-            <p class="pl-sub">${escapeHtml(stock.pl.note)}</p>
+            <span class="mono" style="font-size:12px;color:var(--ink-muted);">₹ Cr</span>
           </div>
           <div class="pl-header-actions">
             <a class="pl-source-link ext-link" href="${escapeHtml(stock.sources.resultsUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(stock.sources.resultsLabel)} ${ICON_EXT}</a>
@@ -1859,17 +2072,15 @@
           </div>
           <div id="trajectory-chart-slot">${renderRevenueCurveSvg(stock, fc, "pl-" + stock.slug)}</div>
         </div>
-        <div class="return-summary-grid" aria-label="Live implied price and forecast price CAGR">
+        <div class="return-summary-grid" aria-label="Live forecast price and forecast price CAGR">
           ${fc.map((col, idx) => {
             const c = formatCagrDisplay(col.priceCagr);
             const cls = col.priceCagr === null ? "" : col.priceCagr >= 0 ? "cagr-up" : "cagr-down";
-            const deltaPct = stock.price > 0 ? ((col.impliedPrice - stock.price) / stock.price) * 100 : 0;
             return `
               <div class="return-tile">
-                <span class="return-tile-yr">${col.year}</span>
+                <span class="return-tile-yr">${col.year} forecast</span>
                 <span class="return-tile-price" data-kpi-price="${idx}">₹${formatInr(col.impliedPrice, 0)}</span>
                 <span class="return-tile-cagr ${cls}" data-kpi-cagr="${idx}" ${c.title ? `title="${escapeHtml(c.title)}"` : ""}>${c.text} CAGR</span>
-                <span class="return-tile-sub" data-kpi-delta="${idx}">${deltaPct >= 0 ? "+" : ""}${Math.round(deltaPct)}% vs spot</span>
               </div>
             `;
           }).join("")}
@@ -1928,7 +2139,7 @@
       </div>
     ` : "";
 
-    const peSpanShort = stock.peHistory.isFullFiveYear ? "5Y" : "Hist.";
+    const peSpanShort = getPeSpanShort(stock.peHistory);
     const colCount = isForecastOpen ? 7 : 5;
     const sliderMin = Math.max(5, Math.floor(Math.min(stock.peHistory.low, m.trailingPe) * 0.8));
     const sliderMax = Math.ceil(Math.max(stock.peHistory.high, m.trailingPe) * 1.05);
@@ -1970,10 +2181,7 @@
           </thead>
           <tbody>
             <tr class="row-strong">
-              <td>
-                Revenue
-                ${isForecastOpen ? `<span class="metric-sub">Editable growth % below</span>` : ""}
-              </td>
+              <td>Revenue</td>
               <td class="col-fy26">${formatInr(fy.revenue)}</td>
               <td class="col-h1">${formatInr(h1Old.revenue)}</td>
               <td class="col-h1">${formatInr(h1New.revenue)}</td>
@@ -2004,10 +2212,7 @@
             </tr>
 
             <tr>
-              <td>
-                EBITDA margin
-                ${isForecastOpen && model.marginMode === "net" ? `<span class="metric-sub">Recalculated from net margin</span>` : ""}
-              </td>
+              <td>EBITDA margin</td>
               <td class="col-fy26">${fyEbitdaM.toFixed(2)}%</td>
               <td class="col-h1">${h1OldEbitdaM.toFixed(2)}%</td>
               <td class="col-h1">${h1NewEbitdaM.toFixed(2)}%</td>
@@ -2026,10 +2231,7 @@
             </tr>
 
             <tr class="row-strong">
-              <td>
-                EBITDA
-                <span class="metric-sub">TTM ₹${formatInr(m.ttmEbitda)} Cr</span>
-              </td>
+              <td>EBITDA</td>
               <td class="col-fy26">${formatInr(fy.ebitda)}</td>
               <td class="col-h1">${formatInr(h1Old.ebitda)}</td>
               <td class="col-h1">${formatInr(h1New.ebitda)}</td>
@@ -2117,10 +2319,7 @@
             </tr>
 
             <tr>
-              <td>
-                Net profit margin
-                ${isForecastOpen && model.marginMode === "ebitda" ? `<span class="metric-sub">Recalculated from EBITDA</span>` : ""}
-              </td>
+              <td>Net profit margin</td>
               <td class="col-fy26">${fyNetM.toFixed(2)}%</td>
               <td class="col-h1">${h1OldNetM.toFixed(2)}%</td>
               <td class="col-h1">${h1NewNetM.toFixed(2)}%</td>
@@ -2162,10 +2361,7 @@
 
             ${isForecastOpen ? `
               <tr class="row-valuation-sep">
-                <td>
-                  <strong>Exit P/E</strong>
-                  <span class="metric-sub">Trailing: ${m.trailingPe.toFixed(1)}×</span>
-                </td>
+                <td><strong>Exit P/E</strong></td>
                 <td class="col-fy26">${m.trailingPe.toFixed(1)}×</td>
                 <td class="col-h1">—</td>
                 <td class="col-h1">—</td>
@@ -2210,10 +2406,7 @@
               </tr>
 
               <tr class="row-implied">
-                <td>
-                  Implied price (₹)
-                  <span class="metric-sub">Current ₹${formatInr(stock.price, 2)} (${escapeHtml(activeSnapshotLabel)})</span>
-                </td>
+                <td>Forecast price (₹)</td>
                 <td class="col-fy26">${formatInr(stock.price, 0)}</td>
                 <td class="col-h1">—</td>
                 <td class="col-h1">—</td>
@@ -2223,10 +2416,7 @@
               </tr>
 
               <tr class="row-cagr">
-                <td>
-                  Forecast price CAGR
-                  <span class="metric-sub">From ${escapeHtml(formatShortSnapshot(stock.priceDate || activeSnapshotDate))} to Mar end</span>
-                </td>
+                <td>Forecast price CAGR</td>
                 <td class="col-fy26">—</td>
                 <td class="col-h1">—</td>
                 <td class="col-h1">—</td>
@@ -2243,40 +2433,34 @@
 
       ${isForecastOpen ? `
         <div class="scenario-strip">
-          <span class="scenario-label">Quick stress-tests:</span>
+          <span class="scenario-label">Stress-test:</span>
           ${!isUnguided ? `
-            <button type="button" class="scenario-btn" data-scenario="fade-half">Halve growth in FY28–29</button>
-            <button type="button" class="scenario-btn" data-scenario="median-pe">Re-rate to ${peSpanShort} median P/E (${stock.peHistory.median}×)</button>
+            <button type="button" class="scenario-btn" data-scenario="fade-half">Halve growth FY28–29</button>
+            <button type="button" class="scenario-btn" data-scenario="median-pe">${peSpanShort} median P/E (${stock.peHistory.median}×)</button>
             <button type="button" class="scenario-btn" data-scenario="margin-hit">Margin −200 bps</button>
           ` : `
-            <button type="button" class="scenario-btn" data-scenario="median-pe">Re-rate to 5Y median P/E (${stock.peHistory.median}×)</button>
-            <button type="button" class="scenario-btn" data-scenario="rerate-conservative">Slower growth (−2%) + 5Y median P/E</button>
+            <button type="button" class="scenario-btn" data-scenario="median-pe">${peSpanShort} median P/E (${stock.peHistory.median}×)</button>
+            <button type="button" class="scenario-btn" data-scenario="rerate-conservative">Growth −2% + ${peSpanShort} median P/E</button>
             <button type="button" class="scenario-btn" data-scenario="margin-hit">Margin −200 bps</button>
           `}
         </div>
 
         <div class="forecast-footer">
-          <div>
-            <span>Baseline: ${escapeHtml(stock.guidance.guidedMarginNote)}.</span>
-            <a class="ext-link" href="${escapeHtml(stock.guidance.callUrl)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;">${escapeHtml(stock.guidance.callLabel)} ${ICON_EXT}</a>
-          </div>
+          <details class="method-details" style="margin-top:0;">
+            <summary>How this forecast is calculated</summary>
+            <div class="method-body">
+              <p>Historical EBITDA excludes other income and one-offs. Forecast D&amp;A (${(m.daShare * 100).toFixed(2)}% of sales), Finance costs (${(m.finShare * 100).toFixed(2)}%), and Other income (${(m.othShare * 100).toFixed(2)}%) keep their FY26 share of revenue; tax rate stays at ${(m.fy26TaxRate * 100).toFixed(2)}%.</p>
+              <p>EPS uses ${stock.sharesCr} Cr diluted shares${stock.ownerShareRatio < 1 ? ` and ${(stock.ownerShareRatio * 100).toFixed(1)}% owner share of consolidated PAT` : ""}. Forecast price = Forecast EPS × Exit P/E. Forecast price CAGR compounds from ${escapeHtml(activeSnapshotLabel)} to 31 March of each forecast year.</p>
+              <div class="method-links">
+                <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer">Q2 FY27 transcript ${ICON_EXT}</a>
+                <a class="ext-link" href="${escapeHtml(stock.sources.resultsUrl)}" target="_blank" rel="noopener noreferrer">Q2 FY27 results ${ICON_EXT}</a>
+                <a class="ext-link" href="${escapeHtml(stock.sources.annualReportUrl)}" target="_blank" rel="noopener noreferrer">FY26 annual report ${ICON_EXT}</a>
+                <a class="ext-link" href="${escapeHtml(stock.sources.screenerUrl)}" target="_blank" rel="noopener noreferrer">Screener.in ${ICON_EXT}</a>
+              </div>
+            </div>
+          </details>
           <button type="button" id="reset-forecast-btn" class="btn btn-secondary btn-sm">Reset forecast</button>
         </div>
-
-        <details class="method-details">
-          <summary>How this forecast is calculated</summary>
-          <div class="method-body">
-            <p>Historical EBITDA excludes other income and one-offs. Forecast Depreciation &amp; amortisation (${(m.daShare * 100).toFixed(2)}% of sales), Finance costs (${(m.finShare * 100).toFixed(2)}%), and Other income (${(m.othShare * 100).toFixed(2)}%) keep their FY26 share of revenue; One-offs are set to 0.</p>
-            <p>Effective tax rate is held at FY26's ${(m.fy26TaxRate * 100).toFixed(2)}%. Switching between EBITDA margin and Net profit margin solves the P&amp;L algebraically so the other margin updates immediately. EPS uses ${stock.sharesCr} crore diluted shares${stock.ownerShareRatio < 1 ? ` and ${(stock.ownerShareRatio * 100).toFixed(1)}% owner share of consolidated PAT` : ""}.</p>
-            <p>Trailing P/E (${m.trailingPe.toFixed(2)}×) equals the ${escapeHtml(activeSnapshotLabel)} price (₹${formatInr(stock.price, 2)}) divided by trailing EPS (₹${m.ttmEps.toFixed(2)} = FY26 + H1 FY27 − H1 FY26). Implied price = Forecast EPS × Exit P/E. Forecast price CAGR compounds from ${escapeHtml(activeSnapshotLabel)} to 31 March of each forecast year and excludes dividends, taxes, and brokerage.</p>
-            <div class="method-links">
-              <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer">Q2 FY27 transcript ${ICON_EXT}</a>
-              <a class="ext-link" href="${escapeHtml(stock.sources.resultsUrl)}" target="_blank" rel="noopener noreferrer">Q2 FY27 results ${ICON_EXT}</a>
-              <a class="ext-link" href="${escapeHtml(stock.sources.annualReportUrl)}" target="_blank" rel="noopener noreferrer">FY26 annual report ${ICON_EXT}</a>
-              <a class="ext-link" href="${escapeHtml(stock.sources.screenerUrl)}" target="_blank" rel="noopener noreferrer">Screener.in price &amp; P/E history ${ICON_EXT}</a>
-            </div>
-          </div>
-        </details>
       ` : ""}
     `;
   }
@@ -2703,11 +2887,13 @@
       }
       const footerSnap = document.getElementById("footer-snapshot-label");
       if (footerSnap) {
-        footerSnap.textContent = `NSE Q2 FY27 research · Synced ${activeSnapshotLabel} (${data.syncedCount || STOCKS.length}/${STOCKS.length} stocks)`;
+        footerSnap.textContent = `Synced ${activeSnapshotLabel}`;
       }
 
       const activeTag = document.activeElement && document.activeElement.tagName;
       if (changed && !["INPUT", "TEXTAREA", "SELECT"].includes(activeTag)) {
+        const rt = parseRoute();
+        renderTickerTape(rt.view === "stock" ? rt.slug : null, true);
         render();
       }
     } catch {
