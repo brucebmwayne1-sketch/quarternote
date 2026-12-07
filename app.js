@@ -55,7 +55,6 @@
     forecastModelBySlug: {},
     priceRangeBySlug: {}, // '1Y' | '6M' | '3M'
     showDmaBySlug: {},
-    reverseModelBySlug: {},
     showFormulaBySlug: {}
   };
 
@@ -2362,49 +2361,52 @@
     `;
   }
 
-  function renderH2AskRate(stock) {
+  function renderTargetProgress(stock) {
     const tr = stock.trackRecord;
     if (!tr || !tr.fy27TargetMidCr || !tr.h1ActualCr) return "";
     const targetCr = tr.fy27TargetMidCr;
-    const h1Cr = tr.h1ActualCr;
-    const leftCr = Math.max(0, targetCr - h1Cr);
-    const donePct = clamp(roundTo((h1Cr / targetCr) * 100, 1), 0, 100);
-    const h1Qtr = h1Cr / 2;
-    const h2Qtr = leftCr / 2;
-    const jumpPct = h1Qtr > 0 ? Math.round(((h2Qtr - h1Qtr) / h1Qtr) * 100) : 0;
+    const doneCr = tr.h1ActualCr;
+    const leftCr = Math.max(0, targetCr - doneCr);
+    const donePct = clamp(roundTo((doneCr / targetCr) * 100, 0), 0, 100);
+    const leftPct = Math.max(0, 100 - donePct);
 
-    let verdict;
-    if (jumpPct <= 5) {
-      verdict = { label: "Easy glide", cls: "is-easy" };
-    } else if (jumpPct <= 20) {
-      verdict = { label: "Achievable", cls: "is-mid" };
+    // Quarter-aware: works seamlessly for Q1 (1), H1 (2), or 9M (3)
+    const quartersDone = tr.quartersDone || 2;
+    const periodTag = quartersDone === 1 ? "Q1" : quartersDone === 2 ? "H1" : "9M";
+    const expectedPct = quartersDone * 25;
+    const gap = donePct - expectedPct;
+
+    let status, comment;
+    if (gap >= 2) {
+      status = { label: "Ahead of pace", cls: "is-easy" };
+      comment = `Ahead of pace to reach ₹${formatInr(targetCr)} Cr`;
+    } else if (gap >= -4) {
+      status = { label: "On track", cls: "is-easy" };
+      comment = `Right on track to reach ₹${formatInr(targetCr)} Cr`;
+    } else if (gap >= -8) {
+      status = { label: "Slightly behind", cls: "is-mid" };
+      comment = `Needs a slightly stronger finish to hit ₹${formatInr(targetCr)} Cr`;
     } else {
-      verdict = { label: "Steep hill", cls: "is-hard" };
+      status = { label: "Catch-up needed", cls: "is-hard" };
+      comment = `Needs a much stronger ${quartersDone === 2 ? "H2" : "finish"} to hit ₹${formatInr(targetCr)} Cr`;
     }
-    const jumpStr = jumpPct > 0 ? `+${jumpPct}% H2 jump needed` : jumpPct === 0 ? "Flat H2 hits target" : `${jumpPct}% vs H1 pace (ahead)`;
 
     return `
-      <div class="h2-ask-box" aria-label="H2 FY27 execution reality meter">
-        <div class="h2-ask-head">
-          <div class="h2-ask-title-wrap">
-            <span class="h2-ask-title">H2 Ask Rate</span>
-            <span class="h2-verdict-pill ${verdict.cls}">${verdict.label}</span>
+      <div class="target-prog-box" aria-label="FY27 target progress">
+        <div class="tp-top-row">
+          <div class="tp-title-wrap">
+            <span class="tp-title">FY27 target progress</span>
+            <span class="h2-verdict-pill ${status.cls}">${status.label}</span>
           </div>
-          <div class="h2-ask-stats">
-            <span>H1 pace <strong>₹${formatInr(Math.round(h1Qtr))} Cr/qtr</strong></span>
-            <span class="h2-arrow" aria-hidden="true">→</span>
-            <span>H2 need <strong>₹${formatInr(Math.round(h2Qtr))} Cr/qtr</strong></span>
-            <span class="h2-jump ${verdict.cls}">${jumpStr}</span>
-          </div>
+          <span class="tp-figures"><strong>₹${formatInr(Math.round(doneCr))} Cr</strong> / ₹${formatInr(targetCr)} Cr</span>
         </div>
-        <div class="h2-bar-wrap">
-          <div class="h2-bar-track" role="img" aria-label="${donePct}% of FY27 revenue guidance completed in H1">
-            <div class="h2-bar-done ${verdict.cls}" style="width:${donePct}%">
-              <span>H1 done · ${donePct.toFixed(0)}%</span>
-            </div>
-            <div class="h2-bar-midline" title="50% halfway mark"></div>
-            <span class="h2-bar-left-lbl">H2 left · ₹${formatInr(Math.round(leftCr))} Cr</span>
-          </div>
+        <div class="tp-bar-track" role="img" aria-label="${donePct}% done in ${periodTag}, ${leftPct}% remaining">
+          <div class="tp-bar-fill ${status.cls}" style="width:${donePct}%"></div>
+          <div class="tp-bar-tick" style="left:${expectedPct}%" title="${expectedPct}% expected after ${periodTag}"></div>
+        </div>
+        <div class="tp-foot-row">
+          <span class="tp-split"><strong>${donePct}% done</strong> (${periodTag}) · <strong>${leftPct}% left</strong> (₹${formatInr(Math.round(leftCr))} Cr)</span>
+          <span class="tp-comment">${comment}</span>
         </div>
       </div>
     `;
@@ -2466,7 +2468,7 @@
             </tbody>
           </table>
         </div>
-        ${renderH2AskRate(stock)}
+        ${renderTargetProgress(stock)}
       </section>
     `;
   }
@@ -2546,19 +2548,13 @@
     const sk = stock.concallIndex && stock.concallIndex.skepticism;
     if (!sk || !Array.isArray(sk.items) || sk.items.length === 0) return "";
     const lvlCls = sk.score <= 4 ? "is-low" : sk.score <= 6 ? "is-mid" : "is-high";
-    const cg = stock.concallIndex.congrats ?? 0;
 
     return `
       <section id="skepticism-section" class="panel-card skeptic-card" aria-label="Skepticism from the concall">
         <div class="skeptic-head">
           <div class="skeptic-head-left">
             <h2 class="section-title" style="font-size:18px;">Skepticism from the concall</h2>
-            <span class="skeptic-level-pill ${lvlCls}">${escapeHtml(sk.level)} skepticism · ${sk.score}/10</span>
-          </div>
-          <div class="skeptic-signal-bar" title="Analyst cheers (Congrats Index) versus pushback intensity (Skepticism score)">
-            <span class="sig-cheers">Cheers: <strong>${cg}</strong></span>
-            <span class="sig-sep" aria-hidden="true">vs</span>
-            <span class="sig-push ${lvlCls}">Pushback: <strong>${sk.score}/10</strong></span>
+            <span class="skeptic-level-pill ${lvlCls}" title="Analyst pushback intensity on the latest earnings call (out of 10)">Pushback ${sk.score}</span>
           </div>
         </div>
 
@@ -2572,8 +2568,16 @@
                   <span class="skeptic-topic">${escapeHtml(it.topic)}</span>
                   <span class="skeptic-verdict ${stCls}">${stIcon} ${escapeHtml(it.verdict)}</span>
                 </div>
-                <p class="skeptic-q">${escapeHtml(it.pushback)}</p>
-                <p class="skeptic-a"><span>Mgmt:</span> ${escapeHtml(it.defence)}</p>
+                <div class="skeptic-qa">
+                  <div class="skeptic-row is-q">
+                    <span class="qa-badge is-q">Doubt</span>
+                    <p class="skeptic-q">${escapeHtml(it.pushback)}</p>
+                  </div>
+                  <div class="skeptic-row is-a">
+                    <span class="qa-badge is-a">Reply</span>
+                    <p class="skeptic-a">${escapeHtml(it.defence)}</p>
+                  </div>
+                </div>
               </article>
             `;
           }).join("")}
@@ -2791,8 +2795,6 @@
         <div id="pl-dynamic-region">
           ${renderPlAndForecastRegion(stock, isForecastOpen)}
         </div>
-
-        ${renderWhatsPricedInBox(stock)}
       </section>
 
       <!-- 6. Latest Earnings Call Takeaways (Positive / Negative / Neutral) -->
@@ -3435,7 +3437,6 @@
   function bindStockEvents(stock) {
     bindSaveButtons();
     bindPriceChartEvents(stock);
-    bindWhatsPricedInEvents(stock);
     const toggleBtn = document.getElementById("toggle-forecast-btn");
     if (toggleBtn) {
       toggleBtn.addEventListener("click", () => {

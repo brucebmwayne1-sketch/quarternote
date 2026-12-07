@@ -1,13 +1,13 @@
 {
   "spreadsheetId": "1o8aiQ06tNVIy8j96gUYL4yLTZ4SJiitDrvQYkTPqmTs",
   "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1o8aiQ06tNVIy8j96gUYL4yLTZ4SJiitDrvQYkTPqmTs/edit",
-  "syncedAt": "2026-12-07T22:24:20+05:30",
-  "syncedLabel": "7 Dec 2026, 10:24 PM IST",
+  "syncedAt": "2026-12-07T22:34:51+05:30",
+  "syncedLabel": "7 Dec 2026, 10:34 PM IST",
   "items": [
     {
       "id": "QN-01",
       "row": 2,
-      "title": "H2 Ask Rate (Execution Reality Meter)",
+      "title": "FY27 Target Progress Bar (Quarter-Aware)",
       "status": "Shipped",
       "category": "Standout Feature",
       "impact": 5,
@@ -36,7 +36,7 @@
       "id": "QN-02",
       "row": 4,
       "title": "What's Priced In? (Reverse Forecast Bar)",
-      "status": "Shipped",
+      "status": "Parked",
       "category": "Forecast Engine",
       "impact": 5,
       "effort": 2,
@@ -44,7 +44,7 @@
       "cost": "₹0/mo",
       "where": "P&L Forecast",
       "summary": "Inverts our P&L model to show the exact annual revenue growth already priced into today's stock price for a 15% 3Y return at median P/E vs management guidance.",
-      "notes": "Add 1-line reverse-DCF comparison bar inside Forecast panel."
+      "notes": "Shelved for now — Forecast table already covers return expectations more intuitively."
     },
     {
       "id": "QN-03",

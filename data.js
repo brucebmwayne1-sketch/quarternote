@@ -1588,7 +1588,7 @@ const STOCKS = [
         score: 5,
         level: "Moderate",
         items: [
-          { topic: "H2 Ask Rate", pushback: "61% of ₹1,250 Cr target sits in H2 — any slippage risk?", defence: "Q2 already surged to ₹345 Cr; dispatch pipeline ready.", verdict: "Prove in H2", status: "watch" },
+          { topic: "FY27 target", pushback: "61% of ₹1,250 Cr target sits in H2 — any slippage risk?", defence: "Q2 already surged to ₹345 Cr; dispatch pipeline ready.", verdict: "Prove in H2", status: "watch" },
           { topic: "Lumpiness", pushback: "FY26 fell -29% on delayed tenders — could delays repeat?", defence: "₹381 Cr sticky AMC pool cushions order timing gaps.", verdict: "Watch", status: "watch" },
           { topic: "Exports", pushback: "93% of backlog is domestic — when do exports pick up?", defence: "Active anti-drone & simulator bids underway overseas.", verdict: "Clarified", status: "ok" }
         ]

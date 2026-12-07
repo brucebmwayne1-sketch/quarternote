@@ -3259,6 +3259,113 @@ button { cursor: pointer; user-select: none; }
 }
 .rail-next-link:hover { text-decoration: underline; }
 
+/* Compact FY27 Target Progress Bar (Quarter-aware: Q1 / H1 / 9M) */
+.target-prog-box {
+  margin-top: 14px;
+  max-width: 480px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tp-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tp-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.tp-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+.tp-figures {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+.tp-figures strong {
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+.tp-bar-track {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+}
+.tp-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 160ms ease;
+}
+.tp-bar-fill.is-easy { background: var(--up); }
+.tp-bar-fill.is-mid  { background: var(--history-ink); }
+.tp-bar-fill.is-hard { background: var(--warn); }
+.tp-bar-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink-primary);
+  opacity: 0.7;
+}
+.tp-foot-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+}
+.tp-split { color: var(--ink-secondary); }
+.tp-split strong { color: var(--ink-primary); font-weight: 700; }
+.tp-comment { color: var(--ink-muted); font-weight: 500; }
+
+.skeptic-qa {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+.skeptic-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.skeptic-row.is-a {
+  padding-top: 7px;
+  border-top: 1px dashed var(--border-soft);
+}
+.qa-badge {
+  display: inline-block;
+  text-align: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+}
+.qa-badge.is-q {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.qa-badge.is-a {
+  background: var(--history-bg);
+  color: var(--history-ink);
+}
+
 /* H2 Ask Rate (Execution Reality Meter) */
 .h2-ask-box {
   margin-top: 14px;

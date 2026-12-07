@@ -23,6 +23,11 @@
    - Show `NA` when an order book does not exist, and omit empty quarters (`Q1/Q2`) when companies only guide annually.
    - Never use `bps` or `pp` jargon — use plain `%` and familiar Indian investor terminology (`TTM P/E`, `x TTM sales`, `50/200 DMA`, `Rs Cr`).
 
-4. **Rs 0/mo-First Automated Engineering**
+4. **Plain-English Naming — Zero Finance Jargon**
+   - Every heading, badge, and metric must be immediately understood by someone who knows stock market basics (P/E, revenue, profit, guidance) — not just institutional analysts.
+   - Never use insider jargon (`H2 Ask Rate`, `bps`, `pp`, `run-rate`, `reverse-DCF`, `TCV`) in UI labels. Use everyday language (`FY27 target progress`, `Cheap / Fair / Expensive`, `Pushback`, `39% done · 61% left`).
+   - Never add redundant widgets when an existing tool already answers the question better (e.g., keep the P&L Forecast front and center instead of adding a duplicate Reverse Forecast box).
+
+5. **Rs 0/mo-First Automated Engineering**
    - Keep data collection mechanical, reproducible, and free while scaling (Yahoo Finance 2Y daily closes for prices + 50/200 DMA, Screener public endpoints for fundamentals/CFO/5Y P/E, official BSE/IR PDFs for transcripts & Congrats Index).
    - Keep commercial upgrades (like EODHD NSE feed) cleanly pre-wired for when user scale justifies them.
