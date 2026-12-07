@@ -43,7 +43,6 @@
     minOrderBook: "",
     minReliability: "",
     minCongrats: "",
-    concallTone: "",
     minRoe: "",
     minRoce: "",
     sectorFilter: "",
@@ -231,13 +230,12 @@
     return `${Math.round(stock.guidance.sortGrowthPct)}%`;
   }
 
-  function getGuidanceDetails(stock) {
+  function renderGuidanceDetails(stock) {
     if (!stock.guidance) return "—";
-    if (stock.guidance.shortDetail) return stock.guidance.shortDetail;
-    if (stock.guidance.status === "none") {
-      return stock.guidance.revenueNote || "No guidance";
-    }
-    return stock.guidance.revenueNote || stock.guidance.revenueDisplay || "—";
+    const lines = Array.isArray(stock.guidance.detailLines) && stock.guidance.detailLines.length > 0
+      ? stock.guidance.detailLines
+      : [stock.guidance.shortDetail || stock.guidance.revenueNote || "—"];
+    return lines.map((ln, idx) => `<div class="detail-line ${idx === 0 ? "is-primary" : ""}">${escapeHtml(ln)}</div>`).join("");
   }
 
   function renderOrderBookCell(stock, m) {
@@ -781,14 +779,14 @@
           r.basis = "edited";
           r.userEdited = true;
         });
-        showToast("Halve growth ON");
+        showToast("Half growth ON");
       } else {
         model.revRates.forEach((r) => {
           r.value = r.defaultValue;
           r.basis = r.defaultBasis;
           r.userEdited = false;
         });
-        showToast("Halve growth OFF");
+        showToast("Half growth OFF");
       }
     } else if (presetId === "median-pe") {
       const next = !model.activeScenarios.medianPe;
@@ -1193,7 +1191,6 @@
     if (state.minOrderBook !== "") tags.push({ key: "minOrderBook", label: `Order book ≥ ${state.minOrderBook}×` });
     if (state.minReliability !== "") tags.push({ key: "minReliability", label: `Reliability ≥ ${state.minReliability}` });
     if (state.minCongrats !== "") tags.push({ key: "minCongrats", label: `Congrats ≥ ${state.minCongrats}` });
-    if (state.concallTone !== "") tags.push({ key: "concallTone", label: `Tone: ${state.concallTone}` });
     if (state.minRoe !== "") tags.push({ key: "minRoe", label: `ROE ≥ ${state.minRoe}%` });
     if (state.minRoce !== "") tags.push({ key: "minRoce", label: `ROCE ≥ ${state.minRoce}%` });
     if (state.sectorFilter !== "") tags.push({ key: "sectorFilter", label: state.sectorFilter });
@@ -1218,7 +1215,6 @@
     state.minOrderBook = "";
     state.minReliability = "";
     state.minCongrats = "";
-    state.concallTone = "";
     state.minRoe = "";
     state.minRoce = "";
     state.sectorFilter = "";
@@ -1265,9 +1261,6 @@
     const minCg = state.minCongrats !== "" ? Number(state.minCongrats) : null;
     if (minCg !== null && Number.isFinite(minCg)) {
       list = list.filter((item) => (item.stock.concallIndex?.congrats ?? 0) >= minCg);
-    }
-    if (state.concallTone) {
-      list = list.filter((item) => (item.stock.concallIndex?.tone || "") === state.concallTone);
     }
     const minRoe = state.minRoe !== "" ? Number(state.minRoe) : null;
     if (minRoe !== null && Number.isFinite(minRoe)) {
@@ -1336,16 +1329,28 @@
     return list;
   }
 
-  function renderSortTh(colKey, label, isNum = false) {
+  function renderSortTh(colKey, label, isNum = false, infoTip = "") {
     const active = state.screenerSortCol === colKey;
     const arrow = active ? (state.screenerSortDir === "asc" ? "↑" : "↓") : "↕";
     const ariaSort = active ? (state.screenerSortDir === "asc" ? "ascending" : "descending") : "none";
+    const infoHtml = infoTip ? `
+      <span class="th-info-wrap" tabindex="0" role="button" aria-label="About ${escapeHtml(label)}">
+        <span class="th-info-btn" aria-hidden="true">i</span>
+        <span class="th-tooltip" role="tooltip">
+          <span class="th-tt-title">${escapeHtml(label)}</span>
+          <span class="th-tt-body">${escapeHtml(infoTip)}</span>
+        </span>
+      </span>
+    ` : "";
     return `
-      <th class="${isNum ? "is-num" : ""}" aria-sort="${ariaSort}">
-        <button type="button" class="th-sort-btn ${active ? "is-sorted" : ""} ${isNum ? "is-num" : ""}" data-sort-col="${colKey}">
-          <span>${label}</span>
-          <span class="sort-chevron" aria-hidden="true">${arrow}</span>
-        </button>
+      <th class="${isNum ? "is-num" : ""} ${infoTip ? "has-info" : ""}" aria-sort="${ariaSort}">
+        <span class="th-head-inline ${isNum ? "is-num" : ""}">
+          <button type="button" class="th-sort-btn ${active ? "is-sorted" : ""} ${isNum ? "is-num" : ""}" data-sort-col="${colKey}">
+            <span>${label}</span>
+            <span class="sort-chevron" aria-hidden="true">${arrow}</span>
+          </button>
+          ${infoHtml}
+        </span>
       </th>
     `;
   }
@@ -1469,15 +1474,6 @@
             </div>
 
             <div class="filter-group">
-              <span class="filter-group-label">Concall tone</span>
-              <div class="filter-presets">
-                ${[["", "Any"], ["Bullish", "Bullish"], ["Optimistic", "Optimistic"], ["Neutral", "Neutral"], ["Cautious", "Cautious"]].map(([v, lbl]) => `
-                  <button type="button" class="fp-chip ${state.concallTone === v ? "is-active" : ""}" data-preset-field="concallTone" data-preset-val="${v}">${lbl}</button>
-                `).join("")}
-              </div>
-            </div>
-
-            <div class="filter-group">
               <label class="filter-group-label" for="sector-filter-select">Sector</label>
               <select id="sector-filter-select" class="filter-select" style="width:100%;">
                 <option value="">All sectors</option>
@@ -1533,13 +1529,13 @@
                     ${renderSortTh("quality", "Quality", true)}
                     ${renderSortTh("value", "Value", true)}
                     ${renderSortTh("reliability", "Reliability", true)}
-                    ${renderSortTh("congrats", "Congrats Index", true)}
+                    ${renderSortTh("congrats", "Congrats Index", true, "Counts how many times analysts said 'congratulations' to management in the latest earnings call transcript. 5+ signals an unusually well-received quarter.")}
                     ${renderSortTh("pe", "TTM P/E", true)}
                     ${showMedianCol ? renderSortTh("median_pe", "Median P/E", true) : ""}
                     ${showRoeCol ? renderSortTh("roe", "ROE", true) : ""}
                     ${showRoceCol ? renderSortTh("roce", "ROCE", true) : ""}
                     ${showDebtCol ? renderSortTh("debt", "Debt / Eq", true) : ""}
-                    ${renderSortTh("peg", "3Y PEG", true)}
+                    ${renderSortTh("peg", "3Y PEG", true, "TTM P/E divided by 3-year forward revenue CAGR. Lower is cheaper relative to growth (<1.0× attractive, >2.0× rich).")}
                     <th>Details</th>
                     <th class="is-num">Action</th>
                   </tr>
@@ -1593,11 +1589,9 @@
                             if (!ci || ci.congrats === undefined) return `<span class="ob-na">—</span>`;
                             const cg = ci.congrats;
                             const cgCls = cg >= 5 ? "is-good" : cg >= 2 ? "is-mid" : "is-low";
-                            const toneKey = String(ci.tone || "neutral").toLowerCase();
                             return `
-                              <a class="concall-idx-link" href="#stock/${stock.slug}?concall=1" title="${cg} analyst congratulations on Q2 FY27 call · Tone: ${escapeHtml(ci.tone)}">
+                              <a class="concall-idx-link" href="#stock/${stock.slug}?concall=1" title="${cg} analyst congratulations on Q2 FY27 call">
                                 <span class="score-col-pill ${cgCls}">${cg}</span>
-                                <span class="tone-mini tone-${toneKey}">${escapeHtml(ci.tone)}</span>
                               </a>
                             `;
                           })()}
@@ -1618,7 +1612,7 @@
                           <strong>${scores.peg.toFixed(2)}×</strong>
                         </td>
                         <td class="details-col">
-                          ${escapeHtml(getGuidanceDetails(stock))}
+                          ${renderGuidanceDetails(stock)}
                         </td>
                         <td class="is-num">
                           <a class="btn btn-secondary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
@@ -1671,7 +1665,7 @@
                     ${renderMiniScorePill("Q", scores.quality)}
                     ${renderMiniScorePill("V", scores.value)}
                     <span class="mscore-rel">Rel ${stock.guidanceHistory.reliabilityScore}</span>
-                    ${stock.concallIndex ? `<a class="mscore-concall tone-${String(stock.concallIndex.tone || "neutral").toLowerCase()}" href="#stock/${stock.slug}?concall=1">Congrats ${stock.concallIndex.congrats} · ${escapeHtml(stock.concallIndex.tone)}</a>` : ""}
+                    ${stock.concallIndex ? `<a class="mscore-concall ${stock.concallIndex.congrats >= 5 ? "is-good" : stock.concallIndex.congrats >= 2 ? "is-mid" : "is-low"}" href="#stock/${stock.slug}?concall=1">Congrats ${stock.concallIndex.congrats}</a>` : ""}
                   </div>
                   <div class="cell-actions">
                     <a class="btn btn-primary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
@@ -2014,8 +2008,16 @@
             <span class="concall-quarter-tag">${escapeHtml(stock.guidance.callLabel)}</span>
           </div>
           <div class="concall-head-right">
-            <span class="tone-pill tone-${toneKey}">${escapeHtml(ci.tone)}</span>
-            <span class="concall-count-badge ${ci.congrats >= 5 ? "is-high" : ci.congrats >= 2 ? "is-mid" : "is-low"}" title="Number of times analysts congratulated management in the Q2 FY27 transcript">Congrats Index: ${ci.congrats}</span>
+            <span class="concall-badge-wrap">
+              <span class="concall-count-badge ${ci.congrats >= 5 ? "is-high" : ci.congrats >= 2 ? "is-mid" : "is-low"}">Congrats Index: ${ci.congrats}</span>
+              <span class="th-info-wrap" tabindex="0" role="button" aria-label="About Congrats Index">
+                <span class="th-info-btn" aria-hidden="true">i</span>
+                <span class="th-tooltip" role="tooltip">
+                  <span class="th-tt-title">Congrats Index</span>
+                  <span class="th-tt-body">Counts how many times analysts said 'congratulations' to management in the latest earnings call transcript. 5+ signals a strong quarter.</span>
+                </span>
+              </span>
+            </span>
             <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;">Transcript ${ICON_EXT}</a>
             <a class="ext-link" href="${escapeHtml(stock.sources.pptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;">PPT ${ICON_EXT}</a>
           </div>
@@ -2606,7 +2608,19 @@
                         step="0.5"
                         value="${sliderVal}"
                       >
-                      <span class="pe-slider-readout" id="pe-slider-readout">${sliderVal.toFixed(1)}×</span>
+                      <label class="pe-slider-edit" title="Click or double-click to type Exit P/E">
+                        <span class="sr-only">Type Exit P/E multiple</span>
+                        <input
+                          id="pe-slider-input"
+                          class="pe-slider-input"
+                          type="number"
+                          step="0.5"
+                          min="1"
+                          max="600"
+                          value="${sliderVal.toFixed(1)}"
+                        >
+                        <span class="pe-slider-x">×</span>
+                      </label>
                     </div>
                     <div class="pe-presets-inner">
                       <div class="pe-preset-group" role="group" aria-label="Exit P/E shortcuts">
@@ -2656,8 +2670,7 @@
       ${isForecastOpen ? `
         <div class="scenario-strip">
           <span class="scenario-label">Stress-test:</span>
-          <button type="button" class="scenario-btn ${model.activeScenarios?.halveGrowth ? "is-active" : ""}" data-scenario="fade-half" aria-pressed="${Boolean(model.activeScenarios?.halveGrowth)}">Halve growth</button>
-          <button type="button" class="scenario-btn ${model.activeScenarios?.medianPe ? "is-active" : ""}" data-scenario="median-pe" aria-pressed="${Boolean(model.activeScenarios?.medianPe)}">${peSpanShort} median P/E (${stock.peHistory.median}×)</button>
+          <button type="button" class="scenario-btn ${model.activeScenarios?.halveGrowth ? "is-active" : ""}" data-scenario="fade-half" aria-pressed="${Boolean(model.activeScenarios?.halveGrowth)}">Half growth</button>
         </div>
 
         <div class="forecast-footer">
@@ -2892,9 +2905,9 @@
 
     const syncPeSlider = (val) => {
       const slider = document.getElementById("pe-range-slider");
-      const readout = document.getElementById("pe-slider-readout");
+      const sliderInp = document.getElementById("pe-slider-input");
       if (slider) slider.value = roundTo(val, 1);
-      if (readout) readout.textContent = `${roundTo(val, 1).toFixed(1)}×`;
+      if (sliderInp && document.activeElement !== sliderInp) sliderInp.value = roundTo(val, 1).toFixed(1);
     };
 
     const syncMedianScenarioBtn = (isActive) => {
@@ -2932,8 +2945,28 @@
         region.querySelectorAll("[data-edit-pe]").forEach((inp) => { inp.value = roundTo(val, 1); });
         region.querySelectorAll("[data-pe-preset]").forEach((b) => b.classList.remove("is-active"));
         syncMedianScenarioBtn(false);
-        const readout = document.getElementById("pe-slider-readout");
-        if (readout) readout.textContent = `${roundTo(val, 1).toFixed(1)}×`;
+        const sliderInp = document.getElementById("pe-slider-input");
+        if (sliderInp) sliderInp.value = roundTo(val, 1).toFixed(1);
+        updateForecastCellsInPlace(stock);
+      });
+    }
+
+    const peSliderInp = document.getElementById("pe-slider-input");
+    if (peSliderInp) {
+      const selectAll = () => { try { peSliderInp.select(); } catch {} };
+      peSliderInp.addEventListener("focus", selectAll);
+      peSliderInp.addEventListener("dblclick", selectAll);
+      peSliderInp.addEventListener("input", () => {
+        const val = parseFloat(peSliderInp.value);
+        if (!Number.isFinite(val) || val <= 0) return;
+        const model = getForecastModel(stock);
+        model.exitPes = [val, val, val];
+        model.activePePreset = "custom";
+        if (model.activeScenarios) model.activeScenarios.medianPe = false;
+        region.querySelectorAll("[data-edit-pe]").forEach((inp) => { inp.value = roundTo(val, 1); });
+        region.querySelectorAll("[data-pe-preset]").forEach((b) => b.classList.remove("is-active"));
+        syncMedianScenarioBtn(false);
+        if (peSlider) peSlider.value = roundTo(val, 1);
         updateForecastCellsInPlace(stock);
       });
     }

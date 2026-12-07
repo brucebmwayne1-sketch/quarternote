@@ -100,17 +100,12 @@ const STOCKS = [
     },
     flags: {
       green: [
-        { tag: "Zero debt", detail: "D/E 0.00 · Net cash balance sheet" },
-        { tag: "Credit upgrade", detail: "CRISIL AA- / Stable (A1+ short-term)" },
-        { tag: "0% pledge", detail: "Promoter lock-in & warrant subscription" },
-        { tag: "DII accumulation", detail: "DIIs rose to 29.2% (+1.3 pp QoQ)" },
-        { tag: "Order surge", detail: "Q2 inflows +70% YoY · Siemens JV live" }
+        { tag: "Debt-free (₹0 Cr)", detail: "Cleared borrowings (₹18 Cr → ₹0 Cr · D/E 0.00)" },
+        { tag: "Credit upgrade + CFO", detail: "CRISIL AA- / Stable · FY26 CFO tripled to ₹129 Cr" },
+        { tag: "Siemens JV & +70% inflows", detail: "Two-pole generator JV live · 35.1% ROCE" }
       ],
       red: [
-        { tag: "Low promoter %", detail: "26.5% headline stake (after declassifications)" },
-        { tag: "Export concentration", detail: "92% of H1 inflows from overseas orders" },
-        { tag: "Plant setup drag", detail: "Siemens facility pre-op costs near term" },
-        { tag: "Above median P/E", detail: "63.3× vs 41.2× 5Y median (+54%)" }
+        { tag: "Low promoter stake", detail: "26.5% promoter holding after past declassifications" }
       ]
     },
     guidanceHistory: {
@@ -120,8 +115,6 @@ const STOCKS = [
         { period: "FY24", guided: "+12–15%", actual: "+14.8%", delta: "Beat +1.3%", status: "beat" },
         { period: "FY25", guided: "+20–25%", actual: "+27.8%", delta: "Beat +5.3%", status: "beat" },
         { period: "FY26", guided: "+20–25%", actual: "+45.2%", delta: "Beat +22.7%", status: "beat" },
-        { period: "Q1 FY27", guided: "₹600 Cr", actual: "₹640 Cr", delta: "Beat +6.7%", status: "beat" },
-        { period: "Q2 FY27", guided: "₹725 Cr", actual: "₹841 Cr", delta: "Beat +16.0%", status: "beat" },
         { period: "FY27E", guided: "₹2,900–3,000 Cr", actual: "₹1,481 Cr H1", delta: "50.2% done", status: "progress", progressPct: 50.2 }
       ]
     },
@@ -141,6 +134,10 @@ const STOCKS = [
       revenueDisplay: "56–62%",
       revenueNote: "₹2,900–3,000 Cr FY27 · ₹3,400–3,500 Cr FY28",
       shortDetail: "56–62% · ₹2.9–3k Cr FY27",
+      detailLines: [
+        "FY27 Rev: ₹2.9–3k Cr (56–62%)",
+        "FY28 Rev: ₹3.4–3.5k Cr"
+      ],
       lines: [
         { label: "Range", value: "56–62%" },
         { label: "FY27 Guide", value: "₹2,900–3,000 Cr" },
@@ -292,16 +289,15 @@ const STOCKS = [
     },
     flags: {
       green: [
-        { tag: "Credit upgrade", detail: "ICRA A+ / Stable on order surge" },
-        { tag: "Pledge released", detail: "Encumbered shares cut down to ~0.52%" },
-        { tag: "Working capital fix", detail: "Dropped from 172 days → 50 days in Q2" },
-        { tag: "Massive backlog", detail: "Order book ₹5,976.5 Cr (6.8× FY26 sales)" }
+        { tag: "Working capital fix", detail: "Dropped sharply from 172 days → 50 days in Q2" },
+        { tag: "Massive backlog", detail: "₹5,977 Cr order book (6.8× FY26 sales)" },
+        { tag: "Credit upgrade", detail: "ICRA A+ / Stable · FY26 CFO doubled to ₹197 Cr" }
       ],
       red: [
-        { tag: "Promoter selling", detail: "Promoter stake trimmed -2.18 pp YoY (to 29.2%)" },
-        { tag: "Past guidance cuts", detail: "Missed & cut FY24–FY25 revenue/margin guides" },
-        { tag: "Residual pledge", detail: "~0.52% equity remains pledged" },
-        { tag: "Client concentration", detail: "Heavy reliance on Bloom Energy dispatches" }
+        { tag: "Promoter selling", detail: "Promoter stake trimmed -2.2% YoY (to 29.2%)" },
+        { tag: "Promoter pledge", detail: "0.52% of promoter equity remains pledged" },
+        { tag: "Past guidance cuts", detail: "Missed & cut FY24–FY25 revenue targets" },
+        { tag: "Rising debt + concentration", detail: "Borrowings rose ₹177→₹377 Cr · Heavy Bloom Energy share" }
       ]
     },
     guidanceHistory: {
@@ -311,8 +307,6 @@ const STOCKS = [
         { period: "FY24", guided: "+45–50%", actual: "+1.2%", delta: "Missed -46.3%", status: "miss" },
         { period: "FY25", guided: "+30–35%", actual: "+16.4%", delta: "Missed -16.1%", status: "miss" },
         { period: "FY26", guided: "+25–30%", actual: "+29.6%", delta: "Beat +2.1%", status: "beat" },
-        { period: "Q1 FY27", guided: "No guide", actual: "₹361 Cr (+130%)", delta: "—", status: "none" },
-        { period: "Q2 FY27", guided: "24% EBITDA", actual: "₹407 Cr (24.4%)", delta: "Beat +0.4%", status: "beat" },
         { period: "FY27E", guided: "+80% (₹1,577 Cr)", actual: "₹768 Cr H1", delta: "48.7% done", status: "progress", progressPct: 48.7 }
       ]
     },
@@ -332,6 +326,10 @@ const STOCKS = [
       revenueDisplay: "80%",
       revenueNote: "Management expects to exceed",
       shortDetail: "Expects to beat · ₹1,577 Cr",
+      detailLines: [
+        "FY27 Rev: ₹1,577 Cr (80%+)",
+        "EBITDA: 24% (may beat)"
+      ],
       lines: [
         { label: "FY27 Guide", value: "₹1,577 Cr (+80%)" },
         { label: "EBITDA Guide", value: "24% (may beat)" }
@@ -482,16 +480,12 @@ const STOCKS = [
     },
     flags: {
       green: [
-        { tag: "0% pledge", detail: "65.5% promoter holding completely unencumbered" },
-        { tag: "Near debt-free", detail: "D/E just 0.05 (₹24 Cr borrowings vs ₹497 Cr equity)" },
-        { tag: "AI cooling ramp", detail: "24% of H1 sales · 12k skids hit ahead of plan" },
-        { tag: "₹202 Cr capex", detail: "Adds ₹500–550 Cr peak revenue potential" }
+        { tag: "Near debt-free + CFO", detail: "D/E 0.05 · FY26 CFO jumped 2.4× to ₹66 Cr" },
+        { tag: "AI cooling ramp", detail: "24% of H1 sales · ₹202 Cr capex adds ₹500+ Cr potential" }
       ],
       red: [
-        { tag: "Accounting shift", detail: "WDV → SLM depreciation lifted Q2 FY27 PAT" },
-        { tag: "Promoter trim", detail: "Promoter stake down -1.52 pp YoY (67.0% → 65.5%)" },
-        { tag: "Premium to peers", detail: "75.1× P/E vs 39.1× industry P/E (+92%)" },
-        { tag: "Low DII/FII base", detail: "Combined institutional holding only ~5.4%" }
+        { tag: "Accounting shift", detail: "WDV → SLM depreciation change lifted Q2 PAT" },
+        { tag: "Promoter selling", detail: "Promoter stake trimmed -1.5% YoY (67.0% → 65.5%)" }
       ]
     },
     guidanceHistory: {
@@ -501,8 +495,6 @@ const STOCKS = [
         { period: "FY24", guided: "+18–20%", actual: "+18.2%", delta: "Met", status: "met" },
         { period: "FY25", guided: "+15–20%", actual: "+18.2%", delta: "Beat +0.7%", status: "beat" },
         { period: "FY26", guided: "+15–18%", actual: "+17.5%", delta: "Met", status: "met" },
-        { period: "Q1 FY27", guided: "No guide", actual: "₹145 Cr (+73%)", delta: "—", status: "none" },
-        { period: "Q2 FY27", guided: "₹200 Cr", actual: "₹207 Cr (+87%)", delta: "Beat +3.5%", status: "beat" },
         { period: "FY27E", guided: "₹715–725 Cr", actual: "₹352 Cr H1", delta: "48.9% done", status: "progress", progressPct: 48.9 }
       ]
     },
@@ -522,6 +514,10 @@ const STOCKS = [
       revenueDisplay: "~60–63%",
       revenueNote: "₹715–725 Cr FY27 · ₹1,500 Cr FY30 goal",
       shortDetail: "60–63% · ₹715–725 Cr FY27",
+      detailLines: [
+        "FY27 Rev: ₹715–725 Cr (60–63%)",
+        "FY30 Goal: ₹1,500 Cr"
+      ],
       lines: [
         { label: "Range", value: "60–63%" },
         { label: "FY27 Guide", value: "₹715–725 Cr" },
@@ -673,16 +669,13 @@ const STOCKS = [
     },
     flags: {
       green: [
-        { tag: "0% pledge", detail: "71.8% promoter stake with zero shares pledged" },
-        { tag: "Debt-free Oct '26", detail: "₹1,500 Cr QIP cleared debt → >₹1,000 Cr net cash" },
-        { tag: "High ROCE / ROE", detail: "28.6% ROCE & 25.4% ROE · 42% market share" },
-        { tag: "Below post-IPO med", detail: "84.8× P/E vs 95.4× post-IPO median" }
+        { tag: "Debt cleared Oct '26", detail: "₹1,500 Cr QIP cleared debt → >₹1,000 Cr net cash" },
+        { tag: "High ROCE & ROE", detail: "28.6% ROCE & 25.4% ROE · 42% CCTV market share" }
       ],
       red: [
-        { tag: "Plant fire losses", detail: "₹34.4 Cr Q2 Kadapa fire charge (+ FY25 warehouse fire)" },
-        { tag: "QIP stake dilution", detail: "Promoter % fell -5.32 pp YoY via ₹1,500 Cr QIP" },
-        { tag: "H2 margin cool-off", detail: "Guided 14–15% EBITDA vs Q2 peak 17.4%" },
-        { tag: "Short listing history", detail: "Listed Aug 2025 (no full 5Y public track record)" }
+        { tag: "Weak FY26 cash flow", detail: "CFO only ₹13 Cr vs ₹368 Cr PAT (working capital drain)" },
+        { tag: "Repeated fire losses", detail: "₹34.4 Cr Q2 Kadapa fire charge (+ FY25 warehouse fire)" },
+        { tag: "QIP equity dilution", detail: "Promoter stake diluted -5.3% YoY via ₹1,500 Cr QIP" }
       ]
     },
     guidanceHistory: {
@@ -692,8 +685,6 @@ const STOCKS = [
         { period: "FY24", guided: "Pre-IPO", actual: "₹2,782 Cr (+22%)", delta: "—", status: "none" },
         { period: "FY25", guided: "Pre-IPO", actual: "₹3,112 Cr (+12%)", delta: "—", status: "none" },
         { period: "FY26", guided: "₹3,900–4,100 Cr", actual: "₹4,221 Cr (+36%)", delta: "Beat +5.5%", status: "beat" },
-        { period: "Q1 FY27", guided: "No guide", actual: "₹1,402 Cr (+89%)", delta: "—", status: "none" },
-        { period: "Q2 FY27", guided: "14–15% EBITDA", actual: "₹1,746 Cr (17.4%)", delta: "Beat +2.9%", status: "beat" },
         { period: "FY27E", guided: "₹6,500–6,800 Cr", actual: "₹3,148 Cr H1", delta: "47.3% done", status: "progress", progressPct: 47.3 }
       ]
     },
@@ -713,6 +704,10 @@ const STOCKS = [
       revenueDisplay: "54–61%",
       revenueNote: "₹6,500–6,800 Cr FY27 · 9–10% PAT margin",
       shortDetail: "54–61% · ₹6.5–6.8k Cr FY27",
+      detailLines: [
+        "FY27 Rev: ₹6.5–6.8k Cr (54–61%)",
+        "PAT Margin: 9–10%"
+      ],
       lines: [
         { label: "Range", value: "54–61%" },
         { label: "FY27 Guide", value: "₹6,500–6,800 Cr" },
@@ -864,16 +859,14 @@ const STOCKS = [
     },
     flags: {
       green: [
-        { tag: "IND AA / Stable", detail: "Strong investment-grade rating by India Ratings" },
-        { tag: "0% pledge", detail: "Tandon Group 41.7% stake fully unpledged" },
-        { tag: "Net cash ₹258 Cr", detail: "Working capital improved to 63 days" },
-        { tag: "₹7,420 Cr order book", detail: "Exports raised >₹1,700 Cr for FY27" }
+        { tag: "IND AA / Net cash", detail: "₹258 Cr net cash · Working capital cut to 63 days" },
+        { tag: "Strong cash flow", detail: "FY26 CFO rose to ₹290 Cr (+65% YoY)" },
+        { tag: "₹7,420 Cr order book", detail: "Exports outlook raised >₹1,700 Cr for FY27" }
       ],
       red: [
-        { tag: "FY26 sales miss", detail: "27.2% headline growth vs ~30% guide (pruned consumer)" },
-        { tag: "Margin slip", detail: "Q2 EBITDA margin -0.3% YoY to 9.7% (chip pass-through)" },
-        { tag: "ESOP / stake drift", detail: "Promoter % eased -1.26 pp YoY via ESOPs/trust" },
-        { tag: "Heavy PCB capex", detail: "Multi-layer PCB backward integration execution risk" }
+        { tag: "Borrowings doubled", detail: "Gross debt rose ₹400→₹807 Cr for PCB expansion" },
+        { tag: "Past sales misses", detail: "Missed FY25 (20% vs 35–40%) & FY26 (27% vs 30%) guides" },
+        { tag: "Promoter stake drift", detail: "Promoter holding eased -1.3% YoY via ESOPs/trust" }
       ]
     },
     guidanceHistory: {
@@ -883,8 +876,6 @@ const STOCKS = [
         { period: "FY24", guided: "+40–45%", actual: "+54.0%", delta: "Beat +11.5%", status: "beat" },
         { period: "FY25", guided: "+35–40%", actual: "+20.1%", delta: "Missed -17.4%", status: "miss" },
         { period: "FY26", guided: "+30%", actual: "+27.2%", delta: "Missed -2.8%", status: "miss" },
-        { period: "Q1 FY27", guided: "No guide", actual: "₹1,589 Cr (+68%)", delta: "—", status: "none" },
-        { period: "Q2 FY27", guided: "10% EBITDA", actual: "₹1,990 Cr (9.7%)", delta: "Met -0.3%", status: "met" },
         { period: "FY27E", guided: "+40–45% (₹6,867 Cr)", actual: "₹3,579 Cr H1", delta: "52.1% done", status: "progress", progressPct: 52.1 }
       ]
     },
@@ -904,6 +895,10 @@ const STOCKS = [
       revenueDisplay: "40–45%",
       revenueNote: "Up from 35%+ · 30–35% 3–5Y CAGR",
       shortDetail: "40–45% · 30–35% 3–5Y",
+      detailLines: [
+        "FY27 Rev: ~₹6.9k Cr (40–45%)",
+        "3–5Y CAGR: 30–35%"
+      ],
       lines: [
         { label: "FY27 Guide", value: "40–45% (₹6,867 Cr)" },
         { label: "3–5Y CAGR", value: "30–35% ($1B FY28)" }
@@ -1054,16 +1049,12 @@ const STOCKS = [
     },
     flags: {
       green: [
-        { tag: "0% pledge", detail: "Zero promoter shares pledged" },
-        { tag: "9 straight QoQ rises", detail: "Q2 EBITDA +71% YoY · margin +2.5%" },
-        { tag: "CRISIL A / Positive", detail: "Stable-to-positive credit outlook" },
+        { tag: "9 straight QoQ rises", detail: "Q2 EBITDA +71% YoY · FY26 CFO doubled to ₹57 Cr" },
         { tag: "Zollner JV + Semi", detail: "51:49 German JV & semi-equip revenue live" }
       ],
       red: [
-        { tag: "Promoter stake drop", detail: "Promoter % fell -4.11 pp YoY (44.5% → 40.4%)" },
-        { tag: "₹425 Cr warrants", detail: "Preferential warrant issue brings equity dilution" },
-        { tag: "Rich PEG (3.4×)", detail: "88.9× P/E vs 26% 3Y revenue CAGR" },
-        { tag: "No EBITDA % guide", detail: "Guides gross margin (33–35%) only" }
+        { tag: "Promoter selling", detail: "Promoter stake dropped -4.1% YoY (44.5% → 40.4%)" },
+        { tag: "₹425 Cr warrants", detail: "Preferential warrant issue brings equity dilution" }
       ]
     },
     guidanceHistory: {
@@ -1073,8 +1064,6 @@ const STOCKS = [
         { period: "FY24", guided: "+10–15%", actual: "-8.3%", delta: "Missed -20.8%", status: "miss" },
         { period: "FY25", guided: "+18–22%", actual: "+26.6%", delta: "Beat +6.6%", status: "beat" },
         { period: "FY26", guided: "+40%", actual: "+46.0%", delta: "Beat +6.0%", status: "beat" },
-        { period: "Q1 FY27", guided: "No guide", actual: "₹484 Cr (+50%)", delta: "—", status: "none" },
-        { period: "Q2 FY27", guided: "33–35% GM", actual: "₹525 Cr (34.1%)", delta: "Met", status: "met" },
         { period: "FY27E", guided: "₹2,084 Cr (+30%)", actual: "₹1,009 Cr H1", delta: "48.4% done", status: "progress", progressPct: 48.4 }
       ]
     },
@@ -1094,6 +1083,10 @@ const STOCKS = [
       revenueDisplay: "~30%",
       revenueNote: "Top of 26–30% · Double FY26–FY29",
       shortDetail: "Top of 26–30% · 2× by FY29",
+      detailLines: [
+        "FY27 Rev: ~₹2.1k Cr (26–30%)",
+        "FY29 Goal: 2× FY26 rev"
+      ],
       lines: [
         { label: "FY27 Guide", value: "26–30% (₹2,084 Cr)" },
         { label: "FY29 Goal", value: "2× FY26 revenue" }
@@ -1244,16 +1237,13 @@ const STOCKS = [
     },
     flags: {
       green: [
-        { tag: "₹10,625 Cr order book", detail: "2.7× TTM sales (+31% YoY)" },
-        { tag: "0% pledge", detail: "53.3% promoter stake stable (-0.15 pp YoY)" },
-        { tag: "Deep valuation reset", detail: "68.5× P/E vs 117.5× median (-42%)" },
-        { tag: "WC cleanup move", detail: "Moderated smart meters to protect cash" }
+        { tag: "₹10,625 Cr order book", detail: "2.7× TTM sales (+31% YoY)" }
       ],
       red: [
-        { tag: "Past guidance miss", detail: "FY26 sales ₹3,626 Cr trailed initial ~₹4,500 Cr hopes" },
-        { tag: "Q2 margin & PAT dip", detail: "EBITDA margin eased to 13.2% · PAT -66% YoY" },
-        { tag: "Higher debt load", detail: "Borrowings rose to ₹1,986 Cr for OSAT/PCB capex" },
-        { tag: "12M lag (-36%)", detail: "Re-rating pressure while capex depreciates" }
+        { tag: "Negative CFO (2 yrs)", detail: "Operating cash flow -₹82 Cr (FY25) & -₹600 Cr (FY26)" },
+        { tag: "Borrowings doubled", detail: "Debt surged ₹913→₹1,986 Cr for OSAT/PCB capex" },
+        { tag: "Past guidance misses", detail: "Missed FY25 (51% vs 60%) & FY26 (₹3.6k vs ₹4.5k Cr)" },
+        { tag: "Q2 PAT fell -66%", detail: "EBITDA margin compressed to 13.2% vs 15.9% FY26" }
       ]
     },
     guidanceHistory: {
@@ -1263,8 +1253,6 @@ const STOCKS = [
         { period: "FY24", guided: "+50–55%", actual: "+60.3%", delta: "Beat +7.8%", status: "beat" },
         { period: "FY25", guided: "+60%", actual: "+50.8%", delta: "Missed -9.2%", status: "miss" },
         { period: "FY26", guided: "₹4,500 Cr", actual: "₹3,626 Cr (+33%)", delta: "Missed -19.4%", status: "miss" },
-        { period: "Q1 FY27", guided: "No guide", actual: "₹946 Cr (+40%)", delta: "—", status: "none" },
-        { period: "Q2 FY27", guided: "No guide", actual: "₹953 Cr (+4%)", delta: "—", status: "none" },
         { period: "FY27E", guided: "30%+ (₹4,714 Cr)", actual: "₹1,899 Cr H1", delta: "40.3% done", status: "progress", progressPct: 40.3 }
       ]
     },
@@ -1284,6 +1272,10 @@ const STOCKS = [
       revenueDisplay: "30%+",
       revenueNote: "Core EMS 30%+ · Smart meters moderated",
       shortDetail: "Core EMS 30%+ · Meters paused",
+      detailLines: [
+        "FY27 Rev: ~₹4.7k Cr (30%+)",
+        "Smart meters paused"
+      ],
       lines: [
         { label: "FY27 Guide", value: "30%+ core EMS" },
         { label: "Est. Sales", value: "₹4,714 Cr" }
@@ -1434,16 +1426,12 @@ const STOCKS = [
     },
     flags: {
       green: [
-        { tag: "Zero debt · Net cash", detail: "D/E 0.01 · CRISIL A / Positive rating" },
-        { tag: "0% pledge · Steady 48.5%", detail: "Zero promoter selling (flat YoY) · DII +2.8 pp" },
-        { tag: "38.2% Q2 EBITDA", detail: "Operational margin surged +10.9 pp QoQ" },
-        { tag: "+₹482 Cr Q2 orders", detail: "₹1,376 Cr backlog (incl. ₹381 Cr sticky AMC)" }
+        { tag: "Near debt-free", detail: "D/E 0.01 · CRISIL A / Positive credit rating" },
+        { tag: "Strong cash flow", detail: "FY26 CFO ₹245 Cr (>100% of net profit)" },
+        { tag: "38.2% Q2 EBITDA", detail: "Record ₹345 Cr Q2 + ₹482 Cr fresh order wins" }
       ],
       red: [
-        { tag: "FY26 revenue drop", detail: "FY26 sales fell -29% YoY on tender delays" },
-        { tag: "H2-heavy target", detail: "Needs ₹763 Cr in H2 (~61% of ₹1,250 Cr goal)" },
-        { tag: "Rich P/E multiple", detail: "82.8× P/E vs 74.1× median & 64.2× defence" },
-        { tag: "Domestic tender skew", detail: "93% of Sep '26 order book is domestic" }
+        { tag: "FY26 revenue drop", detail: "FY26 sales fell -29% YoY on defence tender delays" }
       ]
     },
     guidanceHistory: {
@@ -1453,8 +1441,6 @@ const STOCKS = [
         { period: "FY24", guided: "₹400 Cr", actual: "₹440 Cr (+101%)", delta: "Beat +10.0%", status: "beat" },
         { period: "FY25", guided: "₹900 Cr", actual: "₹974 Cr (+121%)", delta: "Beat +8.2%", status: "beat" },
         { period: "FY26", guided: "No guide", actual: "₹688 Cr (-29%)", delta: "—", status: "none" },
-        { period: "Q1 FY27", guided: "No guide", actual: "₹142 Cr (-10%)", delta: "—", status: "none" },
-        { period: "Q2 FY27", guided: "No guide", actual: "₹345 Cr (+99%)", delta: "—", status: "none" },
         { period: "FY27E", guided: "₹1,200–1,300 Cr", actual: "₹487 Cr H1", delta: "39.0% done", status: "progress", progressPct: 39.0 }
       ]
     },
@@ -1474,6 +1460,10 @@ const STOCKS = [
       revenueDisplay: "74–89%",
       revenueNote: "₹1,200–1,300 Cr FY27 · ~35% EBITDA",
       shortDetail: "74–89% · ₹1.2–1.3k Cr FY27",
+      detailLines: [
+        "FY27 Rev: ₹1.2–1.3k Cr (74–89%)",
+        "EBITDA: ~35%"
+      ],
       lines: [
         { label: "Range", value: "74–89%" },
         { label: "FY27 Guide", value: "₹1,200–1,300 Cr" },
@@ -1625,16 +1615,13 @@ const STOCKS = [
     },
     flags: {
       green: [
-        { tag: "₹7,237 Cr order book", detail: "2.56× TTM sales · +32% YoY backlog" },
-        { tag: "23% below 5Y median", detail: "29.1× P/E vs 38.6× 5Y median & 56.5× peers" },
-        { tag: "0% pledge · 64.4% own", detail: "Zero promoter dilution YoY · IND A+ / Stable" },
-        { tag: "First NPCIL nuclear win", detail: "Q2 inflows +97% YoY (Kaiga Units 5 & 6)" }
+        { tag: "₹7,237 Cr order book", detail: "2.56× TTM sales · H1 inflows +161% YoY" },
+        { tag: "Maiden nuclear order", detail: "Won first NPCIL order (Kaiga Units 5 & 6)" }
       ],
       red: [
-        { tag: "FY26 guidance cut", detail: "Delivered ₹2,507 Cr vs ₹3,500 Cr initial target" },
-        { tag: "Institutional trim", detail: "FII (-4.2 pp) & DII (-4.8 pp) pared stakes YoY" },
-        { tag: "Working-capital capex", detail: "Borrowings rose to ₹581 Cr (D/E 0.35)" },
-        { tag: "H2 steep ramp needed", detail: "41% done in H1 vs ₹3,200 Cr full-year goal" }
+        { tag: "Negative FY26 CFO", detail: "Operating cash flow -₹105 Cr vs ₹272 Cr net profit" },
+        { tag: "FY26 guidance cut", detail: "Delivered ₹2,507 Cr vs ₹3,500 Cr initial target (-28%)" },
+        { tag: "Institutional exit", detail: "FII (-4.2%) & DII (-4.8%) cut stakes over past year" }
       ]
     },
     guidanceHistory: {
@@ -1644,8 +1631,6 @@ const STOCKS = [
         { period: "FY24", guided: "No guide", actual: "₹1,291 Cr (-7%)", delta: "—", status: "none" },
         { period: "FY25", guided: "₹2,000 Cr", actual: "₹2,017 Cr (+56%)", delta: "Beat +0.9%", status: "beat" },
         { period: "FY26", guided: "₹3,500 Cr", actual: "₹2,507 Cr (+24%)", delta: "Missed -28.4%", status: "miss" },
-        { period: "Q1 FY27", guided: "16% EBITDA", actual: "₹572 Cr (16.3%)", delta: "Met +0.3%", status: "met" },
-        { period: "Q2 FY27", guided: "No guide", actual: "₹739 Cr (+61%)", delta: "—", status: "none" },
         { period: "FY27E", guided: "₹3,200 Cr (+28%)", actual: "₹1,311 Cr H1", delta: "41.0% done", status: "progress", progressPct: 41.0 }
       ]
     },
@@ -1665,6 +1650,10 @@ const STOCKS = [
       revenueDisplay: "~25–28%",
       revenueNote: "₹3,200 Cr FY27 · ~16% EBITDA · 9–10% PAT",
       shortDetail: "25–28% · ₹3,200 Cr FY27",
+      detailLines: [
+        "FY27 Rev: ₹3,200 Cr (25–28%)",
+        "EBITDA: ~16%"
+      ],
       lines: [
         { label: "FY27 Guide", value: "₹3,200 Cr (+28%)" },
         { label: "EBITDA Guide", value: "16% (9–10% PAT)" }
@@ -1815,16 +1804,13 @@ const STOCKS = [
     },
     flags: {
       green: [
-        { tag: "AAA credit rating", detail: "CRISIL AAA & IND AAA / Stable (upgraded)" },
-        { tag: "0% pledge · Steady 61.4%", detail: "Promoter holding stable (-0.09 pp YoY)" },
-        { tag: "₹4,520 Cr net cash", detail: "D/E 0.02 · ROCE 33.2% · ROE 23.6%" },
-        { tag: "Near 5Y low P/E", detail: "35.1× vs 45.7× 5Y median (-23% discount)" }
+        { tag: "AAA credit rating", detail: "CRISIL AAA & IND AAA / Stable" },
+        { tag: "₹4,520 Cr net cash", detail: "Near debt-free (D/E 0.02) · ROCE 33.2%" },
+        { tag: "Strong cash flow", detail: "FY26 CFO ₹3,811 Cr (141% of net profit)" },
+        { tag: "FMEG turnaround", detail: "Hit 10.1% EBIT margin (7th profitable quarter)" }
       ],
       red: [
-        { tag: "IT search / tax demand", detail: "Contested ₹327.5 Cr AY24-25 tax order (Mar '26)" },
-        { tag: "6M drawdown (-24%)", detail: "Weak recent price momentum despite +53% Q2 sales" },
-        { tag: "Copper inflation", detail: "Metal swings move reported revenue & LC days" },
-        { tag: "No annual sales guide", detail: "Only gives 11–13% W&C EBITDA margin guardrail" }
+        { tag: "IT tax demand", detail: "Contested ₹327.5 Cr AY24-25 income-tax order" }
       ]
     },
     guidanceHistory: {
@@ -1834,8 +1820,6 @@ const STOCKS = [
         { period: "FY24", guided: "11–13% W&C EB", actual: "13.8% · +28% rev", delta: "Beat +0.8%", status: "beat" },
         { period: "FY25", guided: "11–13% W&C EB", actual: "13.2% · +24% rev", delta: "Beat +0.2%", status: "beat" },
         { period: "FY26", guided: "11–13% W&C EB", actual: "13.9% · +29% rev", delta: "Beat +0.9%", status: "beat" },
-        { period: "Q1 FY27", guided: "No guide", actual: "₹8,210 Cr (+39%)", delta: "—", status: "none" },
-        { period: "Q2 FY27", guided: "11–13% W&C EB", actual: "₹9,899 Cr (14.4%)", delta: "Beat +1.4%", status: "beat" },
         { period: "FY27E", guided: "No rev guide", actual: "₹18,109 Cr H1", delta: "+46.2% YoY", status: "progress", progressPct: 62.7 }
       ]
     },
@@ -1855,6 +1839,10 @@ const STOCKS = [
       revenueDisplay: "No guide",
       revenueNote: "5Y audited CAGR: 26.9%",
       shortDetail: "5Y sales CAGR 26.9%",
+      detailLines: [
+        "No annual guide",
+        "5Y Sales CAGR: 26.9%"
+      ],
       lines: [
         { label: "Baseline", value: "26.9% (5Y CAGR)" },
         { label: "W&C Margin", value: "11–13% guardrail" }
@@ -2001,16 +1989,12 @@ const STOCKS = [
     },
     flags: {
       green: [
-        { tag: "Rock-solid 71.8% Tata", detail: "Zero change YoY · 0% pledge · AAA rated" },
-        { tag: "Elite 63% ROCE", detail: "51.8% ROE · ₹12/sh Q2 interim dividend" },
-        { tag: "Deep P/E discount", detail: "17.9× vs 22.1× IT sector & 28.9× 5Y median" },
-        { tag: "$3.1B+ AI revenue", detail: ">10% of sales · $9.6B Q2 deal TCV" }
+        { tag: "CRISIL AAA · Low debt", detail: "D/E 0.10 · ₹12/sh Q2 interim dividend" },
+        { tag: "Elite 63% ROCE", detail: "51.8% ROE · $3.1B+ annualized AI revenue" },
+        { tag: "Massive cash flow", detail: "FY26 CFO ₹52,094 Cr (105% of net profit)" }
       ],
       red: [
-        { tag: "Slow CC growth", detail: "Only +2.8% YoY constant currency (+0.5% QoQ)" },
-        { tag: "12M price lag (-21%)", detail: "Underperformed broader Indian equities YoY" },
-        { tag: "AI pricing shift", detail: "GenAI efficiency pressures legacy headcount billing" },
-        { tag: "FY26 one-off charge", detail: "Non-operating restructuring/settlement hit FY26" }
+        { tag: "FY26 one-off charge", detail: "₹3,794 Cr non-operating restructuring/settlement hit" }
       ]
     },
     guidanceHistory: {
@@ -2020,8 +2004,6 @@ const STOCKS = [
         { period: "FY24", guided: "26% EBIT", actual: "+6.8% · 24.6% EB", delta: "Missed -1.4%", status: "mixed" },
         { period: "FY25", guided: "26% EBIT", actual: "+6.0% · 24.3% EB", delta: "Missed -1.7%", status: "mixed" },
         { period: "FY26", guided: "24–26% EBIT", actual: "+4.6% · 25.0% EB", delta: "Met", status: "met" },
-        { period: "Q1 FY27", guided: "24%+ EBIT", actual: "₹72,275 Cr (24.0%)", delta: "Met", status: "met" },
-        { period: "Q2 FY27", guided: "24%+ EBIT", actual: "₹73,188 Cr (24.0%)", delta: "Met", status: "met" },
         { period: "FY27E", guided: "No rev guide", actual: "₹1,45,463 Cr H1", delta: "+12.6% YoY", status: "progress", progressPct: 54.5 }
       ]
     },
@@ -2041,6 +2023,10 @@ const STOCKS = [
       revenueDisplay: "No guide",
       revenueNote: "5Y audited CAGR: 10.2%",
       shortDetail: "5Y sales CAGR 10.2%",
+      detailLines: [
+        "No annual guide",
+        "5Y Sales CAGR: 10.2%"
+      ],
       lines: [
         { label: "Baseline", value: "10.2% (5Y CAGR)" },
         { label: "EBIT Band", value: "24%+ operating" }
