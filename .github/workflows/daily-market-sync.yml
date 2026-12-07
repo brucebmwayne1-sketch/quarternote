@@ -1,0 +1,39 @@
+name: Daily NSE Market & Score Sync
+
+on:
+  schedule:
+    # 10:45 UTC = 16:15 IST Mon–Fri (post-NSE market close)
+    - cron: "45 10 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-market:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout QuarterNote repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync NSE prices, 12M/6M ROC, fundamentals & 5Y P/E
+        env:
+          EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
+        run: python3 scripts/sync_market.py
+
+      - name: Commit and publish live_market.json if updated
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet live_market.json && [ -z "$(git ls-files --others --exclude-standard live_market.json)" ]; then
+            echo "No changes in live_market.json"
+            exit 0
+          fi
+          git add live_market.json
+          git commit -m "chore(market-sync): update live_market.json EOD snapshot"
+          git push

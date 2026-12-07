@@ -3,14 +3,14 @@
 // Closing prices, 1Y price history, ROCE/ROE/D/E, shareholding & P/E history dated 4 Dec 2026 from Screener.in.
 // Earnings-call guidance, past guidance vs actuals, and credit/governance flags sourced from BSE/NSE filings & rating agencies.
 
-const SNAPSHOT_DATE = "2026-12-04";
-const SNAPSHOT_DATE_LABEL = "4 Dec 2026 close";
+const SNAPSHOT_DATE = "2026-12-07";
+const SNAPSHOT_DATE_LABEL = "7 Dec 2026";
 
 const DISCOVERY_THEMES = [
   {
-    id: "all",
-    label: "All 8 companies",
-    description: "Every company in this pilot, from raised-guidance compounders to unguided blue chips."
+    id: "guided",
+    label: "Guided compounders",
+    description: "Companies with explicit forward revenue targets from management filings & Q2 FY27 calls."
   },
   {
     id: "raised",
@@ -18,19 +18,29 @@ const DISCOVERY_THEMES = [
     description: "Management lifted FY27 revenue targets (or moved to the top end) after strong H1 execution."
   },
   {
+    id: "order-giants",
+    label: "Big order books (≥1.5×)",
+    description: "Contracted backlog exceeding 1.5× trailing 12-month revenue for multi-year visibility."
+  },
+  {
     id: "ai-power",
-    label: "AI & Data-Center Infra",
-    description: "Precision engineering, liquid cooling, and generators benefiting from global power and AI data-center buildouts."
+    label: "AI, Power & Defence",
+    description: "Generators, transformers, liquid cooling, fuel cells & anti-drone defence systems."
   },
   {
     id: "below-median",
-    label: "Below 5Y median P/E",
-    description: "Companies trading below their historical median P/E multiple as of 4 Dec 2026."
+    label: "Below median P/E",
+    description: "Companies trading below their historical 5-year (or post-listing) median P/E multiple."
   },
   {
     id: "unguided",
-    label: "Unguided (5Y CAGR)",
-    description: "No formal annual revenue guidance — forecasts start from audited 5-year historical revenue CAGR."
+    label: "Benchmarks (No guide)",
+    description: "Blue-chip reference compounders without formal annual revenue guidance (5Y CAGR baseline)."
+  },
+  {
+    id: "all",
+    label: "All tracked",
+    description: "Complete universe spanning forward-guided companies and benchmark compounders."
   }
 ];
 
@@ -68,6 +78,12 @@ const STOCKS = [
       industryGrowthCagr: "16–18%",
       industryGrowthMid: 17,
       note: "Global gas-turbine & data-center power equipment cycle"
+    },
+    orderBook: {
+      hasOrderBook: true,
+      amountCr: 2319,
+      asOf: "Sep 2026",
+      inflowNote: "Q2 inflows +70% YoY"
     },
     priceHistory1Y: {
       roc12mPct: 88.65,
@@ -200,7 +216,7 @@ const STOCKS = [
     bseCode: "543270",
     sector: "Clean Energy & Defence",
     oneLiner: "Precision components for solid-oxide fuel cells, civil nuclear, aerospace, and defence.",
-    themes: ["ai-power"],
+    themes: ["order-giants", "ai-power"],
     featured: false,
     price: 7019.00,
     priceDate: SNAPSHOT_DATE,
@@ -226,6 +242,12 @@ const STOCKS = [
       industryGrowthCagr: "20–25%",
       industryGrowthMid: 22.5,
       note: "Defence, nuclear & global fuel-cell supply chain"
+    },
+    orderBook: {
+      hasOrderBook: true,
+      amountCr: 5977,
+      asOf: "Sep 2026",
+      inflowNote: "2× since Mar '26"
     },
     priceHistory1Y: {
       roc12mPct: 178.73,
@@ -384,6 +406,12 @@ const STOCKS = [
       industryGrowthMid: 15,
       note: "Industrial steel products (liquid cooling growing faster)"
     },
+    orderBook: {
+      hasOrderBook: false,
+      amountCr: null,
+      modelLabel: "3M rolling",
+      inflowNote: "Short-cycle skids & hoses"
+    },
     priceHistory1Y: {
       roc12mPct: 183.48,
       roc6mPct: 15.04,
@@ -540,6 +568,12 @@ const STOCKS = [
       industryGrowthCagr: "22–26%",
       industryGrowthMid: 24,
       note: "STQC localization & Indian CCTV consolidation wave"
+    },
+    orderBook: {
+      hasOrderBook: false,
+      amountCr: null,
+      modelLabel: "Channel / B2C",
+      inflowNote: "42% CCTV market share"
     },
     priceHistory1Y: {
       roc12mPct: 176.72,
@@ -698,6 +732,12 @@ const STOCKS = [
       industryGrowthMid: 30,
       note: "PLI-backed domestic electronics manufacturing boom"
     },
+    orderBook: {
+      hasOrderBook: true,
+      amountCr: 7420,
+      asOf: "Sep 2026",
+      inflowNote: "Exports >₹1,700 Cr FY27"
+    },
     priceHistory1Y: {
       roc12mPct: 104.55,
       roc6mPct: 31.66,
@@ -855,6 +895,12 @@ const STOCKS = [
       industryGrowthMid: 27.5,
       note: "High-complexity industrial & semiconductor EMS"
     },
+    orderBook: {
+      hasOrderBook: true,
+      amountCr: 2367,
+      asOf: "Sep 2026",
+      inflowNote: "~14M visibility + Semi"
+    },
     priceHistory1Y: {
       roc12mPct: 120.51,
       roc6mPct: 20.58,
@@ -979,6 +1025,495 @@ const STOCKS = [
     compareWith: ["syrma-sgs", "mtar-technologies"]
   },
   {
+    slug: "kaynes-technology",
+    name: "Kaynes Technology",
+    ticker: "KAYNES",
+    bseCode: "543664",
+    sector: "EMS, OSAT & Advanced PCB",
+    oneLiner: "Integrated electronics manufacturer scaling industrial/auto EMS alongside OSAT & PCB facilities.",
+    themes: ["order-giants", "below-median"],
+    featured: false,
+    price: 2730.50,
+    priceDate: SNAPSHOT_DATE,
+    marketCapCr: 18373,
+    sharesCr: 6.73,
+    ownerShareRatio: 1.0,
+    fundamentals: {
+      rocePct: 12.7,
+      roePct: 9.1,
+      debtToEquity: 0.40,
+      high52W: 4539,
+      low52W: 2672,
+      promoterPct: 53.31,
+      promoter1YChange: -0.15,
+      pledgePct: 0.0,
+      fiiPct: 6.08,
+      diiPct: 12.47,
+      creditRating: "CRISIL A / Stable"
+    },
+    industryBenchmark: {
+      name: "Indian EMS & OSAT",
+      industryPe: 71.4,
+      industryGrowthCagr: "28–32%",
+      industryGrowthMid: 30,
+      note: "Domestic electronics, OSAT & HDI PCB capex cycle"
+    },
+    orderBook: {
+      hasOrderBook: true,
+      amountCr: 10625,
+      asOf: "Sep 2026",
+      inflowNote: "+31% YoY backlog"
+    },
+    priceHistory1Y: {
+      roc12mPct: -35.99,
+      roc6mPct: -11.26,
+      points: [
+        ["2025-12-08", 4265.5], ["2025-12-22", 4060.5], ["2026-01-05", 3659.5], ["2026-01-19", 3379.2],
+        ["2026-02-09", 3942.5], ["2026-02-23", 3856.5], ["2026-03-09", 3475.6], ["2026-03-23", 3612.6],
+        ["2026-04-06", 3896.3], ["2026-04-27", 4044.4], ["2026-05-11", 3271.9], ["2026-05-25", 3133.6],
+        ["2026-06-08", 3076.9], ["2026-06-22", 3264.7], ["2026-07-06", 3336.1], ["2026-07-20", 3176.2],
+        ["2026-08-10", 3660.2], ["2026-08-24", 3943.1], ["2026-09-07", 3505.0], ["2026-09-21", 3650.0],
+        ["2026-10-05", 3264.0], ["2026-10-26", 3131.0], ["2026-11-09", 3430.0], ["2026-11-23", 2725.0],
+        ["2026-12-07", 2730.5]
+      ]
+    },
+    flags: {
+      green: [
+        { tag: "₹10,625 Cr order book", detail: "2.7× TTM sales (+31% YoY)" },
+        { tag: "0% pledge", detail: "53.3% promoter stake stable (-0.15 pp YoY)" },
+        { tag: "Deep valuation reset", detail: "68.5× P/E vs 117.5× median (-42%)" },
+        { tag: "WC cleanup move", detail: "Moderated smart meters to protect cash" }
+      ],
+      red: [
+        { tag: "Past guidance miss", detail: "FY26 sales ₹3,626 Cr trailed initial ~₹4,500 Cr hopes" },
+        { tag: "Q2 margin & PAT dip", detail: "EBITDA margin eased to 13.2% · PAT -66% YoY" },
+        { tag: "Higher debt load", detail: "Borrowings rose to ₹1,986 Cr for OSAT/PCB capex" },
+        { tag: "12M lag (-36%)", detail: "Re-rating pressure while capex depreciates" }
+      ]
+    },
+    guidanceHistory: {
+      reliabilityScore: 68,
+      reliabilityLabel: "Moderate",
+      periods: [
+        { period: "FY24", guided: "+50–55%", actual: "+60.3%", delta: "+7.8 pp", status: "beat" },
+        { period: "FY25", guided: "+60% init.", actual: "+50.8%", delta: "-9.2 pp", status: "miss" },
+        { period: "FY26", guided: "~₹4,500 Cr init.", actual: "₹3,626 Cr (+33%)", delta: "-19.4%", status: "miss" },
+        { period: "Q1 FY27", guided: "+35%+ ramp", actual: "₹946 Cr (+40%)", delta: "+5.0 pp", status: "beat" },
+        { period: "Q2 FY27", guided: "Smart-meter pause", actual: "₹953 Cr (+4%)", delta: "Slow Q2", status: "miss" },
+        { period: "FY27E", guided: "30%+ EMS (~₹4,714 Cr)", actual: "₹1,899 Cr H1", delta: "40.3% done", status: "progress", progressPct: 40.3 }
+      ]
+    },
+    peHistory: {
+      spanLabel: "Since Nov 2022 listing (4.0 years)",
+      isFullFiveYear: false,
+      median: 117.5,
+      low: 50.6,
+      lowDate: "Jun 2026",
+      high: 203.4,
+      highDate: "Jan 2025",
+      sourceUrl: "https://www.screener.in/company/KAYNES/consolidated/#chart"
+    },
+    guidance: {
+      status: "maintained",
+      statusLabel: "Maintained",
+      revenueDisplay: "30%+",
+      revenueNote: "Core EMS 30%+ · Smart meters moderated",
+      sortGrowthPct: 30.0,
+      callLabel: "Q2 FY27 call · Nov 2026",
+      callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=4ae9981d-2a6b-4fe2-a66c-a098af4d27e4.pdf",
+      forecastRevenueRates: [
+        { year: "FY27E", rate: 30.0, basis: "guided", note: "Reiterated 30%+ core EMS FY27 revenue growth guidance" },
+        { year: "FY28E", rate: 30.0, basis: "guided", note: "2× industry EMS compounding + OSAT/PCB scale-up" },
+        { year: "FY29E", rate: 30.0, basis: "carried", note: "Carries forward 30% medium-term growth pace" }
+      ],
+      defaultMarginMode: "ebitda",
+      guidedEbitdaMargin: 15.5,
+      guidedEbitdaYears: ["FY27E"],
+      guidedMarginNote: "H2 margin recovery expected after Q2's 13.2% trough (FY26 was 15.9%)",
+      targets: [
+        { label: "Core EMS FY27", value: "30%+", detail: "Reiterated while pruning slow smart-meter billing" },
+        { label: "Order book", value: "₹10,625 Cr", detail: "+31% YoY across auto, aero & industrial" },
+        { label: "H1 EBITDA margin", value: "14.1%", detail: "Mix improvement guided in H2 FY27" }
+      ]
+    },
+    whatChanged: {
+      headline: "Kept 30%+ core EMS growth target on ₹10,625 Cr backlog, while deliberate smart-meter pause slowed Q2.",
+      summary: "Q2 sales grew just 4.4% YoY (13.2% EBITDA) as management curbed smart meters to lower receivables; borrowings rose for OSAT/PCB.",
+      catalysts: [
+        "Order book expanded +31% YoY to ₹10,625 Cr (2.7× TTM sales).",
+        "Trades ~42% below post-IPO median P/E (68.5× vs 117.5×).",
+        "H2 margin uplift guided as high-mix industrial/aero ramps."
+      ],
+      watchouts: [
+        "Past FY25/FY26 top-line misses make H2 execution critical.",
+        "Higher D&A and finance costs pressured Q2 PAT (-66% YoY).",
+        "Heavy capex pushed Sep 2026 borrowings to ₹1,986 Cr."
+      ]
+    },
+    trackRecord: {
+      fy26Projected: "~₹4,500 Cr initial street/call outlook",
+      fy26Delivered: "₹3,626 Cr (+33.2% YoY)",
+      fy26Verdict: "Missed",
+      fy26Note: "Execution & smart-meter recalibration trimmed FY26 delivery.",
+      fy27TargetMidCr: 4714,
+      fy27TargetLabel: "~₹4,714 Cr (+30%)",
+      h1ActualCr: 1899,
+      h1Note: "40.3% delivered in H1; heavier H2 dispatch schedule."
+    },
+    annualSalesHistory: [
+      { fy: "FY21", sales: 420 },
+      { fy: "FY22", sales: 706 },
+      { fy: "FY23", sales: 1126 },
+      { fy: "FY24", sales: 1805 },
+      { fy: "FY25", sales: 2722 },
+      { fy: "FY26", sales: 3626 }
+    ],
+    pl: {
+      note: "Consolidated · ₹ crore unless stated",
+      fy26:  { revenue: 3626, opCosts: 3048, ebitda: 578, da: 107, ebit: 471, finance: 121, otherIncome: 154, oneOffs: 0, pbt: 504, tax: 140, netProfit: 364, eps: 54.28 },
+      h1fy26:{ revenue: 1585, opCosts: 1325, ebitda: 260, da: 36,  ebit: 224, finance: 41,  otherIncome: 61,  oneOffs: 0, pbt: 244, tax: 53,  netProfit: 191, eps: 28.78 },
+      h1fy27:{ revenue: 1899, opCosts: 1641, ebitda: 258, da: 75,  ebit: 183, finance: 76,  otherIncome: 36,  oneOffs: 0, pbt: 142, tax: 57,  netProfit: 85,  eps: 14.38 }
+    },
+    sources: {
+      transcriptLabel: "Q2 FY27 transcript (BSE)",
+      transcriptUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=4ae9981d-2a6b-4fe2-a66c-a098af4d27e4.pdf",
+      pptLabel: "Q2 FY27 presentation",
+      pptUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=32e938f1-a9e8-4747-b689-93dbd2177efb.pdf",
+      resultsLabel: "Q2 FY27 results",
+      resultsUrl: "https://www.screener.in/company/source/quarter/1275358/9/2026/",
+      annualReportUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/7b3ec474-8dc9-46bc-bf3b-64d55d3b6c30.pdf",
+      irUrl: "https://www.kaynestechnology.co.in/",
+      screenerUrl: "https://www.screener.in/company/KAYNES/consolidated/"
+    },
+    compareWith: ["syrma-sgs", "avalon-technologies"]
+  },
+  {
+    slug: "zen-technologies",
+    name: "Zen Technologies",
+    ticker: "ZENTEC",
+    bseCode: "533339",
+    sector: "Defence Simulators & Anti-Drone",
+    oneLiner: "Combat training simulators and counter-drone systems for Indian & export armed forces.",
+    themes: ["order-giants", "ai-power"],
+    featured: false,
+    price: 1928.90,
+    priceDate: SNAPSHOT_DATE,
+    marketCapCr: 17444,
+    sharesCr: 9.04,
+    ownerShareRatio: 0.90,
+    fundamentals: {
+      rocePct: 16.2,
+      roePct: 10.7,
+      debtToEquity: 0.01,
+      high52W: 2044,
+      low52W: 1223,
+      promoterPct: 48.51,
+      promoter1YChange: 0.0,
+      pledgePct: 0.0,
+      fiiPct: 6.60,
+      diiPct: 10.76,
+      creditRating: "CRISIL A / Positive"
+    },
+    industryBenchmark: {
+      name: "Aerospace & Defence Tech",
+      industryPe: 64.2,
+      industryGrowthCagr: "22–26%",
+      industryGrowthMid: 24,
+      note: "Indigenous defence capex, simulators & counter-UAS"
+    },
+    orderBook: {
+      hasOrderBook: true,
+      amountCr: 1376,
+      asOf: "Sep 2026",
+      inflowNote: "+₹482 Cr Q2 wins"
+    },
+    priceHistory1Y: {
+      roc12mPct: 38.86,
+      roc6mPct: 7.53,
+      points: [
+        ["2025-12-08", 1389.1], ["2025-12-22", 1374.8], ["2026-01-05", 1293.0], ["2026-01-19", 1287.6],
+        ["2026-02-09", 1314.3], ["2026-02-23", 1359.9], ["2026-03-09", 1364.7], ["2026-03-23", 1356.2],
+        ["2026-04-06", 1541.4], ["2026-04-27", 1671.1], ["2026-05-11", 1554.9], ["2026-05-25", 1664.7],
+        ["2026-06-08", 1793.8], ["2026-06-22", 1771.2], ["2026-07-06", 1880.4], ["2026-07-20", 1768.7],
+        ["2026-08-10", 1857.2], ["2026-08-24", 1820.1], ["2026-09-07", 1722.6], ["2026-09-21", 1682.4],
+        ["2026-10-05", 1528.8], ["2026-10-26", 1588.4], ["2026-11-09", 1743.7], ["2026-11-23", 1793.2],
+        ["2026-12-07", 1928.9]
+      ]
+    },
+    flags: {
+      green: [
+        { tag: "Zero debt · Net cash", detail: "D/E 0.01 · CRISIL A / Positive rating" },
+        { tag: "0% pledge · Steady 48.5%", detail: "Zero promoter selling (flat YoY) · DII +2.8 pp" },
+        { tag: "38.2% Q2 EBITDA", detail: "Operational margin surged +10.9 pp QoQ" },
+        { tag: "+₹482 Cr Q2 orders", detail: "₹1,376 Cr backlog (incl. ₹381 Cr sticky AMC)" }
+      ],
+      red: [
+        { tag: "FY26 revenue drop", detail: "FY26 sales fell -29% YoY on tender delays" },
+        { tag: "H2-heavy target", detail: "Needs ₹763 Cr in H2 (~61% of ₹1,250 Cr goal)" },
+        { tag: "Rich P/E multiple", detail: "82.8× P/E vs 74.1× median & 64.2× defence" },
+        { tag: "Domestic tender skew", detail: "93% of Sep '26 order book is domestic" }
+      ]
+    },
+    guidanceHistory: {
+      reliabilityScore: 66,
+      reliabilityLabel: "Moderate",
+      periods: [
+        { period: "FY24", guided: "₹400+ Cr", actual: "₹440 Cr (+101%)", delta: "+10.0%", status: "beat" },
+        { period: "FY25", guided: "₹900 Cr", actual: "₹974 Cr (+121%)", delta: "+8.2%", status: "beat" },
+        { period: "FY26", guided: "High base growth", actual: "₹688 Cr (-29%)", delta: "Tender lag", status: "miss" },
+        { period: "Q1 FY27", guided: "Gradual start", actual: "₹142 Cr (-10%)", delta: "Soft Q1", status: "miss" },
+        { period: "Q2 FY27", guided: "Anti-drone ramp", actual: "₹345 Cr (+99%)", delta: "38.2% EB", status: "beat" },
+        { period: "FY27E", guided: "₹1,200–1,300 Cr", actual: "₹487 Cr H1", delta: "39.0% done", status: "progress", progressPct: 39.0 }
+      ]
+    },
+    peHistory: {
+      spanLabel: "Since Aug 2022 listing (4.3 years)",
+      isFullFiveYear: false,
+      median: 74.1,
+      low: 41.5,
+      lowDate: "Jan 2026",
+      high: 159.6,
+      highDate: "Sep 2022",
+      sourceUrl: "https://www.screener.in/company/ZENTEC/consolidated/#chart"
+    },
+    guidance: {
+      status: "maintained",
+      statusLabel: "Maintained",
+      revenueDisplay: "74–89%",
+      revenueNote: "₹1,200–1,300 Cr FY27 · ~35% EBITDA",
+      sortGrowthPct: 81.7,
+      callLabel: "Q2 FY27 call · Nov 2026",
+      callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=50a5ff5f-7ac9-48a2-9089-50264dd507a7.pdf",
+      forecastRevenueRates: [
+        { year: "FY27E", rate: 81.7, basis: "guided", note: "Midpoint of ₹1,200–1,300 Cr FY27 revenue guidance" },
+        { year: "FY28E", rate: 35.0, basis: "guided", note: "Multi-year defence & counter-drone ramp toward FY28/29 scale" },
+        { year: "FY29E", rate: 35.0, basis: "carried", note: "Carries forward FY28E compounding pace" }
+      ],
+      defaultMarginMode: "ebitda",
+      guidedEbitdaMargin: 35.0,
+      guidedEbitdaYears: ["FY27E", "FY28E"],
+      guidedMarginNote: "Mid-30s% operational EBITDA margin reaffirmed on Q2 FY27 call",
+      targets: [
+        { label: "FY27 revenue", value: "₹1,200–1,300 Cr", detail: "Reaffirmed after +99% YoY Q2 jump" },
+        { label: "Operational EBITDA", value: "~35%", detail: "H1 already 35.1% (Q2 hit 38.2%)" },
+        { label: "AMC recurring pool", value: "₹381 Cr", detail: "28% of ₹1,376 Cr order book" }
+      ]
+    },
+    whatChanged: {
+      headline: "Rebounded +99% YoY to record ₹345 Cr quarter and reaffirmed ₹1,200–1,300 Cr FY27 target.",
+      summary: "Q2 operational EBITDA margin jumped to 38.2% alongside ₹482 Cr fresh wins; 61% of full-year sales target sits in H2.",
+      catalysts: [
+        "Record ₹345 Cr Q2 revenue (+99% YoY, +144% QoQ) at 38.2% EBITDA margin.",
+        "Near-debt-free (D/E 0.01) with ₹1,376 Cr order book.",
+        "DIIs raised stake +2.8 pp YoY to 10.8%."
+      ],
+      watchouts: [
+        "Requires ₹763 Cr in H2 FY27 (vs ₹487 Cr in H1) to hit midpoint.",
+        "FY26 tender delays showed defence revenue lumpiness.",
+        "Minority interest claims ~10% of consolidated PAT."
+      ]
+    },
+    trackRecord: {
+      fy26Projected: "Lumpy defence pipeline after ₹974 Cr FY25",
+      fy26Delivered: "₹688 Cr (-29.4% YoY)",
+      fy26Verdict: "Missed",
+      fy26Note: "Delayed MOD/export tender conversions pushed deliveries into FY27.",
+      fy27TargetMidCr: 1250,
+      fy27TargetLabel: "₹1,200–1,300 Cr",
+      h1ActualCr: 487,
+      h1Note: "39.0% delivered in H1 after sharp Q2 ramp (₹345 Cr)."
+    },
+    annualSalesHistory: [
+      { fy: "FY21", sales: 55 },
+      { fy: "FY22", sales: 70 },
+      { fy: "FY23", sales: 219 },
+      { fy: "FY24", sales: 440 },
+      { fy: "FY25", sales: 974 },
+      { fy: "FY26", sales: 688 }
+    ],
+    pl: {
+      note: "Consolidated · ₹ crore unless stated (EPS reflects ~90% owner share)",
+      fy26:  { revenue: 688, opCosts: 443, ebitda: 245, da: 24, ebit: 221, finance: 10, otherIncome: 86, oneOffs: 0, pbt: 297, tax: 79, netProfit: 218, eps: 21.43 },
+      h1fy26:{ revenue: 332, opCosts: 203, ebitda: 129, da: 12, ebit: 117, finance: 5,  otherIncome: 48, oneOffs: 0, pbt: 159, tax: 44, netProfit: 115, eps: 11.87 },
+      h1fy27:{ revenue: 487, opCosts: 318, ebitda: 169, da: 17, ebit: 152, finance: 2,  otherIncome: 33, oneOffs: 0, pbt: 183, tax: 49, netProfit: 134, eps: 13.74 }
+    },
+    sources: {
+      transcriptLabel: "Q2 FY27 transcript (BSE)",
+      transcriptUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=50a5ff5f-7ac9-48a2-9089-50264dd507a7.pdf",
+      pptLabel: "Q2 FY27 presentation",
+      pptUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=489491dd-3b6c-4400-b809-56d8f9b846e8.pdf",
+      resultsLabel: "Q2 FY27 results",
+      resultsUrl: "https://www.screener.in/company/source/quarter/3791/9/2026/",
+      annualReportUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/75a5280b-90c2-479f-aa9d-890f52712cf9.pdf",
+      irUrl: "https://www.zentechnologies.com/",
+      screenerUrl: "https://www.screener.in/company/ZENTEC/consolidated/"
+    },
+    compareWith: ["mtar-technologies", "transformers-and-rectifiers"]
+  },
+  {
+    slug: "transformers-and-rectifiers",
+    name: "Transformers & Rectifiers",
+    ticker: "TARIL",
+    bseCode: "532928",
+    sector: "Power T&D & HV Transformers",
+    oneLiner: "Extra-high-voltage power, furnace & rectifier transformers supplying utilities and nuclear grids.",
+    themes: ["order-giants", "ai-power", "below-median"],
+    featured: false,
+    price: 295.35,
+    priceDate: SNAPSHOT_DATE,
+    marketCapCr: 8874,
+    sharesCr: 30.05,
+    ownerShareRatio: 0.973,
+    fundamentals: {
+      rocePct: 23.3,
+      roePct: 19.1,
+      debtToEquity: 0.35,
+      high52W: 372,
+      low52W: 224,
+      promoterPct: 64.36,
+      promoter1YChange: 0.0,
+      pledgePct: 0.0,
+      fiiPct: 6.98,
+      diiPct: 1.19,
+      creditRating: "IND A+ / Stable"
+    },
+    industryBenchmark: {
+      name: "Power Transformers & T&D",
+      industryPe: 56.5,
+      industryGrowthCagr: "18–22%",
+      industryGrowthMid: 20,
+      note: "Grid upgradation, HVDC corridors & industrial capex"
+    },
+    orderBook: {
+      hasOrderBook: true,
+      amountCr: 7237,
+      asOf: "Sep 2026",
+      inflowNote: "H1 inflows ₹3,283 Cr (+161%)"
+    },
+    priceHistory1Y: {
+      roc12mPct: 5.41,
+      roc6mPct: -6.27,
+      points: [
+        ["2025-12-08", 280.2], ["2025-12-22", 288.6], ["2026-01-05", 274.3], ["2026-01-19", 232.5],
+        ["2026-02-09", 271.11], ["2026-02-23", 310.14], ["2026-03-09", 276.85], ["2026-03-23", 272.15],
+        ["2026-04-06", 281.45], ["2026-04-27", 334.2], ["2026-05-11", 300.8], ["2026-05-25", 320.55],
+        ["2026-06-08", 315.1], ["2026-06-22", 334.45], ["2026-07-06", 344.75], ["2026-07-20", 295.0],
+        ["2026-08-10", 298.05], ["2026-08-24", 303.45], ["2026-09-07", 288.5], ["2026-09-21", 277.65],
+        ["2026-10-05", 290.65], ["2026-10-26", 298.3], ["2026-11-09", 314.8], ["2026-11-23", 291.5],
+        ["2026-12-07", 295.35]
+      ]
+    },
+    flags: {
+      green: [
+        { tag: "₹7,237 Cr order book", detail: "2.56× TTM sales · +32% YoY backlog" },
+        { tag: "23% below 5Y median", detail: "29.1× P/E vs 38.6× 5Y median & 56.5× peers" },
+        { tag: "0% pledge · 64.4% own", detail: "Zero promoter dilution YoY · IND A+ / Stable" },
+        { tag: "First NPCIL nuclear win", detail: "Q2 inflows +97% YoY (Kaiga Units 5 & 6)" }
+      ],
+      red: [
+        { tag: "FY26 guidance cut", detail: "Delivered ₹2,507 Cr vs ₹3,500 Cr initial target" },
+        { tag: "Institutional trim", detail: "FII (-4.2 pp) & DII (-4.8 pp) pared stakes YoY" },
+        { tag: "Working-capital capex", detail: "Borrowings rose to ₹581 Cr (D/E 0.35)" },
+        { tag: "H2 steep ramp needed", detail: "41% done in H1 vs ₹3,200 Cr full-year goal" }
+      ]
+    },
+    guidanceHistory: {
+      reliabilityScore: 64,
+      reliabilityLabel: "Moderate",
+      periods: [
+        { period: "FY24", guided: "Turnaround", actual: "₹1,291 Cr (-7%)", delta: "Delayed", status: "miss" },
+        { period: "FY25", guided: "₹2,000 Cr", actual: "₹2,017 Cr (+56%)", delta: "+0.9%", status: "beat" },
+        { period: "FY26", guided: "₹3,500 Cr init.", actual: "₹2,507 Cr (+24%)", delta: "-28.4%", status: "miss" },
+        { period: "Q1 FY27", guided: "16% EBITDA", actual: "₹572 Cr (16.3%)", delta: "+0.3 pp", status: "met" },
+        { period: "Q2 FY27", guided: "Strong H1 wins", actual: "₹739 Cr (+61%)", delta: "17.5% EB", status: "beat" },
+        { period: "FY27E", guided: "₹3,200 Cr (+28%)", actual: "₹1,311 Cr H1", delta: "41.0% done", status: "progress", progressPct: 41.0 }
+      ]
+    },
+    peHistory: {
+      spanLabel: "5 years (Dec 2021 – Dec 2026)",
+      isFullFiveYear: true,
+      median: 38.6,
+      low: 20.7,
+      lowDate: "May 2023",
+      high: 488.6,
+      highDate: "Apr 2024",
+      sourceUrl: "https://www.screener.in/company/TARIL/consolidated/#chart"
+    },
+    guidance: {
+      status: "maintained",
+      statusLabel: "Maintained",
+      revenueDisplay: "~25–28%",
+      revenueNote: "₹3,200 Cr FY27 · ~16% EBITDA · 9–10% PAT",
+      sortGrowthPct: 27.6,
+      callLabel: "Q2 FY27 call · Oct 2026",
+      callUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=c6ea7143-b11b-476d-b641-f95e60046a6c.pdf",
+      forecastRevenueRates: [
+        { year: "FY27E", rate: 27.6, basis: "guided", note: "Implied growth from FY26 ₹2,507 Cr to ₹3,200 Cr target" },
+        { year: "FY28E", rate: 25.0, basis: "carried", note: "Supported by ₹7,237 Cr order book (18–24M visibility)" },
+        { year: "FY29E", rate: 25.0, basis: "carried", note: "Carries forward T&D capacity-backed growth pace" }
+      ],
+      defaultMarginMode: "ebitda",
+      guidedEbitdaMargin: 16.0,
+      guidedEbitdaYears: ["FY27E"],
+      guidedMarginNote: "~16% EBITDA & 9–10% PAT margin framework (H1 FY27 EBITDA 16.9%)",
+      targets: [
+        { label: "FY27 revenue", value: "₹3,200 Cr", detail: "+28% YoY backed by ₹7,237 Cr backlog" },
+        { label: "Margins", value: "~16% EB / 9–10% PAT", detail: "Q2 EBITDA hit 17.5%" },
+        { label: "Order inflows (H1)", value: "₹3,283 Cr", detail: "+161% YoY incl. maiden nuclear order" }
+      ]
+    },
+    whatChanged: {
+      headline: "Held ₹3,200 Cr FY27 target as Q2 revenue surged +61% YoY and backlog reached ₹7,237 Cr.",
+      summary: "Won first NPCIL nuclear transformer order alongside ₹1,169 Cr Q2 inflows; trades at 29.1× P/E (25% below 5Y median) after FY26 cut.",
+      catalysts: [
+        "₹7,237 Cr unexecuted backlog covers 2.56× trailing 12-month sales.",
+        "Trades at 29.1× P/E vs 38.6× 5Y median and 56.5× peers (~1.0× PEG).",
+        "H1 EBITDA margin of 16.9% tracks ahead of ~16% full-year framework."
+      ],
+      watchouts: [
+        "Cut FY26 target sharply (₹2,507 Cr actual vs ₹3,500 Cr initial).",
+        "Both FII and DII holdings stepped down over the last year.",
+        "Requires ₹1,889 Cr H2 revenue (59% of FY27 target)."
+      ]
+    },
+    trackRecord: {
+      fy26Projected: "₹3,500 Cr initial target (cut mid-year)",
+      fy26Delivered: "₹2,507 Cr (+24.3% YoY)",
+      fy26Verdict: "Missed",
+      fy26Note: "Delayed backward integration & plant timelines slowed FY26.",
+      fy27TargetMidCr: 3200,
+      fy27TargetLabel: "₹3,200 Cr (+28%)",
+      h1ActualCr: 1311,
+      h1Note: "41.0% achieved in H1; Q2 accelerated to ₹739 Cr (+61% YoY)."
+    },
+    annualSalesHistory: [
+      { fy: "FY21", sales: 742 },
+      { fy: "FY22", sales: 1158 },
+      { fy: "FY23", sales: 1396 },
+      { fy: "FY24", sales: 1291 },
+      { fy: "FY25", sales: 2017 },
+      { fy: "FY26", sales: 2507 }
+    ],
+    pl: {
+      note: "Consolidated · ₹ crore unless stated",
+      fy26:  { revenue: 2507, opCosts: 2124, ebitda: 383, da: 30, ebit: 353, finance: 51, otherIncome: 61, oneOffs: 0, pbt: 363, tax: 91, netProfit: 272, eps: 8.81 },
+      h1fy26:{ revenue: 989,  opCosts: 849,  ebitda: 140, da: 15, ebit: 125, finance: 23, otherIncome: 34, oneOffs: 0, pbt: 135, tax: 31, netProfit: 104, eps: 3.37 },
+      h1fy27:{ revenue: 1311, opCosts: 1089, ebitda: 222, da: 14, ebit: 208, finance: 29, otherIncome: 19, oneOffs: 0, pbt: 198, tax: 53, netProfit: 145, eps: 4.71 }
+    },
+    sources: {
+      transcriptLabel: "Q2 FY27 transcript (BSE)",
+      transcriptUrl: "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=c6ea7143-b11b-476d-b641-f95e60046a6c.pdf",
+      pptLabel: "Q2 FY27 presentation",
+      pptUrl: "https://nsearchives.nseindia.com/corporate/TRIL_13102026154828_InvestorPresentationQ2202627.pdf",
+      resultsLabel: "Q2 FY27 results",
+      resultsUrl: "https://www.screener.in/company/source/quarter/3458/9/2026/",
+      annualReportUrl: "https://www.bseindia.com/xml-data/corpfiling/AttachHis/a2c9ff7a-43ae-4cb0-a4c7-4acf5cd1b7e1.pdf",
+      irUrl: "https://www.transformerindia.com/",
+      screenerUrl: "https://www.screener.in/company/TARIL/consolidated/"
+    },
+    compareWith: ["td-power-systems", "zen-technologies"]
+  },
+  {
     slug: "polycab-india",
     name: "Polycab India",
     ticker: "POLYCAB",
@@ -1011,6 +1546,12 @@ const STOCKS = [
       industryGrowthCagr: "13–15%",
       industryGrowthMid: 14,
       note: "Domestic power T&D, real estate & electrification"
+    },
+    orderBook: {
+      hasOrderBook: false,
+      amountCr: null,
+      modelLabel: "Dealer / B2B",
+      inflowNote: "Fast-turn W&C + FMEG"
     },
     priceHistory1Y: {
       roc12mPct: 0.01,
@@ -1164,6 +1705,12 @@ const STOCKS = [
       industryGrowthCagr: "6–8%",
       industryGrowthMid: 7,
       note: "Global enterprise IT & AI modernization spend"
+    },
+    orderBook: {
+      hasOrderBook: false,
+      amountCr: null,
+      modelLabel: "$9.6B Q2 TCV",
+      inflowNote: "Quarterly deal TCV"
     },
     priceHistory1Y: {
       roc12mPct: -21.16,
