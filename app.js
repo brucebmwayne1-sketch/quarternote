@@ -1,0 +1,2494 @@
+// QuarterNote — Carbon-Obsidian Precision Fintech & Interactive Forecast Studio
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "quarternote_saved_slugs_v1";
+  const THEME_KEY = "quarternote_theme_v3";
+  const FORECAST_YEARS = [
+    { key: "FY27E", endDate: "2027-03-31" },
+    { key: "FY28E", endDate: "2028-03-31" },
+    { key: "FY29E", endDate: "2029-03-31" }
+  ];
+
+  const ICON_EXT = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const ICON_BACK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const ICON_SLIDERS = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 21V14M4 10V3M12 21V12M12 8V3M20 21V16M20 12V3M2 14H6M10 8H14M18 16H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+  const ICON_BOOKMARK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21V4.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>`;
+  const ICON_BOOKMARK_FILL = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21V4.5Z"/></svg>`;
+  const ICON_CHECK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/><path d="M8.5 12.2L10.8 14.5L15.8 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const ICON_ALERT = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5L21 19.5H3L12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 10V13.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.7" r="1" fill="currentColor"/></svg>`;
+
+  const state = {
+    spotlightSlug: "td-power-systems",
+    spotlightPeMode: "current", // 'current' | 'median'
+    discoverTheme: "all",
+    screenerTab: "all",
+    screenerSort: "guidance_desc",
+    minGrowth: "",
+    maxPe: "",
+    savedSlugs: loadSaved(),
+    forecastOpenBySlug: {},
+    forecastModelBySlug: {},
+    priceRangeBySlug: {}, // '1Y' | '6M' | '3M'
+    showFormulaBySlug: {}
+  };
+
+  function loadSaved() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function persistSaved() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedSlugs));
+    } catch {}
+    updateSavedBadge();
+  }
+
+  function updateSavedBadge() {
+    const badge = document.getElementById("saved-count");
+    if (!badge) return;
+    if (state.savedSlugs.length > 0) {
+      badge.hidden = false;
+      badge.textContent = String(state.savedSlugs.length);
+    } else {
+      badge.hidden = true;
+    }
+  }
+
+  function showToast(msg) {
+    const region = document.getElementById("toast-region");
+    if (!region) return;
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    region.appendChild(el);
+    setTimeout(() => el.remove(), 2200);
+  }
+
+  function initThemeToggle() {
+    const btn = document.getElementById("theme-toggle-btn");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
+      showToast(next === "dark" ? "Obsidian dark mode" : "Daylight mode");
+    });
+  }
+
+  // ==================== FINANCIAL MATH ====================
+  function roundTo(val, decimals) {
+    const f = Math.pow(10, decimals);
+    return Math.round(val * f) / f;
+  }
+
+  function formatInr(num, decimals = 0) {
+    if (num === null || num === undefined || Number.isNaN(num)) return "—";
+    return Number(num).toLocaleString("en-IN", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function formatCompactCr(num) {
+    if (num >= 100000) return `${(num / 100000).toFixed(1)}L`;
+    if (num >= 10000) return `${(num / 1000).toFixed(0)}k`;
+    if (num >= 1000) return `${(num / 1000).toFixed(1)}k`;
+    return String(Math.round(num));
+  }
+
+  function formatPct(num, decimals = 1, showPlus = false) {
+    if (num === null || num === undefined || Number.isNaN(num)) return "—";
+    const sign = showPlus && num > 0 ? "+" : "";
+    return `${sign}${roundTo(num, decimals).toFixed(decimals)}%`;
+  }
+
+  function formatCagrDisplay(num) {
+    if (num === null || num === undefined || Number.isNaN(num)) return { text: "—", title: "" };
+    const exact = formatPct(num, 1, true);
+    if (num >= 999.5) return { text: ">999%", title: `${exact} annualized` };
+    if (Math.abs(num) >= 100) return { text: formatPct(num, 0, true), title: `${exact} annualized` };
+    return { text: exact, title: "" };
+  }
+
+  function yearsBetween(startIso, endIso) {
+    const start = new Date(startIso + "T00:00:00Z");
+    const end = new Date(endIso + "T00:00:00Z");
+    return (end - start) / (1000 * 60 * 60 * 24) / 365;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getStockBySlug(slug) {
+    return STOCKS.find((s) => s.slug === slug) || null;
+  }
+
+  function computeHistoricalCagr(stock) {
+    const hist = stock.annualSalesHistory;
+    if (!hist || hist.length < 2) return { cagrPct: 10, years: 0, start: null, end: null };
+    const maxSpan = Math.min(5, hist.length - 1);
+    const start = hist[hist.length - 1 - maxSpan];
+    const end = hist[hist.length - 1];
+    const cagr = (Math.pow(end.sales / start.sales, 1 / maxSpan) - 1) * 100;
+    return { cagrPct: roundTo(cagr, 2), years: maxSpan, start, end };
+  }
+
+  function computeDerivedMetrics(stock) {
+    const fy = stock.pl.fy26;
+    const h1Old = stock.pl.h1fy26;
+    const h1New = stock.pl.h1fy27;
+    const ttmEps = fy.eps + h1New.eps - h1Old.eps;
+    const trailingPe = roundTo(stock.price / ttmEps, 2);
+    const ttmEbitda = Math.round(fy.ebitda + h1New.ebitda - h1Old.ebitda);
+    const histCagr = computeHistoricalCagr(stock);
+    const peVsMedianPct = stock.peHistory && stock.peHistory.median
+      ? roundTo(((trailingPe - stock.peHistory.median) / stock.peHistory.median) * 100, 1)
+      : null;
+    const pegGuided = stock.guidance.sortGrowthPct
+      ? roundTo(trailingPe / stock.guidance.sortGrowthPct, 2)
+      : null;
+
+    return {
+      ttmEps: roundTo(ttmEps, 2),
+      trailingPe,
+      ttmEbitda,
+      histCagr,
+      peVsMedianPct,
+      pegGuided,
+      fy26EbitdaMargin: roundTo((fy.ebitda / fy.revenue) * 100, 2),
+      fy26NetMargin: roundTo((fy.netProfit / fy.revenue) * 100, 2),
+      fy26TaxRate: fy.pbt > 0 ? Math.max(0, Math.min(0.45, fy.tax / fy.pbt)) : 0.25,
+      daShare: fy.da / fy.revenue,
+      finShare: fy.finance / fy.revenue,
+      othShare: fy.otherIncome / fy.revenue
+    };
+  }
+
+  // ==================== 3 VISUAL SCORES (MOMENTUM, QUALITY, VALUE PEG) ====================
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function computeStockScores(stock, m) {
+    // 1. Momentum Score (0-100) from average of 12M & 6M ROC
+    const ph = stock.priceHistory1Y;
+    const avgRoc = (ph.roc12mPct + ph.roc6mPct) / 2;
+    const momentum = Math.round(clamp(50 + avgRoc * 0.55, 5, 99));
+
+    // 2. Quality Score (0-100) from ROCE (35), ROE (25), Low D/E (20), EBITDA margin (20)
+    const f = stock.fundamentals;
+    const rocePts = Math.min(35, (f.rocePct / 35) * 35);
+    const roePts = Math.min(25, (f.roePct / 28) * 25);
+    const debtPts = Math.max(0, 20 - f.debtToEquity * 22);
+    const marginPts = Math.min(20, (m.fy26EbitdaMargin / 24) * 20);
+    const quality = Math.round(clamp(rocePts + roePts + debtPts + marginPts, 5, 99));
+
+    // 3. Value Score (0-100) — Peter Lynch PEG using forward 3-year Revenue CAGR (always CAGR)
+    const defModel = createDefaultForecastModel(stock);
+    const defFc = calculateForecast(stock, defModel);
+    const rev3yCagr = roundTo((Math.pow(defFc[2].revenue / stock.pl.fy26.revenue, 1 / 3) - 1) * 100, 1);
+    const pat3yCagr = defFc[2].netProfit > 0 && stock.pl.fy26.netProfit > 0
+      ? roundTo((Math.pow(defFc[2].netProfit / stock.pl.fy26.netProfit, 1 / 3) - 1) * 100, 1)
+      : rev3yCagr;
+    const growthForPeg = Math.max(1, rev3yCagr);
+    const peg = roundTo(m.trailingPe / growthForPeg, 2);
+    const value = Math.round(clamp(118 - 33 * peg, 5, 99));
+
+    return {
+      momentum,
+      avgRoc: roundTo(avgRoc, 1),
+      roc12m: ph.roc12mPct,
+      roc6m: ph.roc6mPct,
+      quality,
+      value,
+      peg,
+      rev3yCagr,
+      pat3yCagr
+    };
+  }
+
+  function scoreToneClass(score) {
+    if (score >= 70) return "score-good";
+    if (score >= 45) return "score-mid";
+    return "score-low";
+  }
+
+  function renderScoreRing(label, score, subtext) {
+    const r = 19;
+    const circ = 2 * Math.PI * r;
+    const offset = circ * (1 - score / 100);
+    const cls = scoreToneClass(score);
+    return `
+      <div class="score-cell">
+        <div class="score-ring-wrap" aria-label="${label} score ${score} out of 100">
+          <svg class="score-ring-svg" viewBox="0 0 46 46">
+            <circle class="score-ring-bg" cx="23" cy="23" r="${r}" />
+            <circle class="score-ring-fg ${cls}" cx="23" cy="23" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" />
+          </svg>
+          <span class="score-ring-num">${score}</span>
+        </div>
+        <div class="score-meta">
+          <span class="score-name">${label}</span>
+          <span class="score-detail">${escapeHtml(subtext)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function formatShortDate(iso) {
+    const d = new Date(iso + "T00:00:00Z");
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit", timeZone: "UTC" });
+  }
+
+  function getPriceSlice(stock, rangeKey) {
+    const pts = stock.priceHistory1Y.points;
+    if (rangeKey === "3M") return pts.slice(-7);
+    if (rangeKey === "6M") return pts.slice(-13);
+    return pts;
+  }
+
+  function renderInteractivePriceChartSvg(stock, rangeKey) {
+    const pts = getPriceSlice(stock, rangeKey);
+    const vals = pts.map((p) => p[1]);
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    const span = Math.max(1, max - min);
+    const startVal = vals[0];
+    const endVal = vals[vals.length - 1];
+    const isUp = endVal >= startVal;
+    const strokeCol = isUp ? "var(--up)" : "var(--down)";
+    const gradId = `price-grad-${stock.slug}-${rangeKey}`;
+
+    const W = 480, H = 152;
+    const padL = 8, padR = 8, padT = 14, padB = 22;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const baseY = padT + plotH;
+
+    const coords = pts.map((p, i) => {
+      const x = padL + (i / Math.max(1, pts.length - 1)) * plotW;
+      const y = padT + plotH - ((p[1] - min) / span) * plotH;
+      return { date: p[0], price: p[1], x, y };
+    });
+
+    const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const areaD = `${lineD} L${coords[coords.length - 1].x.toFixed(1)},${baseY} L${coords[0].x.toFixed(1)},${baseY} Z`;
+    const last = coords[coords.length - 1];
+    const mid = coords[Math.floor(coords.length / 2)];
+
+    return {
+      svg: `
+        <svg class="price-svg" id="stock-price-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(stock.name)} ${rangeKey} NSE closing price chart">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="2 3" />
+          <line x1="${padL}" y1="${(padT + plotH / 2).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH / 2).toFixed(1)}" stroke="var(--border-soft)" stroke-width="1" stroke-dasharray="2 3" />
+          <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="var(--border-soft)" stroke-width="1" />
+          <path d="${areaD}" fill="url(#${gradId})" />
+          <path d="${lineD}" fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <line id="chart-crosshair" x1="${last.x.toFixed(1)}" y1="${padT}" x2="${last.x.toFixed(1)}" y2="${baseY}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3" opacity="0" />
+          <circle id="chart-dot" cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="3.8" fill="var(--bg-surface)" stroke="${strokeCol}" stroke-width="2.2" />
+          <text x="${padL}" y="${H - 5}" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-muted)">${formatShortDate(coords[0].date)}</text>
+          <text x="${(W / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-muted)">${formatShortDate(mid.date)}</text>
+          <text x="${W - padR}" y="${H - 5}" text-anchor="end" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-muted)">${formatShortDate(last.date)}</text>
+        </svg>
+      `,
+      coords,
+      periodRoc: roundTo(((endVal - startVal) / startVal) * 100, 1),
+      isUp,
+      endPrice: endVal,
+      endDate: last.date
+    };
+  }
+
+  // ==================== FINTECH SVG CURVES & GAUGES ====================
+  function renderMiniSparkSvg(stock) {
+    const pts = stock.annualSalesHistory.slice(-6).map((h) => h.sales);
+    const min = Math.min(...pts);
+    const max = Math.max(...pts);
+    const span = Math.max(1, max - min);
+    const W = 64, H = 24, pad = 3;
+    const coords = pts.map((v, i) => {
+      const x = pad + (i / Math.max(1, pts.length - 1)) * (W - pad * 2);
+      const y = H - pad - ((v - min) / span) * (H - pad * 2);
+      return [x, y];
+    });
+    const pathD = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" ");
+    const stroke = stock.guidance.status === "none" ? "var(--history-ink)" : "var(--up)";
+    const last = coords[coords.length - 1];
+    return `
+      <svg class="spark-mini" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+        <path d="${pathD}" fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2" fill="${stroke}" />
+      </svg>
+    `;
+  }
+
+  function renderRevenueCurveSvg(stock, fc, uid) {
+    const hist = stock.annualSalesHistory.slice(-5); // FY22..FY26
+    const allPts = [
+      ...hist.map((h) => ({ label: h.fy, val: h.sales, isFc: false, basis: "actual" })),
+      ...fc.map((c) => ({ label: c.year, val: Math.max(0, c.revenue), isFc: true, basis: c.revBasis }))
+    ];
+
+    const W = 520, H = 138;
+    const padL = 22, padR = 26, padT = 24, padB = 24;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxVal = Math.max(1, ...allPts.map((p) => p.val));
+    const minVal = 0;
+
+    const xy = allPts.map((p, i) => {
+      const x = padL + (i / (allPts.length - 1)) * plotW;
+      const y = padT + plotH - ((p.val - minVal) / (maxVal - minVal)) * plotH;
+      return { ...p, x, y };
+    });
+
+    const splitIdx = hist.length - 1; // FY26 index
+    const actualPts = xy.slice(0, splitIdx + 1);
+    const fcPts = xy.slice(splitIdx); // starts at FY26 for continuous line
+
+    const linePath = (arr) => arr.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const baseY = padT + plotH;
+
+    const actualLine = linePath(actualPts);
+    const actualArea = `${actualLine} L${actualPts[actualPts.length - 1].x.toFixed(1)},${baseY} L${actualPts[0].x.toFixed(1)},${baseY} Z`;
+
+    const fcLine = linePath(fcPts);
+    const fcArea = `${fcLine} L${fcPts[fcPts.length - 1].x.toFixed(1)},${baseY} L${fcPts[0].x.toFixed(1)},${baseY} Z`;
+
+    const isUnguided = stock.guidance.status === "none";
+    const fcColor = isUnguided ? "var(--history-ink)" : "var(--up)";
+    const gradActual = `grad-act-${uid}`;
+    const gradFc = `grad-fc-${uid}`;
+
+    const basisStroke = (b) => {
+      if (b === "guided") return "var(--guided-ink)";
+      if (b === "history") return "var(--history-ink)";
+      if (b === "edited") return "var(--edited-ink)";
+      return "var(--carried-ink)";
+    };
+
+    const gridLines = [0.25, 0.5, 0.75, 1].map((frac) => {
+      const gy = padT + plotH * (1 - frac);
+      return `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="var(--border-soft)" stroke-width="1" />`;
+    }).join("");
+
+    const nodes = xy.map((p, i) => {
+      const col = p.isFc ? basisStroke(p.basis) : "var(--ink-secondary)";
+      const r = p.isFc ? 3.8 : i === splitIdx ? 3.5 : 2.5;
+      const showVal = p.isFc || i === splitIdx || i === 0;
+      return `
+        <g>
+          ${p.isFc ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="${col}" fill-opacity="0.14" />` : ""}
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="var(--bg-surface)" stroke="${col}" stroke-width="2" />
+          ${showVal ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="${p.isFc ? "700" : "500"}" fill="${p.isFc ? "var(--ink-primary)" : "var(--ink-secondary)"}">${formatCompactCr(p.val)}</text>` : ""}
+          <text x="${p.x.toFixed(1)}" y="${(H - 6).toFixed(1)}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="${p.isFc ? "700" : "500"}" fill="${p.isFc ? "var(--ink-primary)" : "var(--ink-muted)"}">${p.label}</text>
+        </g>
+      `;
+    }).join("");
+
+    const splitX = xy[splitIdx].x;
+
+    return `
+      <svg class="area-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue trajectory from ${hist[0].fy} actuals to FY29E forecast in crore rupees">
+        <defs>
+          <linearGradient id="${gradActual}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--ink-secondary)" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="var(--ink-secondary)" stop-opacity="0.01" />
+          </linearGradient>
+          <linearGradient id="${gradFc}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${fcColor}" stop-opacity="0.26" />
+            <stop offset="100%" stop-color="${fcColor}" stop-opacity="0.01" />
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="var(--border-strong)" stroke-width="1" />
+        <line x1="${splitX.toFixed(1)}" y1="${padT - 8}" x2="${splitX.toFixed(1)}" y2="${baseY}" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3" />
+        <path d="${actualArea}" fill="url(#${gradActual})" />
+        <path d="${fcArea}" fill="url(#${gradFc})" />
+        <path d="${actualLine}" fill="none" stroke="var(--ink-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${fcLine}" fill="none" stroke="${fcColor}" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" />
+        ${nodes}
+      </svg>
+    `;
+  }
+
+  function renderPeGauge(stock, m) {
+    const pe = stock.peHistory;
+    if (!pe) return "";
+    const min = Math.min(pe.low, m.trailingPe);
+    const max = Math.max(pe.high, m.trailingPe);
+    const span = Math.max(1, max - min);
+    const medPos = Math.max(3, Math.min(97, ((pe.median - min) / span) * 100));
+    const curPos = Math.max(3, Math.min(97, ((m.trailingPe - min) / span) * 100));
+    const isBelow = m.trailingPe <= pe.median;
+    const spanWord = pe.isFullFiveYear ? "5Y" : "Hist.";
+    const diffLabel = isBelow
+      ? `${Math.abs(m.peVsMedianPct).toFixed(0)}% below ${spanWord} median`
+      : `${m.peVsMedianPct.toFixed(0)}% above ${spanWord} median`;
+
+    return `
+      <div class="pe-gauge" aria-label="P/E position: current ${m.trailingPe.toFixed(1)}x versus ${spanWord} range ${pe.low}x to ${pe.high}x, median ${pe.median}x">
+        <div class="pe-gauge-head">
+          <span>${spanWord} P/E range</span>
+          <span class="${isBelow ? "pe-below" : "pe-above"}" style="font-weight:600;">${diffLabel}</span>
+        </div>
+        <div class="pe-gauge-track">
+          <div class="pe-gauge-median" style="left:${medPos.toFixed(1)}%;" title="Median ${pe.median}×"></div>
+          <div class="pe-gauge-current ${isBelow ? "is-below" : "is-above"}" style="left:${curPos.toFixed(1)}%;" title="Current ${m.trailingPe.toFixed(1)}×"></div>
+        </div>
+        <div class="pe-gauge-foot">
+          <span>Low ${pe.low.toFixed(1)}×</span>
+          <span>Med ${pe.median.toFixed(1)}×</span>
+          <span>High ${pe.high.toFixed(1)}×</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // ==================== TICKER TAPE ====================
+  function renderTickerTape(activeSlug) {
+    const el = document.getElementById("ticker-tape");
+    if (!el) return;
+    el.innerHTML = `
+      <div class="ticker-tape-inner">
+        ${STOCKS.map((s) => {
+          const m = computeDerivedMetrics(s);
+          const isCur = s.slug === activeSlug;
+          const tag = s.guidance.status === "none"
+            ? `${m.trailingPe.toFixed(1)}× P/E`
+            : `${s.guidance.revenueDisplay} guide`;
+          const cls = s.guidance.status === "none" ? "is-val" : "is-up";
+          return `
+            <a class="tape-chip ${isCur ? "is-current" : ""}" href="#stock/${s.slug}">
+              <span class="tape-sym">${escapeHtml(s.ticker)}</span>
+              <span class="tape-price">₹${formatInr(s.price, 0)}</span>
+              <span class="tape-tag ${cls}">${escapeHtml(tag)}</span>
+            </a>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  // ==================== FORECAST MODEL & MATH ====================
+  function createDefaultForecastModel(stock) {
+    const m = computeDerivedMetrics(stock);
+    const hasRevGuide = Array.isArray(stock.guidance.forecastRevenueRates);
+
+    const revRates = FORECAST_YEARS.map((fyObj, idx) => {
+      if (hasRevGuide) {
+        const g = stock.guidance.forecastRevenueRates[idx];
+        return { value: g.rate, defaultValue: g.rate, basis: g.basis, defaultBasis: g.basis, userEdited: false };
+      }
+      const baseBasis = idx === 0 ? "history" : "carried";
+      return { value: m.histCagr.cagrPct, defaultValue: m.histCagr.cagrPct, basis: baseBasis, defaultBasis: baseBasis, userEdited: false };
+    });
+
+    const guidedEbitda = stock.guidance.guidedEbitdaMargin;
+    const defaultMode = stock.guidance.defaultMarginMode || (guidedEbitda !== null ? "ebitda" : "net");
+
+    const ebitdaMargins = FORECAST_YEARS.map((fyObj) => {
+      if (guidedEbitda !== null) {
+        const isExplicitGuided = (stock.guidance.guidedEbitdaYears || []).includes(fyObj.key);
+        const basis = isExplicitGuided ? "guided" : "carried";
+        return { value: guidedEbitda, defaultValue: guidedEbitda, basis, defaultBasis: basis, userEdited: false };
+      }
+      return { value: m.fy26EbitdaMargin, defaultValue: m.fy26EbitdaMargin, basis: "carried", defaultBasis: "carried", userEdited: false };
+    });
+
+    const netMargins = FORECAST_YEARS.map(() => ({
+      value: m.fy26NetMargin,
+      defaultValue: m.fy26NetMargin,
+      basis: "carried",
+      defaultBasis: "carried",
+      userEdited: false
+    }));
+
+    return {
+      marginMode: defaultMode,
+      revRates,
+      ebitdaMargins,
+      netMargins,
+      exitPes: FORECAST_YEARS.map(() => m.trailingPe),
+      activePePreset: "current"
+    };
+  }
+
+  function getForecastModel(stock) {
+    if (!state.forecastModelBySlug[stock.slug]) {
+      state.forecastModelBySlug[stock.slug] = createDefaultForecastModel(stock);
+    }
+    return state.forecastModelBySlug[stock.slug];
+  }
+
+  function calculateForecast(stock, model) {
+    const m = computeDerivedMetrics(stock);
+    let prevRev = stock.pl.fy26.revenue;
+    const cols = [];
+
+    for (let i = 0; i < FORECAST_YEARS.length; i++) {
+      const fyMeta = FORECAST_YEARS[i];
+      const growthPct = Number(model.revRates[i].value);
+      const safeGrowth = Number.isFinite(growthPct) ? growthPct : 0;
+      const revenue = prevRev * (1 + safeGrowth / 100);
+      prevRev = revenue;
+
+      const da = revenue * m.daShare;
+      const finance = revenue * m.finShare;
+      const otherIncome = revenue * m.othShare;
+      const oneOffs = 0;
+
+      let ebitda, ebitdaMarginPct, ebit, pbt, tax, netProfit, netMarginPct, opCosts;
+
+      if (model.marginMode === "ebitda") {
+        const em = Number(model.ebitdaMargins[i].value);
+        ebitdaMarginPct = Number.isFinite(em) ? em : 0;
+        ebitda = revenue * (ebitdaMarginPct / 100);
+        opCosts = revenue - ebitda;
+        ebit = ebitda - da;
+        pbt = ebit - finance + otherIncome + oneOffs;
+        tax = pbt > 0 ? pbt * m.fy26TaxRate : 0;
+        netProfit = pbt - tax;
+        netMarginPct = revenue > 0 ? (netProfit / revenue) * 100 : 0;
+      } else {
+        const nm = Number(model.netMargins[i].value);
+        netMarginPct = Number.isFinite(nm) ? nm : 0;
+        netProfit = revenue * (netMarginPct / 100);
+        pbt = netProfit > 0 ? netProfit / (1 - m.fy26TaxRate) : netProfit;
+        tax = pbt - netProfit;
+        ebit = pbt + finance - otherIncome - oneOffs;
+        ebitda = ebit + da;
+        ebitdaMarginPct = revenue > 0 ? (ebitda / revenue) * 100 : 0;
+        opCosts = revenue - ebitda;
+      }
+
+      const ownerNetProfit = netProfit * (stock.ownerShareRatio || 1.0);
+      const eps = ownerNetProfit / stock.sharesCr;
+      const exitPe = Number(model.exitPes[i]);
+      const safePe = Number.isFinite(exitPe) && exitPe > 0 ? exitPe : 0;
+      const impliedPrice = eps > 0 ? eps * safePe : 0;
+
+      const yrs = yearsBetween(stock.priceDate, fyMeta.endDate);
+      let priceCagr = null;
+      if (impliedPrice > 0 && stock.price > 0 && yrs > 0) {
+        priceCagr = (Math.pow(impliedPrice / stock.price, 1 / yrs) - 1) * 100;
+      }
+
+      cols.push({
+        year: fyMeta.key,
+        endDate: fyMeta.endDate,
+        growthPct: safeGrowth,
+        revBasis: model.revRates[i].basis,
+        revenue, opCosts, ebitda, ebitdaMarginPct,
+        ebitdaBasis: model.ebitdaMargins[i].basis,
+        da, ebit, finance, otherIncome, oneOffs, pbt, tax, netProfit, netMarginPct,
+        netBasis: model.netMargins[i].basis,
+        eps, exitPe: safePe, impliedPrice, priceCagr
+      });
+    }
+    return cols;
+  }
+
+  function handleRateEdit(stock, type, idx, newVal) {
+    const model = getForecastModel(stock);
+    const arr = type === "rev" ? model.revRates : type === "ebitda" ? model.ebitdaMargins : model.netMargins;
+    arr[idx].value = newVal;
+    arr[idx].userEdited = true;
+    arr[idx].basis = "edited";
+    for (let j = idx + 1; j < arr.length; j++) {
+      if (!arr[j].userEdited) {
+        arr[j].value = newVal;
+        arr[j].basis = "carried";
+      }
+    }
+  }
+
+  function switchMarginMode(stock, nextMode) {
+    const model = getForecastModel(stock);
+    if (model.marginMode === nextMode) return;
+    const currentCalc = calculateForecast(stock, model);
+    if (nextMode === "net") {
+      currentCalc.forEach((col, i) => {
+        if (!model.netMargins[i].userEdited) {
+          model.netMargins[i].value = roundTo(col.netMarginPct, 2);
+          model.netMargins[i].basis = "carried";
+        }
+      });
+    } else {
+      currentCalc.forEach((col, i) => {
+        if (!model.ebitdaMargins[i].userEdited) {
+          model.ebitdaMargins[i].value = roundTo(col.ebitdaMarginPct, 2);
+        }
+      });
+    }
+    model.marginMode = nextMode;
+  }
+
+  function applyScenarioPreset(stock, presetId) {
+    const model = createDefaultForecastModel(stock);
+    if (presetId === "fade-half") {
+      const half = roundTo(model.revRates[0].value * 0.5, 1);
+      model.revRates[1].value = half; model.revRates[1].userEdited = true; model.revRates[1].basis = "edited";
+      model.revRates[2].value = half; model.revRates[2].userEdited = false; model.revRates[2].basis = "carried";
+    } else if (presetId === "median-pe") {
+      const med = stock.peHistory.median;
+      model.exitPes = [med, med, med];
+      model.activePePreset = "median";
+    } else if (presetId === "margin-hit") {
+      const arr = model.marginMode === "ebitda" ? model.ebitdaMargins : model.netMargins;
+      const stressed = roundTo(Math.max(1, arr[0].value - 2), 2);
+      arr[0].value = stressed; arr[0].userEdited = true; arr[0].basis = "edited";
+      for (let j = 1; j < arr.length; j++) {
+        arr[j].value = stressed; arr[j].userEdited = false; arr[j].basis = "carried";
+      }
+    } else if (presetId === "rerate-conservative") {
+      const trimmed = roundTo(Math.max(2, model.revRates[0].value - 2), 1);
+      model.revRates[0].value = trimmed; model.revRates[0].userEdited = true; model.revRates[0].basis = "edited";
+      model.revRates[1].value = trimmed; model.revRates[1].basis = "carried";
+      model.revRates[2].value = trimmed; model.revRates[2].basis = "carried";
+      model.exitPes = [stock.peHistory.median, stock.peHistory.median, stock.peHistory.median];
+      model.activePePreset = "median";
+    }
+    state.forecastModelBySlug[stock.slug] = model;
+    state.forecastOpenBySlug[stock.slug] = true;
+    showToast("Scenario applied");
+  }
+
+  // ==================== ROUTING ====================
+  function parseRoute() {
+    const raw = (window.location.hash || "#discover").replace(/^#/, "");
+    if (raw.startsWith("stock/")) {
+      const slug = raw.slice(6).split("?")[0];
+      const openForecast = raw.includes("forecast=1");
+      return { view: "stock", slug, openForecast };
+    }
+    if (raw === "screener") return { view: "screener" };
+    if (raw === "saved") return { view: "saved" };
+    return { view: "discover" };
+  }
+
+  function navigate(hash) {
+    if (window.location.hash === hash) render();
+    else window.location.hash = hash;
+  }
+
+  function updateNavHighlight(view) {
+    document.querySelectorAll(".nav-link").forEach((a) => {
+      a.classList.toggle("is-active", a.dataset.nav === view);
+    });
+  }
+
+  let lastRouteKey = "";
+
+  function render() {
+    const route = parseRoute();
+    const routeKey = `${route.view}:${route.slug || ""}`;
+    const isRouteChanged = routeKey !== lastRouteKey;
+    lastRouteKey = routeKey;
+
+    const main = document.getElementById("main-content");
+    if (!main) return;
+
+    updateNavHighlight(route.view === "stock" ? "screener" : route.view);
+    updateSavedBadge();
+    renderTickerTape(route.view === "stock" ? route.slug : null);
+
+    if (route.view === "stock") {
+      const stock = getStockBySlug(route.slug);
+      if (!stock) {
+        main.innerHTML = `
+          <div class="empty-state">
+            <h2>Company not found</h2>
+            <p>That stock isn't in this pilot yet. Pick one of the 8 verified companies from the screener.</p>
+            <a class="btn btn-primary" href="#screener">Open screener</a>
+          </div>`;
+        if (isRouteChanged) window.scrollTo(0, 0);
+        return;
+      }
+      if (route.openForecast) state.forecastOpenBySlug[stock.slug] = true;
+      main.innerHTML = renderStockPage(stock);
+      bindStockEvents(stock);
+      if (route.openForecast) {
+        const plEl = document.getElementById("pl-section");
+        if (plEl) plEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (isRouteChanged) {
+        window.scrollTo(0, 0);
+      }
+      return;
+    }
+
+    if (route.view === "screener") {
+      main.innerHTML = renderScreenerPage();
+      bindScreenerEvents();
+      if (isRouteChanged) window.scrollTo(0, 0);
+      return;
+    }
+
+    if (route.view === "saved") {
+      main.innerHTML = renderSavedPage();
+      bindSavedEvents();
+      if (isRouteChanged) window.scrollTo(0, 0);
+      return;
+    }
+
+    main.innerHTML = renderDiscoverPage();
+    bindDiscoverEvents();
+    if (isRouteChanged) window.scrollTo(0, 0);
+  }
+
+  // ---------- 1. DISCOVER VIEW ----------
+  function renderSpotlightLeft(stock) {
+    const m = computeDerivedMetrics(stock);
+    const previewModel = createDefaultForecastModel(stock);
+    if (state.spotlightPeMode === "median") {
+      previewModel.exitPes = [stock.peHistory.median, stock.peHistory.median, stock.peHistory.median];
+    }
+    const fc = calculateForecast(stock, previewModel);
+    const fy29 = fc[2];
+    const fy29Cagr = formatCagrDisplay(fy29.priceCagr);
+    const activePe = state.spotlightPeMode === "median" ? stock.peHistory.median : m.trailingPe;
+    const pillClass = stock.guidance.status === "raised"
+      ? "pill-raised"
+      : stock.guidance.status === "maintained"
+        ? "pill-maintained"
+        : "pill-none";
+
+    return `
+      <div>
+        <div class="stage-top-bar">
+          <div class="stage-company-meta">
+            <span class="stage-ticker">${escapeHtml(stock.ticker)}</span>
+            <span class="pill ${pillClass}">${escapeHtml(stock.guidance.statusLabel)}</span>
+            <span class="stage-call-date">${escapeHtml(stock.guidance.callLabel)}</span>
+          </div>
+        </div>
+
+        <div class="stage-price-row">
+          <h2 class="stage-company-name">${escapeHtml(stock.name)}</h2>
+          <div class="stage-quote">
+            <span class="stage-price">₹${formatInr(stock.price, 2)}</span>
+            <span class="stage-pe-pill">${m.trailingPe.toFixed(1)}× P/E</span>
+          </div>
+        </div>
+
+        <p class="stage-headline">${escapeHtml(stock.whatChanged.headline)}</p>
+      </div>
+
+      <div class="stage-chart-panel">
+        <div class="stage-chart-head">
+          <span class="stage-chart-label">Audited FY22–26 → Forecast FY27–29E revenue (₹ Cr)</span>
+          <div class="mini-toggle" role="group" aria-label="Test exit multiple on spotlight">
+            <button type="button" class="mini-toggle-btn ${state.spotlightPeMode === "current" ? "is-active" : ""}" data-spot-pe="current">Current ${m.trailingPe.toFixed(1)}×</button>
+            <button type="button" class="mini-toggle-btn ${state.spotlightPeMode === "median" ? "is-active" : ""}" data-spot-pe="median">Median ${stock.peHistory.median.toFixed(1)}×</button>
+          </div>
+        </div>
+
+        ${renderRevenueCurveSvg(stock, fc, "spot-" + stock.slug)}
+
+        <div class="stage-outcomes">
+          <div>
+            <span class="outcome-label">${stock.guidance.status === "none" ? "5Y sales CAGR" : "FY27 revenue guide"}</span>
+            <span class="outcome-val">${escapeHtml(stock.guidance.status === "none" ? m.histCagr.cagrPct.toFixed(1) + "%" : stock.guidance.revenueDisplay)}</span>
+            <span class="outcome-sub" style="color:var(--ink-muted);">${escapeHtml(stock.trackRecord.fy26Verdict === "No guide" ? "Historical baseline" : stock.trackRecord.fy26Verdict + " FY26")}</span>
+          </div>
+          <div>
+            <span class="outcome-label">FY29E implied @ ${activePe.toFixed(1)}×</span>
+            <span class="outcome-val">₹${formatInr(fy29.impliedPrice, 0)}</span>
+            <span class="outcome-sub" style="color:var(--ink-muted);">vs ₹${formatInr(stock.price, 0)} today</span>
+          </div>
+          <div>
+            <span class="outcome-label">FY29E price CAGR</span>
+            <span class="outcome-val ${fy29.priceCagr >= 0 ? "cagr-up" : "cagr-down"}">${fy29Cagr.text}</span>
+            <span class="outcome-sub" style="color:var(--ink-muted);">to Mar 2029</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-actions">
+        <div class="stage-cta-group">
+          <a class="btn btn-primary" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Open full P&amp;L forecast</a>
+          <a class="btn btn-secondary" href="#stock/${stock.slug}">Read earnings brief</a>
+        </div>
+        <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;color:var(--ink-secondary);">Q2 transcript ${ICON_EXT}</a>
+      </div>
+    `;
+  }
+
+  function renderDiscoverPage() {
+    const spotlightStock = getStockBySlug(state.spotlightSlug) || STOCKS[0];
+    const raisedCount = STOCKS.filter((s) => s.guidance.status === "raised").length;
+    const belowMedCount = STOCKS.filter((s) => computeDerivedMetrics(s).peVsMedianPct < 0).length;
+
+    const filteredStocks = STOCKS.filter((s) => {
+      if (state.discoverTheme === "all") return true;
+      if (state.discoverTheme === "below-median") return computeDerivedMetrics(s).peVsMedianPct < 0;
+      return s.themes.includes(state.discoverTheme);
+    });
+
+    const activeThemeObj = DISCOVERY_THEMES.find((t) => t.id === state.discoverTheme) || DISCOVERY_THEMES[0];
+
+    return `
+      <section class="discover-intro">
+        <div>
+          <h1 class="page-title">What changed on the call, modeled in three clicks.</h1>
+          <p class="page-subtitle">Verified Q2 FY27 earnings notes for Indian stocks, paired with management's delivery record and a live three-year P&amp;L forecast.</p>
+        </div>
+        <div class="intro-meta-strip">
+          <span class="intro-stat"><strong>${raisedCount}</strong> raised FY27</span>
+          <span class="intro-stat"><strong>${belowMedCount}</strong> below median P/E</span>
+          <span class="intro-stat">Close <strong>4 Dec 2026</strong></span>
+        </div>
+      </section>
+
+      <section class="spotlight-stage" aria-label="Interactive Q2 FY27 spotlight and signals">
+        <div class="stage-left" id="spotlight-left">
+          ${renderSpotlightLeft(spotlightStock)}
+        </div>
+
+        <aside class="stage-right" aria-label="Q2 FY27 quarter signals">
+          <div class="rail-header">
+            <h2 class="rail-title">Quarter signals</h2>
+            <span class="rail-hint">Click any row to preview</span>
+          </div>
+          <div class="signal-list">
+            ${STOCKS.map((s) => {
+              const m = computeDerivedMetrics(s);
+              const isSel = s.slug === spotlightStock.slug;
+              const guideText = s.guidance.status === "none"
+                ? `5Y ${m.histCagr.cagrPct.toFixed(0)}%`
+                : s.guidance.revenueDisplay;
+              return `
+                <button type="button" class="signal-row ${isSel ? "is-selected" : ""}" data-spot-select="${s.slug}">
+                  <div style="min-width:0;">
+                    <span class="signal-name">${escapeHtml(s.name)}</span>
+                    <span class="signal-sub">${escapeHtml(s.ticker)} · ${escapeHtml(s.guidance.statusLabel)}</span>
+                  </div>
+                  ${renderMiniSparkSvg(s)}
+                  <div class="signal-right">
+                    <span class="signal-guide ${s.guidance.status === "none" ? "is-neutral" : "is-up"}">${escapeHtml(guideText)}</span>
+                    <span class="signal-pe">${m.trailingPe.toFixed(1)}× P/E</span>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </aside>
+      </section>
+
+      <section aria-label="Explore Q2 FY27 coverage">
+        <div class="section-bar">
+          <div>
+            <h2 class="section-title">Explore the quarter</h2>
+            <p class="section-note">${escapeHtml(activeThemeObj.description)}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="jump-track-btn">Projected vs delivered</button>
+            <a class="btn btn-secondary btn-sm" href="#screener">Open screener</a>
+          </div>
+        </div>
+
+        <div class="chip-row" role="tablist" aria-label="Discovery themes">
+          ${DISCOVERY_THEMES.map((t) => `
+            <button
+              type="button"
+              class="chip ${state.discoverTheme === t.id ? "is-active" : ""}"
+              role="tab"
+              aria-selected="${state.discoverTheme === t.id}"
+              data-discover-theme="${t.id}"
+            >${escapeHtml(t.label)}</button>
+          `).join("")}
+        </div>
+
+        <div class="coverage-grid">
+          ${filteredStocks.map((stock) => renderCoverageCell(stock)).join("")}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderCoverageCell(stock) {
+    const m = computeDerivedMetrics(stock);
+    const isSaved = state.savedSlugs.includes(stock.slug);
+    const pillClass = stock.guidance.status === "raised"
+      ? "pill-raised"
+      : stock.guidance.status === "maintained"
+        ? "pill-maintained"
+        : "pill-none";
+
+    const growthVal = stock.guidance.status === "none"
+      ? `${m.histCagr.cagrPct.toFixed(1)}%`
+      : stock.guidance.revenueDisplay;
+    const growthLabel = stock.guidance.status === "none" ? "5Y CAGR" : "FY27 guide";
+
+    return `
+      <article class="coverage-cell">
+        <div class="cell-head">
+          <div>
+            <h3 class="cell-company">${escapeHtml(stock.name)}</h3>
+            <span class="cell-sub">${escapeHtml(stock.ticker)} · ${escapeHtml(stock.sector)}</span>
+          </div>
+          <span class="pill ${pillClass}">${escapeHtml(stock.guidance.statusLabel)}</span>
+        </div>
+
+        <p class="cell-headline">${escapeHtml(stock.whatChanged.headline)}</p>
+
+        <div class="cell-stats-row">
+          <div>
+            <span class="cell-stat-label">${growthLabel}</span>
+            <span class="cell-stat-val">${escapeHtml(growthVal)}</span>
+          </div>
+          <div>
+            <span class="cell-stat-label">Price (4 Dec)</span>
+            <span class="cell-stat-val">₹${formatInr(stock.price, 0)}</span>
+          </div>
+          <div>
+            <span class="cell-stat-label">Trailing P/E</span>
+            <span class="cell-stat-val">${m.trailingPe.toFixed(1)}×</span>
+          </div>
+          ${renderMiniSparkSvg(stock)}
+        </div>
+
+        ${renderPeGauge(stock, m)}
+
+        <p class="cell-watchout"><strong>Watchout:</strong> ${escapeHtml(stock.whatChanged.watchouts[0])}</p>
+
+        <div class="cell-foot">
+          <div class="cell-actions">
+            <a class="btn btn-primary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
+            <a class="btn btn-secondary btn-sm" href="#stock/${stock.slug}">Brief</a>
+          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm btn-save ${isSaved ? "is-saved" : ""}"
+            data-toggle-save="${stock.slug}"
+            aria-pressed="${isSaved}"
+          >${isSaved ? ICON_BOOKMARK_FILL : ICON_BOOKMARK} ${isSaved ? "Saved" : "Save"}</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function bindDiscoverEvents() {
+    document.querySelectorAll("[data-spot-select]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.spotlightSlug = btn.dataset.spotSelect;
+        const left = document.getElementById("spotlight-left");
+        const stock = getStockBySlug(state.spotlightSlug);
+        if (left && stock) {
+          left.innerHTML = renderSpotlightLeft(stock);
+          bindSpotlightLeftEvents();
+        }
+        document.querySelectorAll("[data-spot-select]").forEach((b) => {
+          b.classList.toggle("is-selected", b === btn);
+        });
+      });
+    });
+
+    bindSpotlightLeftEvents();
+
+    document.querySelectorAll("[data-discover-theme]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.discoverTheme = btn.dataset.discoverTheme;
+        render();
+      });
+    });
+
+    const trackBtn = document.getElementById("jump-track-btn");
+    if (trackBtn) {
+      trackBtn.addEventListener("click", () => {
+        state.screenerTab = "track";
+        navigate("#screener");
+      });
+    }
+
+    bindSaveButtons();
+  }
+
+  function bindSpotlightLeftEvents() {
+    document.querySelectorAll("[data-spot-pe]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.spotlightPeMode = btn.dataset.spotPe;
+        const left = document.getElementById("spotlight-left");
+        const stock = getStockBySlug(state.spotlightSlug) || STOCKS[0];
+        if (left) {
+          left.innerHTML = renderSpotlightLeft(stock);
+          bindSpotlightLeftEvents();
+        }
+      });
+    });
+  }
+
+  // ---------- 2. SCREENER VIEW ----------
+  function getFilteredSortedStocks() {
+    let list = STOCKS.map((stock) => ({ stock, m: computeDerivedMetrics(stock) }));
+    if (state.screenerTab === "raised") {
+      list = list.filter((item) => item.stock.guidance.status === "raised");
+    }
+    const minG = state.minGrowth !== "" ? Number(state.minGrowth) : null;
+    if (minG !== null && Number.isFinite(minG)) {
+      list = list.filter((item) => item.stock.guidance.sortGrowthPct !== null && item.stock.guidance.sortGrowthPct >= minG);
+    }
+    const maxP = state.maxPe !== "" ? Number(state.maxPe) : null;
+    if (maxP !== null && Number.isFinite(maxP)) {
+      list = list.filter((item) => item.m.trailingPe <= maxP);
+    }
+
+    list.sort((a, b) => {
+      switch (state.screenerSort) {
+        case "pe_asc": return a.m.trailingPe - b.m.trailingPe;
+        case "pe_desc": return b.m.trailingPe - a.m.trailingPe;
+        case "discount_median": return (a.m.peVsMedianPct ?? 999) - (b.m.peVsMedianPct ?? 999);
+        case "peg_asc": return (a.m.pegGuided ?? 999) - (b.m.pegGuided ?? 999);
+        case "guidance_desc":
+        default: return (b.stock.guidance.sortGrowthPct ?? -1) - (a.stock.guidance.sortGrowthPct ?? -1);
+      }
+    });
+    return list;
+  }
+
+  function renderScreenerPage() {
+    const items = getFilteredSortedStocks();
+    const isTrack = state.screenerTab === "track";
+
+    return `
+      <section class="discover-intro" style="margin-bottom:18px;">
+        <div>
+          <h1 class="page-title">Stock screener</h1>
+          <p class="page-subtitle">Filter by guidance raises, sort by revenue growth or P/E, and audit management promises against delivery. Snapshot ${SNAPSHOT_DATE_LABEL}.</p>
+        </div>
+      </section>
+
+      <div class="screener-tabs" role="tablist" aria-label="Screener views">
+        <button type="button" class="tab-btn ${state.screenerTab === "all" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "all"}" data-screener-tab="all">All stocks (${STOCKS.length})</button>
+        <button type="button" class="tab-btn ${state.screenerTab === "raised" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "raised"}" data-screener-tab="raised">Guidance raised (${STOCKS.filter((s) => s.guidance.status === "raised").length})</button>
+        <button type="button" class="tab-btn ${state.screenerTab === "track" ? "is-active" : ""}" role="tab" aria-selected="${state.screenerTab === "track"}" data-screener-tab="track">Projected vs delivered</button>
+      </div>
+
+      ${!isTrack ? `
+        <div class="filter-bar">
+          <div class="filter-field">
+            <label for="sort-select">Sort by</label>
+            <select id="sort-select" class="filter-select">
+              <option value="guidance_desc" ${state.screenerSort === "guidance_desc" ? "selected" : ""}>Highest revenue growth guidance</option>
+              <option value="pe_asc" ${state.screenerSort === "pe_asc" ? "selected" : ""}>Lowest trailing P/E</option>
+              <option value="pe_desc" ${state.screenerSort === "pe_desc" ? "selected" : ""}>Highest trailing P/E</option>
+              <option value="discount_median" ${state.screenerSort === "discount_median" ? "selected" : ""}>Biggest discount to median P/E</option>
+              <option value="peg_asc" ${state.screenerSort === "peg_asc" ? "selected" : ""}>Lowest P/E ÷ guided growth</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="min-growth-input">Min. guided growth (%)</label>
+            <input id="min-growth-input" type="number" class="filter-input" placeholder="Any" value="${escapeHtml(state.minGrowth)}">
+          </div>
+          <div class="filter-field">
+            <label for="max-pe-input">Max. trailing P/E</label>
+            <input id="max-pe-input" type="number" class="filter-input" placeholder="Any" value="${escapeHtml(state.maxPe)}">
+          </div>
+          <button type="button" id="reset-filters-btn" class="btn btn-ghost btn-sm">Reset filters</button>
+        </div>
+
+        <p class="section-note" style="margin-bottom:10px;">Showing ${items.length} of ${STOCKS.length} stocks · Open any row to model its 3-year P&amp;L forecast.</p>
+
+        ${items.length === 0 ? `
+          <div class="empty-state">
+            <h2>No stocks match those thresholds</h2>
+            <p>Relax the minimum guided growth or maximum P/E filter to see more companies.</p>
+            <button type="button" class="btn btn-primary" id="empty-reset-btn">Reset filters</button>
+          </div>
+        ` : `
+          <div class="table-card screener-desktop-table">
+            <div class="table-scroll">
+              <table class="screener-table">
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>FY27 revenue guidance</th>
+                    <th>Outlook</th>
+                    <th>5Y trend</th>
+                    <th class="is-num">Trailing P/E</th>
+                    <th class="is-num">Median P/E</th>
+                    <th class="is-num">P/E ÷ growth</th>
+                    <th class="is-num">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${items.map(({ stock, m }) => {
+                    const pillClass = stock.guidance.status === "raised"
+                      ? "pill-raised"
+                      : stock.guidance.status === "maintained"
+                        ? "pill-maintained"
+                        : "pill-none";
+                    const peCls = m.peVsMedianPct < 0 ? "pe-below" : "pe-above";
+                    const peTxt = m.peVsMedianPct < 0
+                      ? `${Math.abs(m.peVsMedianPct).toFixed(0)}% below`
+                      : `${m.peVsMedianPct.toFixed(0)}% above`;
+                    return `
+                      <tr>
+                        <td>
+                          <a class="table-company-link" href="#stock/${stock.slug}">${escapeHtml(stock.name)}</a>
+                          <span class="table-company-sub">${escapeHtml(stock.ticker)} · ${escapeHtml(stock.sector)}</span>
+                        </td>
+                        <td>
+                          <strong class="mono">${escapeHtml(stock.guidance.revenueDisplay)}</strong>
+                          <span class="table-company-sub" style="display:block;">${escapeHtml(stock.guidance.revenueNote)}</span>
+                        </td>
+                        <td><span class="pill ${pillClass}">${escapeHtml(stock.guidance.statusLabel)}</span></td>
+                        <td>${renderMiniSparkSvg(stock)}</td>
+                        <td class="is-num">
+                          <strong>${m.trailingPe.toFixed(1)}×</strong>
+                          <span class="table-company-sub" style="display:block;">₹${formatInr(stock.price, 0)}</span>
+                        </td>
+                        <td class="is-num">
+                          <span>${stock.peHistory.median.toFixed(1)}×</span>
+                          <span class="pe-context-sub ${peCls}">${peTxt}</span>
+                        </td>
+                        <td class="is-num">${m.pegGuided !== null ? m.pegGuided.toFixed(2) : "—"}</td>
+                        <td class="is-num">
+                          <a class="btn btn-secondary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="screener-mobile-cards">
+            ${items.map(({ stock, m }) => {
+              const pillClass = stock.guidance.status === "raised"
+                ? "pill-raised"
+                : stock.guidance.status === "maintained"
+                  ? "pill-maintained"
+                  : "pill-none";
+              const peCls = m.peVsMedianPct < 0 ? "pe-below" : "pe-above";
+              return `
+                <article class="screener-m-card">
+                  <div class="screener-m-top">
+                    <div>
+                      <a class="table-company-link" href="#stock/${stock.slug}">${escapeHtml(stock.name)}</a>
+                      <span class="table-company-sub">${escapeHtml(stock.ticker)} · ${escapeHtml(stock.sector)}</span>
+                    </div>
+                    <span class="pill ${pillClass}">${escapeHtml(stock.guidance.statusLabel)}</span>
+                  </div>
+                  <div class="screener-m-metrics">
+                    <div>
+                      <span class="cell-stat-label">FY27 guide</span>
+                      <span class="cell-stat-val">${escapeHtml(stock.guidance.revenueDisplay)}</span>
+                    </div>
+                    <div>
+                      <span class="cell-stat-label">Trailing P/E</span>
+                      <span class="cell-stat-val">${m.trailingPe.toFixed(1)}×</span>
+                    </div>
+                    <div>
+                      <span class="cell-stat-label">Median P/E</span>
+                      <span class="cell-stat-val ${peCls}">${stock.peHistory.median.toFixed(1)}×</span>
+                    </div>
+                  </div>
+                  <div class="cell-actions">
+                    <a class="btn btn-primary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
+                    <a class="btn btn-secondary btn-sm" href="#stock/${stock.slug}">Brief</a>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `}
+      ` : renderTrackRecordTable()}
+    `;
+  }
+
+  function renderTrackRecordTable() {
+    return `
+      <p class="section-note" style="margin-bottom:12px;">Check what management projected for FY26 against audited delivery, plus H1 FY27 execution progress.</p>
+      <div class="table-card screener-desktop-table">
+        <div class="table-scroll">
+          <table class="screener-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>FY26 projected</th>
+                <th>FY26 delivered</th>
+                <th>Reliability</th>
+                <th>FY27 H1 progress vs guidance</th>
+                <th class="is-num">Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${STOCKS.map((stock) => {
+                const tr = stock.trackRecord;
+                const gh = stock.guidanceHistory;
+                const pct = tr.fy27TargetMidCr
+                  ? Math.min(100, roundTo((tr.h1ActualCr / tr.fy27TargetMidCr) * 100, 1))
+                  : null;
+                const relCls = gh.reliabilityScore >= 80 ? "pill-raised" : gh.reliabilityScore >= 60 ? "pill-maintained" : "pill-warn";
+                return `
+                  <tr>
+                    <td>
+                      <a class="table-company-link" href="#stock/${stock.slug}">${escapeHtml(stock.name)}</a>
+                      <span class="table-company-sub">${escapeHtml(stock.ticker)}</span>
+                    </td>
+                    <td style="max-width:210px;">${escapeHtml(tr.fy26Projected)}</td>
+                    <td><strong>${escapeHtml(tr.fy26Delivered)}</strong></td>
+                    <td><span class="pill ${relCls} mono">${gh.reliabilityScore}/100</span></td>
+                    <td>
+                      ${pct !== null ? `
+                        <div class="progress-wrap">
+                          <strong class="mono">₹${formatInr(tr.h1ActualCr)} Cr</strong>
+                          <span class="table-company-sub"> of ${escapeHtml(tr.fy27TargetLabel)}</span>
+                          <div class="progress-track" aria-hidden="true">
+                            <div class="progress-fill ${pct >= 50 ? "is-ahead" : ""}" style="width:${pct}%"></div>
+                          </div>
+                          <span class="progress-caption">${pct.toFixed(1)}% reached in H1 FY27</span>
+                        </div>
+                      ` : `
+                        <strong class="mono">₹${formatInr(tr.h1ActualCr)} Cr in H1</strong>
+                        <span class="table-company-sub" style="display:block;">${escapeHtml(tr.fy27TargetLabel)}</span>
+                      `}
+                    </td>
+                    <td class="is-num">
+                      <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-sans);font-size:12px;">Transcript ${ICON_EXT}</a>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="screener-mobile-cards">
+        ${STOCKS.map((stock) => {
+          const tr = stock.trackRecord;
+          const pct = tr.fy27TargetMidCr
+            ? Math.min(100, roundTo((tr.h1ActualCr / tr.fy27TargetMidCr) * 100, 1))
+            : null;
+          const verdictClass = tr.fy26Verdict === "Beat"
+            ? "pill-raised"
+            : tr.fy26Verdict === "Met"
+              ? "pill-maintained"
+              : tr.fy26Verdict === "No guide"
+                ? "pill-none"
+                : "pill-warn";
+          return `
+            <article class="screener-m-card">
+              <div class="screener-m-top">
+                <div>
+                  <a class="table-company-link" href="#stock/${stock.slug}">${escapeHtml(stock.name)}</a>
+                  <span class="table-company-sub">${escapeHtml(stock.ticker)}</span>
+                </div>
+                <span class="pill ${verdictClass}">${escapeHtml(tr.fy26Verdict)}</span>
+              </div>
+              <div style="font-size:12.5px;">
+                <div><span style="color:var(--ink-muted);">FY26 projected:</span> ${escapeHtml(tr.fy26Projected)}</div>
+                <div><span style="color:var(--ink-muted);">FY26 delivered:</span> <strong>${escapeHtml(tr.fy26Delivered)}</strong></div>
+              </div>
+              ${pct !== null ? `
+                <div>
+                  <div style="font-size:12px;font-weight:600;" class="mono">H1 FY27: ₹${formatInr(tr.h1ActualCr)} Cr of ${escapeHtml(tr.fy27TargetLabel)} (${pct.toFixed(1)}%)</div>
+                  <div class="progress-track"><div class="progress-fill ${pct >= 50 ? "is-ahead" : ""}" style="width:${pct}%"></div></div>
+                </div>
+              ` : `<div style="font-size:12px;color:var(--ink-secondary);">${escapeHtml(tr.h1Note)}</div>`}
+              <div class="cell-actions">
+                <a class="btn btn-secondary btn-sm" href="#stock/${stock.slug}">Open brief &amp; forecast</a>
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  function bindScreenerEvents() {
+    document.querySelectorAll("[data-screener-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.screenerTab = btn.dataset.screenerTab;
+        render();
+      });
+    });
+
+    const sortSel = document.getElementById("sort-select");
+    if (sortSel) {
+      sortSel.addEventListener("change", () => { state.screenerSort = sortSel.value; render(); });
+    }
+
+    const minG = document.getElementById("min-growth-input");
+    if (minG) {
+      minG.addEventListener("input", () => {
+        state.minGrowth = minG.value; render();
+        const el = document.getElementById("min-growth-input");
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      });
+    }
+
+    const maxP = document.getElementById("max-pe-input");
+    if (maxP) {
+      maxP.addEventListener("input", () => {
+        state.maxPe = maxP.value; render();
+        const el = document.getElementById("max-pe-input");
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      });
+    }
+
+    const resetAction = () => {
+      state.minGrowth = ""; state.maxPe = ""; state.screenerSort = "guidance_desc"; render();
+    };
+    const r1 = document.getElementById("reset-filters-btn");
+    const r2 = document.getElementById("empty-reset-btn");
+    if (r1) r1.addEventListener("click", resetAction);
+    if (r2) r2.addEventListener("click", resetAction);
+  }
+
+  // ---------- 3. SAVED VIEW ----------
+  function renderSavedPage() {
+    const savedStocks = STOCKS.filter((s) => state.savedSlugs.includes(s.slug));
+    if (savedStocks.length === 0) {
+      return `
+        <div class="empty-state">
+          <h2>Your saved list is empty</h2>
+          <p>Save any company while reading its earnings call or testing a forecast so you can compare it later.</p>
+          <a class="btn btn-primary" href="#discover">Explore Q2 FY27 stories</a>
+        </div>
+      `;
+    }
+    return `
+      <section class="discover-intro" style="margin-bottom:18px;">
+        <div>
+          <h1 class="page-title">Saved companies</h1>
+          <p class="page-subtitle">Your shortlist of ${savedStocks.length} Indian ${savedStocks.length === 1 ? "stock" : "stocks"} to track and stress-test.</p>
+        </div>
+      </section>
+      <div class="coverage-grid">
+        ${savedStocks.map((s) => renderCoverageCell(s)).join("")}
+      </div>
+    `;
+  }
+
+  function bindSavedEvents() { bindSaveButtons(); }
+
+  // ---------- 4. COMPANY DETAIL & VISUAL COCKPIT ----------
+  function renderPriceChartSection(stock) {
+    const rangeKey = state.priceRangeBySlug[stock.slug] || "1Y";
+    const chartData = renderInteractivePriceChartSvg(stock, rangeKey);
+    const rocClass = chartData.isUp ? "cagr-up" : "cagr-down";
+    return `
+      <div class="price-chart-top">
+        <div class="price-chart-readout">
+          <span class="chart-hover-price" id="chart-hover-price">₹${formatInr(chartData.endPrice, 2)}</span>
+          <span class="chart-hover-date" id="chart-hover-date">${formatShortDate(chartData.endDate)}</span>
+          <span class="chart-period-roc ${rocClass}">${chartData.periodRoc >= 0 ? "+" : ""}${chartData.periodRoc.toFixed(1)}% (${rangeKey})</span>
+        </div>
+        <div class="price-chart-controls">
+          <div class="mini-toggle" role="group" aria-label="Price chart timeframe">
+            ${["3M", "6M", "1Y"].map((tf) => `
+              <button type="button" class="mini-toggle-btn ${rangeKey === tf ? "is-active" : ""}" data-price-range="${tf}">${tf}</button>
+            `).join("")}
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="toggle-formula-btn" style="padding:4px 8px;font-size:11px;" aria-expanded="${Boolean(state.showFormulaBySlug[stock.slug])}">Formulas</button>
+        </div>
+      </div>
+      <div class="price-svg-wrap" id="price-svg-wrap">${chartData.svg}</div>
+      <div class="price-chart-foot">
+        <span>52W Low ₹${formatInr(stock.fundamentals.low52W)}</span>
+        <span>12M ${stock.priceHistory1Y.roc12mPct >= 0 ? "+" : ""}${stock.priceHistory1Y.roc12mPct.toFixed(0)}% · 6M ${stock.priceHistory1Y.roc6mPct >= 0 ? "+" : ""}${stock.priceHistory1Y.roc6mPct.toFixed(0)}%</span>
+        <span>52W High ₹${formatInr(stock.fundamentals.high52W)}</span>
+      </div>
+    `;
+  }
+
+  function renderDeliveryMatrix(stock) {
+    const gh = stock.guidanceHistory;
+    const relCls = gh.reliabilityScore >= 80 ? "is-high" : gh.reliabilityScore >= 60 ? "is-mid" : "is-low";
+    return `
+      <section class="matrix-card" aria-label="Past guidance versus actual delivery table">
+        <div class="matrix-head">
+          <div>
+            <h2 class="section-title" style="font-size:18px;">Past guidance vs. delivery</h2>
+          </div>
+          <div class="reliability-badge" title="Computed from multi-year & quarterly guidance beats vs misses">
+            <span>Reliability</span>
+            <span class="reliability-score ${relCls}">${gh.reliabilityScore}/100 · ${escapeHtml(gh.reliabilityLabel)}</span>
+          </div>
+        </div>
+
+        <div class="delivery-matrix-wrap">
+          <table class="delivery-matrix">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                ${gh.periods.map((p) => `<th>${escapeHtml(p.period)}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Guided</td>
+                ${gh.periods.map((p) => `<td class="dm-guided">${escapeHtml(p.guided)}</td>`).join("")}
+              </tr>
+              <tr>
+                <td>Actual</td>
+                ${gh.periods.map((p) => `<td class="dm-actual">${escapeHtml(p.actual)}</td>`).join("")}
+              </tr>
+              <tr>
+                <td>Surprise</td>
+                ${gh.periods.map((p) => {
+                  if (p.status === "progress") {
+                    const w = Math.min(100, p.progressPct || 0);
+                    return `
+                      <td>
+                        <div class="dm-prog-wrap">
+                          <span class="dm-pill dm-beat">${escapeHtml(p.delta)}</span>
+                          <div class="dm-prog-track"><div class="dm-prog-fill" style="width:${w}%"></div></div>
+                        </div>
+                      </td>
+                    `;
+                  }
+                  const cls = p.status === "beat" ? "dm-beat"
+                    : p.status === "met" ? "dm-met"
+                      : p.status === "mixed" ? "dm-mixed"
+                        : p.status === "miss" ? "dm-miss" : "dm-none";
+                  return `<td><span class="dm-pill ${cls}">${escapeHtml(p.delta)}</span></td>`;
+                }).join("")}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderStockPage(stock) {
+    const m = computeDerivedMetrics(stock);
+    const scores = computeStockScores(stock, m);
+    const isSaved = state.savedSlugs.includes(stock.slug);
+    const isForecastOpen = Boolean(state.forecastOpenBySlug[stock.slug]);
+    const showFormula = Boolean(state.showFormulaBySlug[stock.slug]);
+    const pillClass = stock.guidance.status === "raised"
+      ? "pill-raised"
+      : stock.guidance.status === "maintained"
+        ? "pill-maintained"
+        : "pill-none";
+
+    const ind = stock.industryBenchmark;
+    const peVsIndPct = roundTo(((m.trailingPe - ind.industryPe) / ind.industryPe) * 100, 0);
+    const peVsIndCls = peVsIndPct <= 0 ? "pe-below" : "pe-above";
+    const peVsIndText = peVsIndPct <= 0 ? `${Math.abs(peVsIndPct)}% below industry` : `+${peVsIndPct}% vs industry`;
+
+    const f = stock.fundamentals;
+    const promDeltaStr = f.promoter1YChange === 0
+      ? "flat YoY"
+      : `${f.promoter1YChange > 0 ? "+" : ""}${f.promoter1YChange.toFixed(1)} pp YoY`;
+
+    const compareStocks = (stock.compareWith || []).map((slug) => getStockBySlug(slug)).filter(Boolean);
+
+    return `
+      <div class="breadcrumb-bar">
+        <a class="back-link" href="#screener">${ICON_BACK} Screener</a>
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm btn-save ${isSaved ? "is-saved" : ""}"
+          data-toggle-save="${stock.slug}"
+          aria-pressed="${isSaved}"
+        >${isSaved ? ICON_BOOKMARK_FILL : ICON_BOOKMARK} ${isSaved ? "Saved" : "Save"}</button>
+      </div>
+
+      <!-- 1. Stock Header + Price + P/E + 5Y P/E Range -->
+      <header class="stock-hero">
+        <div>
+          <div class="stock-title-row">
+            <h1 class="stock-name">${escapeHtml(stock.name)}</h1>
+            <span class="stock-ticker-tag">NSE: ${escapeHtml(stock.ticker)}</span>
+            <span class="pill ${pillClass}">${escapeHtml(stock.guidance.statusLabel)}</span>
+          </div>
+          <p class="stock-oneliner">${escapeHtml(stock.oneLiner)}</p>
+        </div>
+
+        <div class="quote-panel">
+          <div class="quote-top-row">
+            <div>
+              <span class="quote-val">₹${formatInr(stock.price, 2)}</span>
+              <span class="quote-label">${SNAPSHOT_DATE_LABEL} · MCap ₹${formatInr(stock.marketCapCr)} Cr</span>
+            </div>
+            <div style="text-align:right;">
+              <span class="quote-val">${m.trailingPe.toFixed(1)}×</span>
+              <span class="quote-label">Trailing P/E</span>
+            </div>
+          </div>
+          ${renderPeGauge(stock, m)}
+        </div>
+      </header>
+
+      <!-- 2. Guided Growth & Industry Benchmark Visual Strip -->
+      <section class="guidance-strip" aria-label="Guidance and industry benchmarks">
+        <div class="guide-tile">
+          <span class="guide-tile-label">${stock.guidance.status === "none" ? "FY27 guidance" : "FY27 guided growth"}</span>
+          <span class="guide-tile-val ${stock.guidance.status !== "none" ? "cagr-up" : ""}">${escapeHtml(stock.guidance.status === "none" ? "No guide" : stock.guidance.revenueDisplay)}</span>
+          <span class="guide-tile-sub">${escapeHtml(stock.guidance.revenueNote)}</span>
+        </div>
+        <div class="guide-tile">
+          <span class="guide-tile-label">3Y forecast CAGR</span>
+          <span class="guide-tile-val">${scores.rev3yCagr.toFixed(1)}%</span>
+          <span class="guide-tile-sub">FY26–FY29E · PAT ${scores.pat3yCagr.toFixed(1)}% CAGR</span>
+        </div>
+        <div class="guide-tile">
+          <span class="guide-tile-label">Industry growth CAGR</span>
+          <span class="guide-tile-val">${escapeHtml(ind.industryGrowthCagr)}</span>
+          <span class="guide-tile-sub">${escapeHtml(ind.name)}</span>
+        </div>
+        <div class="guide-tile">
+          <span class="guide-tile-label">Industry P/E</span>
+          <span class="guide-tile-val">${ind.industryPe.toFixed(1)}×</span>
+          <span class="guide-tile-sub ${peVsIndCls}" style="font-weight:600;">${peVsIndText}</span>
+        </div>
+        <div class="guide-links-bar">
+          <span class="guide-headline-inline">${escapeHtml(stock.whatChanged.headline)}</span>
+          <div class="guide-links-group">
+            <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(stock.guidance.callLabel)} ${ICON_EXT}</a>
+            <a class="ext-link" href="${escapeHtml(stock.sources.pptUrl)}" target="_blank" rel="noopener noreferrer">PPT ${ICON_EXT}</a>
+            <a class="ext-link" href="${escapeHtml(stock.sources.irUrl)}" target="_blank" rel="noopener noreferrer">IR ${ICON_EXT}</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Compact Cockpit: Price Chart + 3 Score Rings on Top | Green & Red Flags -->
+      <section class="cockpit-grid" aria-label="Scores, stock price chart, and governance flags">
+        <div class="chart-scores-box">
+          <div class="scores-bar" aria-label="Momentum, Quality, and Value scores out of 100">
+            ${renderScoreRing("Momentum", scores.momentum, `Avg ROC ${scores.avgRoc >= 0 ? "+" : ""}${scores.avgRoc}%`)}
+            ${renderScoreRing("Quality", scores.quality, `ROCE ${f.rocePct}% · D/E ${f.debtToEquity}`)}
+            ${renderScoreRing("Value (PEG)", scores.value, `PEG ${scores.peg} · ${scores.rev3yCagr}% CAGR`)}
+          </div>
+          ${showFormula ? `
+            <div class="score-formula-bar">
+              <div><strong>Momentum (${scores.momentum}):</strong> Avg of 12M (${scores.roc12m >= 0 ? "+" : ""}${scores.roc12m.toFixed(1)}%) &amp; 6M (${scores.roc6m >= 0 ? "+" : ""}${scores.roc6m.toFixed(1)}%) ROC = ${scores.avgRoc}% → 50 + 0.55×AvgROC.</div>
+              <div><strong>Quality (${scores.quality}):</strong> ROCE (${f.rocePct}%, 35 pts) + ROE (${f.roePct}%, 25 pts) + Low D/E (${f.debtToEquity}, 20 pts) + EBITDA Margin (${m.fy26EbitdaMargin}%, 20 pts).</div>
+              <div><strong>Value (${scores.value}):</strong> Peter Lynch PEG = P/E (${m.trailingPe.toFixed(1)}×) ÷ 3Y Growth CAGR (${scores.rev3yCagr}%) = ${scores.peg} → 118 − 33×PEG.</div>
+            </div>
+          ` : ""}
+          <div class="price-chart-body" id="price-chart-body">
+            ${renderPriceChartSection(stock)}
+          </div>
+        </div>
+
+        <div class="flags-box" aria-label="Green flags and red flags">
+          <div class="flags-split">
+            <div class="flag-col">
+              <div class="flag-col-head is-green">
+                <span>Green flags</span>
+                <span class="mono">${stock.flags.green.length}</span>
+              </div>
+              <div class="flag-items">
+                ${stock.flags.green.map((fl) => `
+                  <div class="flag-item">
+                    <span class="flag-icon is-green">${ICON_CHECK}</span>
+                    <div>
+                      <span class="flag-tag">${escapeHtml(fl.tag)}</span>
+                      <span class="flag-detail">${escapeHtml(fl.detail)}</span>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="flag-col">
+              <div class="flag-col-head is-red">
+                <span>Red flags</span>
+                <span class="mono">${stock.flags.red.length}</span>
+              </div>
+              <div class="flag-items">
+                ${stock.flags.red.map((fl) => `
+                  <div class="flag-item">
+                    <span class="flag-icon is-red">${ICON_ALERT}</span>
+                    <div>
+                      <span class="flag-tag">${escapeHtml(fl.tag)}</span>
+                      <span class="flag-detail">${escapeHtml(fl.detail)}</span>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+          <div class="flags-foot">
+            <span>Promoters ${f.promoterPct}% (${promDeltaStr})</span>
+            <span>Pledge ${f.pledgePct}%</span>
+            <span>FII ${f.fiiPct}% · DII ${f.diiPct}%</span>
+            <span>${escapeHtml(f.creditRating)}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Past Guidance vs Delivery Visual Matrix Table + Reliability Score -->
+      ${renderDeliveryMatrix(stock)}
+
+      <!-- 5. Profit & Loss + Interactive Forecast Studio -->
+      <section id="pl-section" class="panel-card" aria-label="Profit and loss statement and forecast">
+        <div class="pl-header">
+          <div>
+            <h2 class="pl-title">Profit &amp; loss</h2>
+            <p class="pl-sub">${escapeHtml(stock.pl.note)}</p>
+          </div>
+          <div class="pl-header-actions">
+            <a class="pl-source-link ext-link" href="${escapeHtml(stock.sources.resultsUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(stock.sources.resultsLabel)} ${ICON_EXT}</a>
+            <button
+              type="button"
+              id="toggle-forecast-btn"
+              class="btn ${isForecastOpen ? "btn-secondary" : "btn-primary"}"
+              aria-expanded="${isForecastOpen}"
+            >${ICON_SLIDERS} ${isForecastOpen ? "Hide forecast" : "Forecast"}</button>
+          </div>
+        </div>
+
+        <div id="pl-dynamic-region">
+          ${renderPlAndForecastRegion(stock, isForecastOpen)}
+        </div>
+      </section>
+
+      <!-- 6. What to Try Next -->
+      <section class="panel-card" style="margin-bottom:0;" aria-label="Compare next">
+        <h2 class="section-title" style="font-size:17px;">Compare next</h2>
+        <div class="next-grid">
+          ${compareStocks.map((peer) => {
+            const pm = computeDerivedMetrics(peer);
+            const ps = computeStockScores(peer, pm);
+            const peerGuide = peer.guidance.status === "none"
+              ? `5Y CAGR ${pm.histCagr.cagrPct.toFixed(1)}%`
+              : `${peer.guidance.statusLabel} ${peer.guidance.revenueDisplay}`;
+            return `
+              <a class="compare-card" href="#stock/${peer.slug}">
+                <div class="compare-top">
+                  <span class="compare-name">${escapeHtml(peer.name)}</span>
+                  <span class="pill ${peer.guidance.status === "raised" ? "pill-raised" : peer.guidance.status === "maintained" ? "pill-maintained" : "pill-none"}">${escapeHtml(peer.guidance.statusLabel)}</span>
+                </div>
+                <span class="compare-why mono">${escapeHtml(peerGuide)} · P/E ${pm.trailingPe.toFixed(1)}× · PEG ${ps.peg} · Rel ${peer.guidanceHistory.reliabilityScore}/100</span>
+              </a>
+            `;
+          }).join("")}
+        </div>
+      </section>
+    `;
+  }
+
+  function basisLabelShort(basis) {
+    if (basis === "guided") return "Guided";
+    if (basis === "history") return "5Y CAGR";
+    if (basis === "edited") return "Your edit";
+    return "Carried";
+  }
+
+  function renderForecastStudioTop(stock, fc) {
+    return `
+      <div class="forecast-studio-top">
+        <div class="studio-chart-side">
+          <div class="trajectory-head">
+            <span class="trajectory-title">Revenue trajectory (₹ Cr)</span>
+            <span class="trajectory-legend">
+              <span>Solid: Audited</span>
+              <span>Dashed: Live forecast</span>
+            </span>
+          </div>
+          <div id="trajectory-chart-slot">${renderRevenueCurveSvg(stock, fc, "pl-" + stock.slug)}</div>
+        </div>
+        <div class="return-summary-grid" aria-label="Live implied price and forecast price CAGR">
+          ${fc.map((col, idx) => {
+            const c = formatCagrDisplay(col.priceCagr);
+            const cls = col.priceCagr === null ? "" : col.priceCagr >= 0 ? "cagr-up" : "cagr-down";
+            const deltaPct = stock.price > 0 ? ((col.impliedPrice - stock.price) / stock.price) * 100 : 0;
+            return `
+              <div class="return-tile">
+                <span class="return-tile-yr">${col.year}</span>
+                <span class="return-tile-price" data-kpi-price="${idx}">₹${formatInr(col.impliedPrice, 0)}</span>
+                <span class="return-tile-cagr ${cls}" data-kpi-cagr="${idx}" ${c.title ? `title="${escapeHtml(c.title)}"` : ""}>${c.text} CAGR</span>
+                <span class="return-tile-sub" data-kpi-delta="${idx}">${deltaPct >= 0 ? "+" : ""}${Math.round(deltaPct)}% vs spot</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPlAndForecastRegion(stock, isForecastOpen) {
+    const m = computeDerivedMetrics(stock);
+    const fy = stock.pl.fy26;
+    const h1Old = stock.pl.h1fy26;
+    const h1New = stock.pl.h1fy27;
+
+    const yoyPct = (a, b) => {
+      if (!b || b === 0) return "—";
+      const d = ((a - b) / Math.abs(b)) * 100;
+      const cls = d >= 0 ? "yoy-up" : "yoy-down";
+      return `<span class="${cls}">${d >= 0 ? "+" : ""}${d.toFixed(1)}%</span>`;
+    };
+    const yoyPp = (a, b) => {
+      const d = a - b;
+      const cls = d >= 0 ? "yoy-up" : "yoy-down";
+      return `<span class="${cls}">${d >= 0 ? "+" : ""}${d.toFixed(2)} pp</span>`;
+    };
+
+    const fyEbitdaM = (fy.ebitda / fy.revenue) * 100;
+    const h1OldEbitdaM = (h1Old.ebitda / h1Old.revenue) * 100;
+    const h1NewEbitdaM = (h1New.ebitda / h1New.revenue) * 100;
+
+    const fyNetM = (fy.netProfit / fy.revenue) * 100;
+    const h1OldNetM = (h1Old.netProfit / h1Old.revenue) * 100;
+    const h1NewNetM = (h1New.netProfit / h1New.revenue) * 100;
+
+    const model = isForecastOpen ? getForecastModel(stock) : null;
+    const fc = isForecastOpen ? calculateForecast(stock, model) : null;
+    const isUnguided = stock.guidance.status === "none";
+
+    const legendItems = [
+      !isUnguided ? `<li><span class="legend-swatch swatch-guided"></span>Management guidance</li>` : "",
+      isUnguided ? `<li><span class="legend-swatch swatch-history"></span>5-year historical CAGR</li>` : "",
+      `<li><span class="legend-swatch swatch-carried"></span>Carried forward</li>`,
+      `<li><span class="legend-swatch swatch-edited"></span>Your edit</li>`
+    ].filter(Boolean).join("");
+
+    const cagrCallout = isForecastOpen && isUnguided ? `
+      <div class="cagr-callout" aria-label="Historical revenue CAGR calculation">
+        <div class="cagr-callout-head">No formal revenue guidance — starting with ${m.histCagr.years}-year audited revenue CAGR (${m.histCagr.cagrPct.toFixed(2)}%)</div>
+        <div class="cagr-formula">
+          Calculated as (FY26 ₹${formatInr(m.histCagr.end.sales)} Cr ÷ ${m.histCagr.start.fy} ₹${formatInr(m.histCagr.start.sales)} Cr)<sup>1/${m.histCagr.years}</sup> − 1 = <strong class="mono">${m.histCagr.cagrPct.toFixed(2)}%</strong> ·
+          <a class="ext-link" href="${escapeHtml(stock.sources.annualReportUrl)}" target="_blank" rel="noopener noreferrer">FY26 annual report ${ICON_EXT}</a>
+        </div>
+        <div class="cagr-years-strip">
+          ${stock.annualSalesHistory.map((pt) => `<span class="cagr-year-pill">${pt.fy}: ₹${formatInr(pt.sales)} Cr</span>`).join("")}
+        </div>
+      </div>
+    ` : "";
+
+    const peSpanShort = stock.peHistory.isFullFiveYear ? "5Y" : "Hist.";
+    const colCount = isForecastOpen ? 7 : 5;
+    const sliderMin = Math.max(5, Math.floor(Math.min(stock.peHistory.low, m.trailingPe) * 0.8));
+    const sliderMax = Math.ceil(Math.max(stock.peHistory.high, m.trailingPe) * 1.05);
+    const sliderVal = isForecastOpen ? roundTo(model.exitPes[2], 1) : m.trailingPe;
+
+    return `
+      ${isForecastOpen ? `
+        ${renderForecastStudioTop(stock, fc)}
+        <div class="forecast-bar">
+          <ul class="basis-legend" aria-label="Assumption source legend">${legendItems}</ul>
+          <div class="margin-switch-wrap">
+            <span class="margin-switch-label">Edit margin</span>
+            <div class="segmented" role="group" aria-label="Choose margin row to edit">
+              <button type="button" class="seg-btn ${model.marginMode === "ebitda" ? "is-active" : ""}" data-margin-mode="ebitda" aria-pressed="${model.marginMode === "ebitda"}">EBITDA margin</button>
+              <button type="button" class="seg-btn ${model.marginMode === "net" ? "is-active" : ""}" data-margin-mode="net" aria-pressed="${model.marginMode === "net"}">Net profit margin</button>
+            </div>
+          </div>
+        </div>
+        ${cagrCallout}
+        <p class="mobile-h1-hint">Showing FY26 actual + 3 forecast years on mobile. Tap “Hide forecast” to view H1 YoY.</p>
+      ` : ""}
+
+      <div class="pl-table-wrap">
+        <table class="pl-table ${isForecastOpen ? "is-forecast" : ""}">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th class="col-fy26">FY26</th>
+              <th class="col-h1">H1 FY26</th>
+              <th class="col-h1">H1 FY27</th>
+              ${!isForecastOpen ? `<th class="col-yoy">YoY</th>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <th class="col-fc ${idx === 0 ? "col-fc-first" : ""}">
+                  <span class="fc-col-year">${col.year}</span>
+                  <span class="fc-col-basis" data-basis="${col.revBasis}" data-col-basis-label="${idx}">${basisLabelShort(col.revBasis)}</span>
+                </th>
+              `).join("") : ""}
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-strong">
+              <td>
+                Revenue
+                ${isForecastOpen ? `<span class="metric-sub">Editable growth % below</span>` : ""}
+              </td>
+              <td class="col-fy26">${formatInr(fy.revenue)}</td>
+              <td class="col-h1">${formatInr(h1Old.revenue)}</td>
+              <td class="col-h1">${formatInr(h1New.revenue)}</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPct(h1New.revenue, h1Old.revenue)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}">
+                  <div class="rev-stack">
+                    <span class="rev-val" data-fc-cell="revenue-${idx}">${formatInr(Math.round(col.revenue))}</span>
+                    <label class="rate-pill" data-basis="${col.revBasis}" data-rate-pill="rev-${idx}" title="Edit ${col.year} revenue growth %">
+                      <span class="sr-only">${col.year} revenue growth percent</span>
+                      <input type="number" step="0.5" min="-60" max="300" value="${roundTo(model.revRates[idx].value, 2)}" data-edit-type="rev" data-edit-idx="${idx}">
+                      <span class="rate-unit">%</span>
+                    </label>
+                  </div>
+                </td>
+              `).join("") : ""}
+            </tr>
+
+            <tr class="row-sub">
+              <td>Operating costs</td>
+              <td class="col-fy26">${formatInr(fy.opCosts)}</td>
+              <td class="col-h1">${formatInr(h1Old.opCosts)}</td>
+              <td class="col-h1">${formatInr(h1New.opCosts)}</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPct(h1New.opCosts, h1Old.opCosts)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="opCosts-${idx}">${formatInr(Math.round(col.opCosts))}</td>
+              `).join("") : ""}
+            </tr>
+
+            <tr>
+              <td>
+                EBITDA margin
+                ${isForecastOpen && model.marginMode === "net" ? `<span class="metric-sub">Recalculated from net margin</span>` : ""}
+              </td>
+              <td class="col-fy26">${fyEbitdaM.toFixed(2)}%</td>
+              <td class="col-h1">${h1OldEbitdaM.toFixed(2)}%</td>
+              <td class="col-h1">${h1NewEbitdaM.toFixed(2)}%</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPp(h1NewEbitdaM, h1OldEbitdaM)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}">
+                  ${model.marginMode === "ebitda" ? `
+                    <label class="rate-pill" data-basis="${col.ebitdaBasis}" data-rate-pill="ebitda-${idx}" title="Edit ${col.year} EBITDA margin %">
+                      <span class="sr-only">${col.year} EBITDA margin percent</span>
+                      <input type="number" step="0.25" min="-20" max="80" value="${roundTo(model.ebitdaMargins[idx].value, 2)}" data-edit-type="ebitda" data-edit-idx="${idx}">
+                      <span class="rate-unit">%</span>
+                    </label>
+                  ` : `<span data-fc-cell="ebitdaMargin-${idx}">${col.ebitdaMarginPct.toFixed(2)}%</span>`}
+                </td>
+              `).join("") : ""}
+            </tr>
+
+            <tr class="row-strong">
+              <td>
+                EBITDA
+                <span class="metric-sub">TTM ₹${formatInr(m.ttmEbitda)} Cr</span>
+              </td>
+              <td class="col-fy26">${formatInr(fy.ebitda)}</td>
+              <td class="col-h1">${formatInr(h1Old.ebitda)}</td>
+              <td class="col-h1">${formatInr(h1New.ebitda)}</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPct(h1New.ebitda, h1Old.ebitda)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="ebitda-${idx}">${formatInr(Math.round(col.ebitda))}</td>
+              `).join("") : ""}
+            </tr>
+
+            <tr class="row-sub">
+              <td>Depreciation &amp; amort.</td>
+              <td class="col-fy26">${formatInr(fy.da)}</td>
+              <td class="col-h1">${formatInr(h1Old.da)}</td>
+              <td class="col-h1">${formatInr(h1New.da)}</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPct(h1New.da, h1Old.da)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="da-${idx}">${formatInr(Math.round(col.da))}</td>
+              `).join("") : ""}
+            </tr>
+
+            <tr class="row-strong">
+              <td>Operating profit (EBIT)</td>
+              <td class="col-fy26">${formatInr(fy.ebit)}</td>
+              <td class="col-h1">${formatInr(h1Old.ebit)}</td>
+              <td class="col-h1">${formatInr(h1New.ebit)}</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPct(h1New.ebit, h1Old.ebit)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="ebit-${idx}">${formatInr(Math.round(col.ebit))}</td>
+              `).join("") : ""}
+            </tr>
+
+            <tr class="row-sub">
+              <td>Finance costs</td>
+              <td class="col-fy26">${formatInr(fy.finance)}</td>
+              <td class="col-h1">${formatInr(h1Old.finance)}</td>
+              <td class="col-h1">${formatInr(h1New.finance)}</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPct(h1New.finance, h1Old.finance)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="finance-${idx}">${formatInr(Math.round(col.finance))}</td>
+              `).join("") : ""}
+            </tr>
+
+            <tr class="row-sub">
+              <td>Other income</td>
+              <td class="col-fy26">${formatInr(fy.otherIncome)}</td>
+              <td class="col-h1">${formatInr(h1Old.otherIncome)}</td>
+              <td class="col-h1">${formatInr(h1New.otherIncome)}</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPct(h1New.otherIncome, h1Old.otherIncome)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="otherIncome-${idx}">${formatInr(Math.round(col.otherIncome))}</td>
+              `).join("") : ""}
+            </tr>
+
+            ${(fy.oneOffs !== 0 || h1New.oneOffs !== 0) ? `
+              <tr class="row-sub">
+                <td>One-offs &amp; exceptional</td>
+                <td class="col-fy26">${formatInr(fy.oneOffs)}</td>
+                <td class="col-h1">${formatInr(h1Old.oneOffs)}</td>
+                <td class="col-h1">${formatInr(h1New.oneOffs)}</td>
+                ${!isForecastOpen ? `<td class="col-yoy">—</td>` : ""}
+                ${isForecastOpen ? fc.map((col, idx) => `<td class="col-fc ${idx === 0 ? "col-fc-first" : ""}">0</td>`).join("") : ""}
+              </tr>
+            ` : ""}
+
+            <tr class="row-strong">
+              <td>Profit before tax</td>
+              <td class="col-fy26">${formatInr(fy.pbt)}</td>
+              <td class="col-h1">${formatInr(h1Old.pbt)}</td>
+              <td class="col-h1">${formatInr(h1New.pbt)}</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPct(h1New.pbt, h1Old.pbt)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="pbt-${idx}">${formatInr(Math.round(col.pbt))}</td>
+              `).join("") : ""}
+            </tr>
+
+            <tr class="row-sub">
+              <td>Tax</td>
+              <td class="col-fy26">${formatInr(fy.tax)}</td>
+              <td class="col-h1">${formatInr(h1Old.tax)}</td>
+              <td class="col-h1">${formatInr(h1New.tax)}</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPct(h1New.tax, h1Old.tax)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="tax-${idx}">${formatInr(Math.round(col.tax))}</td>
+              `).join("") : ""}
+            </tr>
+
+            <tr>
+              <td>
+                Net profit margin
+                ${isForecastOpen && model.marginMode === "ebitda" ? `<span class="metric-sub">Recalculated from EBITDA</span>` : ""}
+              </td>
+              <td class="col-fy26">${fyNetM.toFixed(2)}%</td>
+              <td class="col-h1">${h1OldNetM.toFixed(2)}%</td>
+              <td class="col-h1">${h1NewNetM.toFixed(2)}%</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPp(h1NewNetM, h1OldNetM)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}">
+                  ${model.marginMode === "net" ? `
+                    <label class="rate-pill" data-basis="${col.netBasis}" data-rate-pill="net-${idx}" title="Edit ${col.year} Net profit margin %">
+                      <span class="sr-only">${col.year} net profit margin percent</span>
+                      <input type="number" step="0.25" min="-20" max="60" value="${roundTo(model.netMargins[idx].value, 2)}" data-edit-type="net" data-edit-idx="${idx}">
+                      <span class="rate-unit">%</span>
+                    </label>
+                  ` : `<span data-fc-cell="netMargin-${idx}">${col.netMarginPct.toFixed(2)}%</span>`}
+                </td>
+              `).join("") : ""}
+            </tr>
+
+            <tr class="row-strong">
+              <td>Net profit</td>
+              <td class="col-fy26">${formatInr(fy.netProfit)}</td>
+              <td class="col-h1">${formatInr(h1Old.netProfit)}</td>
+              <td class="col-h1">${formatInr(h1New.netProfit)}</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPct(h1New.netProfit, h1Old.netProfit)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="netProfit-${idx}">${formatInr(Math.round(col.netProfit))}</td>
+              `).join("") : ""}
+            </tr>
+
+            <tr>
+              <td>EPS (₹)</td>
+              <td class="col-fy26">${fy.eps.toFixed(2)}</td>
+              <td class="col-h1">${h1Old.eps.toFixed(2)}</td>
+              <td class="col-h1">${h1New.eps.toFixed(2)}</td>
+              ${!isForecastOpen ? `<td class="col-yoy">${yoyPct(h1New.eps, h1Old.eps)}</td>` : ""}
+              ${isForecastOpen ? fc.map((col, idx) => `
+                <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="eps-${idx}">${col.eps.toFixed(2)}</td>
+              `).join("") : ""}
+            </tr>
+
+            ${isForecastOpen ? `
+              <tr class="row-valuation-sep">
+                <td>
+                  <strong>Exit P/E</strong>
+                  <span class="metric-sub">Trailing: ${m.trailingPe.toFixed(1)}×</span>
+                </td>
+                <td class="col-fy26">${m.trailingPe.toFixed(1)}×</td>
+                <td class="col-h1">—</td>
+                <td class="col-h1">—</td>
+                ${fc.map((col, idx) => `
+                  <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}">
+                    <label class="pe-input-wrap" title="Edit ${col.year} Exit P/E multiple">
+                      <span class="sr-only">${col.year} exit P/E multiple</span>
+                      <input type="number" step="0.5" min="1" max="600" value="${roundTo(model.exitPes[idx], 1)}" data-edit-pe="${idx}">
+                      <span class="rate-unit">×</span>
+                    </label>
+                  </td>
+                `).join("")}
+              </tr>
+
+              <tr class="pe-presets-row">
+                <td colspan="${colCount}">
+                  <div class="pe-controls-stack">
+                    <div class="pe-slider-row">
+                      <label class="pe-slider-label" for="pe-range-slider">Slide Exit P/E</label>
+                      <input
+                        id="pe-range-slider"
+                        type="range"
+                        class="pe-slider"
+                        min="${sliderMin}"
+                        max="${sliderMax}"
+                        step="0.5"
+                        value="${sliderVal}"
+                      >
+                      <span class="pe-slider-readout" id="pe-slider-readout">${sliderVal.toFixed(1)}×</span>
+                    </div>
+                    <div class="pe-presets-inner">
+                      <div class="pe-preset-group" role="group" aria-label="Exit P/E shortcuts">
+                        <button type="button" class="pe-preset-btn ${model.activePePreset === "current" ? "is-active" : ""}" data-pe-preset="current" data-pe-val="${m.trailingPe}">Current ${m.trailingPe.toFixed(1)}×</button>
+                        <button type="button" class="pe-preset-btn ${model.activePePreset === "median" ? "is-active" : ""}" data-pe-preset="median" data-pe-val="${stock.peHistory.median}">${peSpanShort} median ${stock.peHistory.median.toFixed(1)}×</button>
+                        <button type="button" class="pe-preset-btn ${model.activePePreset === "low" ? "is-active" : ""}" data-pe-preset="low" data-pe-val="${stock.peHistory.low}">${peSpanShort} low ${stock.peHistory.low.toFixed(1)}×</button>
+                        <button type="button" class="pe-preset-btn ${model.activePePreset === "high" ? "is-active" : ""}" data-pe-preset="high" data-pe-val="${stock.peHistory.high}">${peSpanShort} high ${stock.peHistory.high.toFixed(1)}×</button>
+                      </div>
+                      <a class="pe-history-link ext-link" href="${escapeHtml(stock.peHistory.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(stock.peHistory.spanLabel)} · Screener ${ICON_EXT}</a>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="row-implied">
+                <td>
+                  Implied price (₹)
+                  <span class="metric-sub">Current ₹${formatInr(stock.price, 2)} (${SNAPSHOT_DATE_LABEL})</span>
+                </td>
+                <td class="col-fy26">${formatInr(stock.price, 0)}</td>
+                <td class="col-h1">—</td>
+                <td class="col-h1">—</td>
+                ${fc.map((col, idx) => `
+                  <td class="col-fc ${idx === 0 ? "col-fc-first" : ""}" data-fc-cell="impliedPrice-${idx}">${formatInr(col.impliedPrice, 0)}</td>
+                `).join("")}
+              </tr>
+
+              <tr class="row-cagr">
+                <td>
+                  Forecast price CAGR
+                  <span class="metric-sub">From 4 Dec 2026 to Mar end</span>
+                </td>
+                <td class="col-fy26">—</td>
+                <td class="col-h1">—</td>
+                <td class="col-h1">—</td>
+                ${fc.map((col, idx) => {
+                  const cls = col.priceCagr === null ? "" : col.priceCagr >= 0 ? "cagr-up" : "cagr-down";
+                  const c = formatCagrDisplay(col.priceCagr);
+                  return `<td class="col-fc ${idx === 0 ? "col-fc-first" : ""} ${cls}" data-fc-cell="cagr-${idx}" ${c.title ? `title="${escapeHtml(c.title)}"` : ""}>${c.text}</td>`;
+                }).join("")}
+              </tr>
+            ` : ""}
+          </tbody>
+        </table>
+      </div>
+
+      ${isForecastOpen ? `
+        <div class="scenario-strip">
+          <span class="scenario-label">Quick stress-tests:</span>
+          ${!isUnguided ? `
+            <button type="button" class="scenario-btn" data-scenario="fade-half">Halve growth in FY28–29</button>
+            <button type="button" class="scenario-btn" data-scenario="median-pe">Re-rate to ${peSpanShort} median P/E (${stock.peHistory.median}×)</button>
+            <button type="button" class="scenario-btn" data-scenario="margin-hit">Margin −200 bps</button>
+          ` : `
+            <button type="button" class="scenario-btn" data-scenario="median-pe">Re-rate to 5Y median P/E (${stock.peHistory.median}×)</button>
+            <button type="button" class="scenario-btn" data-scenario="rerate-conservative">Slower growth (−2%) + 5Y median P/E</button>
+            <button type="button" class="scenario-btn" data-scenario="margin-hit">Margin −200 bps</button>
+          `}
+        </div>
+
+        <div class="forecast-footer">
+          <div>
+            <span>Baseline: ${escapeHtml(stock.guidance.guidedMarginNote)}.</span>
+            <a class="ext-link" href="${escapeHtml(stock.guidance.callUrl)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;">${escapeHtml(stock.guidance.callLabel)} ${ICON_EXT}</a>
+          </div>
+          <button type="button" id="reset-forecast-btn" class="btn btn-secondary btn-sm">Reset forecast</button>
+        </div>
+
+        <details class="method-details">
+          <summary>How this forecast is calculated</summary>
+          <div class="method-body">
+            <p>Historical EBITDA excludes other income and one-offs. Forecast Depreciation &amp; amortisation (${(m.daShare * 100).toFixed(2)}% of sales), Finance costs (${(m.finShare * 100).toFixed(2)}%), and Other income (${(m.othShare * 100).toFixed(2)}%) keep their FY26 share of revenue; One-offs are set to 0.</p>
+            <p>Effective tax rate is held at FY26's ${(m.fy26TaxRate * 100).toFixed(2)}%. Switching between EBITDA margin and Net profit margin solves the P&amp;L algebraically so the other margin updates immediately. EPS uses ${stock.sharesCr} crore diluted shares${stock.ownerShareRatio < 1 ? ` and ${(stock.ownerShareRatio * 100).toFixed(1)}% owner share of consolidated PAT` : ""}.</p>
+            <p>Trailing P/E (${m.trailingPe.toFixed(2)}×) equals the 4 Dec 2026 closing price (₹${formatInr(stock.price, 2)}) divided by trailing EPS (₹${m.ttmEps.toFixed(2)} = FY26 + H1 FY27 − H1 FY26). Implied price = Forecast EPS × Exit P/E. Forecast price CAGR compounds from 4 Dec 2026 to 31 March of each forecast year and excludes dividends, taxes, and brokerage.</p>
+            <div class="method-links">
+              <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer">Q2 FY27 transcript ${ICON_EXT}</a>
+              <a class="ext-link" href="${escapeHtml(stock.sources.resultsUrl)}" target="_blank" rel="noopener noreferrer">Q2 FY27 results ${ICON_EXT}</a>
+              <a class="ext-link" href="${escapeHtml(stock.sources.annualReportUrl)}" target="_blank" rel="noopener noreferrer">FY26 annual report ${ICON_EXT}</a>
+              <a class="ext-link" href="${escapeHtml(stock.sources.screenerUrl)}" target="_blank" rel="noopener noreferrer">Screener.in price &amp; P/E history ${ICON_EXT}</a>
+            </div>
+          </div>
+        </details>
+      ` : ""}
+    `;
+  }
+
+  function updateForecastCellsInPlace(stock) {
+    const model = getForecastModel(stock);
+    const fc = calculateForecast(stock, model);
+
+    const chartSlot = document.getElementById("trajectory-chart-slot");
+    if (chartSlot) {
+      chartSlot.innerHTML = renderRevenueCurveSvg(stock, fc, "pl-" + stock.slug);
+    }
+
+    fc.forEach((col, idx) => {
+      const setTxt = (key, val) => {
+        const el = document.querySelector(`[data-fc-cell="${key}-${idx}"]`);
+        if (el) el.textContent = val;
+      };
+
+      setTxt("revenue", formatInr(Math.round(col.revenue)));
+      setTxt("opCosts", formatInr(Math.round(col.opCosts)));
+      setTxt("ebitda", formatInr(Math.round(col.ebitda)));
+      setTxt("da", formatInr(Math.round(col.da)));
+      setTxt("ebit", formatInr(Math.round(col.ebit)));
+      setTxt("finance", formatInr(Math.round(col.finance)));
+      setTxt("otherIncome", formatInr(Math.round(col.otherIncome)));
+      setTxt("pbt", formatInr(Math.round(col.pbt)));
+      setTxt("tax", formatInr(Math.round(col.tax)));
+      setTxt("netProfit", formatInr(Math.round(col.netProfit)));
+      setTxt("eps", col.eps.toFixed(2));
+      setTxt("impliedPrice", formatInr(col.impliedPrice, 0));
+
+      if (model.marginMode === "net") setTxt("ebitdaMargin", `${col.ebitdaMarginPct.toFixed(2)}%`);
+      else setTxt("netMargin", `${col.netMarginPct.toFixed(2)}%`);
+
+      const c = formatCagrDisplay(col.priceCagr);
+      const cagrEl = document.querySelector(`[data-fc-cell="cagr-${idx}"]`);
+      if (cagrEl) {
+        cagrEl.textContent = c.text;
+        if (c.title) cagrEl.title = c.title; else cagrEl.removeAttribute("title");
+        cagrEl.classList.remove("cagr-up", "cagr-down");
+        if (col.priceCagr !== null) cagrEl.classList.add(col.priceCagr >= 0 ? "cagr-up" : "cagr-down");
+      }
+
+      const kpiPrice = document.querySelector(`[data-kpi-price="${idx}"]`);
+      if (kpiPrice) kpiPrice.textContent = `₹${formatInr(col.impliedPrice, 0)}`;
+      const kpiCagr = document.querySelector(`[data-kpi-cagr="${idx}"]`);
+      if (kpiCagr) {
+        kpiCagr.textContent = `${c.text} CAGR`;
+        if (c.title) kpiCagr.title = c.title; else kpiCagr.removeAttribute("title");
+        kpiCagr.classList.remove("cagr-up", "cagr-down");
+        if (col.priceCagr !== null) kpiCagr.classList.add(col.priceCagr >= 0 ? "cagr-up" : "cagr-down");
+      }
+      const kpiDelta = document.querySelector(`[data-kpi-delta="${idx}"]`);
+      if (kpiDelta) {
+        const deltaPct = stock.price > 0 ? ((col.impliedPrice - stock.price) / stock.price) * 100 : 0;
+        kpiDelta.textContent = `${deltaPct >= 0 ? "+" : ""}${Math.round(deltaPct)}% vs spot`;
+      }
+
+      const colBasisEl = document.querySelector(`[data-col-basis-label="${idx}"]`);
+      if (colBasisEl) {
+        colBasisEl.dataset.basis = col.revBasis;
+        colBasisEl.textContent = basisLabelShort(col.revBasis);
+      }
+
+      const revPill = document.querySelector(`[data-rate-pill="rev-${idx}"]`);
+      if (revPill) {
+        revPill.dataset.basis = col.revBasis;
+        const inp = revPill.querySelector("input");
+        if (inp && document.activeElement !== inp) inp.value = roundTo(model.revRates[idx].value, 2);
+      }
+
+      const mType = model.marginMode === "ebitda" ? "ebitda" : "net";
+      const mArr = mType === "ebitda" ? model.ebitdaMargins : model.netMargins;
+      const mPill = document.querySelector(`[data-rate-pill="${mType}-${idx}"]`);
+      if (mPill) {
+        mPill.dataset.basis = mArr[idx].basis;
+        const inp = mPill.querySelector("input");
+        if (inp && document.activeElement !== inp) inp.value = roundTo(mArr[idx].value, 2);
+      }
+    });
+  }
+
+  function rerenderPlRegion(stock) {
+    const region = document.getElementById("pl-dynamic-region");
+    const toggleBtn = document.getElementById("toggle-forecast-btn");
+    const isOpen = Boolean(state.forecastOpenBySlug[stock.slug]);
+    if (toggleBtn) {
+      toggleBtn.innerHTML = `${ICON_SLIDERS} ${isOpen ? "Hide forecast" : "Forecast"}`;
+      toggleBtn.setAttribute("aria-expanded", String(isOpen));
+      toggleBtn.classList.toggle("btn-primary", !isOpen);
+      toggleBtn.classList.toggle("btn-secondary", isOpen);
+    }
+    if (region) {
+      region.innerHTML = renderPlAndForecastRegion(stock, isOpen);
+      bindPlRegionEvents(stock);
+    }
+  }
+
+  function bindPriceChartEvents(stock) {
+    const rangeKey = state.priceRangeBySlug[stock.slug] || "1Y";
+    const chartData = renderInteractivePriceChartSvg(stock, rangeKey);
+    const svg = document.getElementById("stock-price-svg");
+    const crosshair = document.getElementById("chart-crosshair");
+    const dot = document.getElementById("chart-dot");
+    const priceEl = document.getElementById("chart-hover-price");
+    const dateEl = document.getElementById("chart-hover-date");
+
+    if (svg && chartData.coords.length > 0) {
+      const updateHover = (clientX) => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * 480;
+        let nearest = chartData.coords[0];
+        let bestDist = Infinity;
+        for (const c of chartData.coords) {
+          const d = Math.abs(c.x - relX);
+          if (d < bestDist) { bestDist = d; nearest = c; }
+        }
+        if (crosshair) {
+          crosshair.setAttribute("x1", nearest.x.toFixed(1));
+          crosshair.setAttribute("x2", nearest.x.toFixed(1));
+          crosshair.setAttribute("opacity", "1");
+        }
+        if (dot) {
+          dot.setAttribute("cx", nearest.x.toFixed(1));
+          dot.setAttribute("cy", nearest.y.toFixed(1));
+        }
+        if (priceEl) priceEl.textContent = `₹${formatInr(nearest.price, 2)}`;
+        if (dateEl) dateEl.textContent = formatShortDate(nearest.date);
+      };
+
+      const resetHover = () => {
+        const last = chartData.coords[chartData.coords.length - 1];
+        if (crosshair) crosshair.setAttribute("opacity", "0");
+        if (dot) {
+          dot.setAttribute("cx", last.x.toFixed(1));
+          dot.setAttribute("cy", last.y.toFixed(1));
+        }
+        if (priceEl) priceEl.textContent = `₹${formatInr(last.price, 2)}`;
+        if (dateEl) dateEl.textContent = formatShortDate(last.date);
+      };
+
+      svg.addEventListener("mousemove", (e) => updateHover(e.clientX));
+      svg.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches[0]) updateHover(e.touches[0].clientX);
+      }, { passive: true });
+      svg.addEventListener("mouseleave", resetHover);
+      svg.addEventListener("touchend", resetHover);
+    }
+
+    document.querySelectorAll("[data-price-range]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.priceRangeBySlug[stock.slug] = btn.dataset.priceRange;
+        const body = document.getElementById("price-chart-body");
+        if (body) {
+          body.innerHTML = renderPriceChartSection(stock);
+          bindPriceChartEvents(stock);
+        }
+      });
+    });
+
+    const fBtn = document.getElementById("toggle-formula-btn");
+    if (fBtn) {
+      fBtn.addEventListener("click", () => {
+        state.showFormulaBySlug[stock.slug] = !state.showFormulaBySlug[stock.slug];
+        render();
+      });
+    }
+  }
+
+  function bindStockEvents(stock) {
+    bindSaveButtons();
+    bindPriceChartEvents(stock);
+    const toggleBtn = document.getElementById("toggle-forecast-btn");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        state.forecastOpenBySlug[stock.slug] = !state.forecastOpenBySlug[stock.slug];
+        rerenderPlRegion(stock);
+      });
+    }
+    bindPlRegionEvents(stock);
+  }
+
+  function bindPlRegionEvents(stock) {
+    const region = document.getElementById("pl-dynamic-region");
+    if (!region) return;
+
+    region.querySelectorAll("[data-margin-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchMarginMode(stock, btn.dataset.marginMode);
+        rerenderPlRegion(stock);
+      });
+    });
+
+    region.querySelectorAll("[data-edit-type]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const val = parseFloat(inp.value);
+        if (!Number.isFinite(val)) return;
+        handleRateEdit(stock, inp.dataset.editType, Number(inp.dataset.editIdx), val);
+        updateForecastCellsInPlace(stock);
+      });
+    });
+
+    const syncPeSlider = (val) => {
+      const slider = document.getElementById("pe-range-slider");
+      const readout = document.getElementById("pe-slider-readout");
+      if (slider) slider.value = roundTo(val, 1);
+      if (readout) readout.textContent = `${roundTo(val, 1).toFixed(1)}×`;
+    };
+
+    region.querySelectorAll("[data-edit-pe]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const val = parseFloat(inp.value);
+        if (!Number.isFinite(val) || val <= 0) return;
+        const model = getForecastModel(stock);
+        model.exitPes[Number(inp.dataset.editPe)] = val;
+        model.activePePreset = "custom";
+        region.querySelectorAll("[data-pe-preset]").forEach((b) => b.classList.remove("is-active"));
+        syncPeSlider(val);
+        updateForecastCellsInPlace(stock);
+      });
+    });
+
+    const peSlider = document.getElementById("pe-range-slider");
+    if (peSlider) {
+      peSlider.addEventListener("input", () => {
+        const val = parseFloat(peSlider.value);
+        if (!Number.isFinite(val) || val <= 0) return;
+        const model = getForecastModel(stock);
+        model.exitPes = [val, val, val];
+        model.activePePreset = "custom";
+        region.querySelectorAll("[data-edit-pe]").forEach((inp) => { inp.value = roundTo(val, 1); });
+        region.querySelectorAll("[data-pe-preset]").forEach((b) => b.classList.remove("is-active"));
+        const readout = document.getElementById("pe-slider-readout");
+        if (readout) readout.textContent = `${roundTo(val, 1).toFixed(1)}×`;
+        updateForecastCellsInPlace(stock);
+      });
+    }
+
+    region.querySelectorAll("[data-pe-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const peVal = parseFloat(btn.dataset.peVal);
+        const model = getForecastModel(stock);
+        model.exitPes = [peVal, peVal, peVal];
+        model.activePePreset = btn.dataset.pePreset;
+        region.querySelectorAll("[data-edit-pe]").forEach((inp) => { inp.value = roundTo(peVal, 1); });
+        region.querySelectorAll("[data-pe-preset]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        syncPeSlider(peVal);
+        updateForecastCellsInPlace(stock);
+      });
+    });
+
+    region.querySelectorAll("[data-scenario]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyScenarioPreset(stock, btn.dataset.scenario);
+        rerenderPlRegion(stock);
+      });
+    });
+
+    const resetBtn = document.getElementById("reset-forecast-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.forecastModelBySlug[stock.slug] = createDefaultForecastModel(stock);
+        rerenderPlRegion(stock);
+        showToast("Forecast reset to sourced defaults");
+      });
+    }
+  }
+
+  function bindSaveButtons() {
+    document.querySelectorAll("[data-toggle-save]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const slug = btn.dataset.toggleSave;
+        const stock = getStockBySlug(slug);
+        const idx = state.savedSlugs.indexOf(slug);
+        if (idx >= 0) {
+          state.savedSlugs.splice(idx, 1);
+          showToast(stock ? `Removed ${stock.name}` : "Removed");
+        } else {
+          state.savedSlugs.push(slug);
+          showToast(stock ? `Saved ${stock.name}` : "Saved");
+        }
+        persistSaved();
+        render();
+      });
+    });
+  }
+
+  // ==================== GLOBAL SEARCH ====================
+  function initSearch() {
+    const input = document.getElementById("global-search");
+    const dropdown = document.getElementById("search-results");
+    if (!input || !dropdown) return;
+
+    function renderDropdown(query) {
+      const q = query.trim().toLowerCase();
+      const matches = STOCKS.filter((s) => {
+        if (!q) return true;
+        return (
+          s.name.toLowerCase().includes(q) ||
+          s.ticker.toLowerCase().includes(q) ||
+          s.sector.toLowerCase().includes(q) ||
+          s.oneLiner.toLowerCase().includes(q) ||
+          s.guidance.statusLabel.toLowerCase().includes(q)
+        );
+      }).slice(0, 6);
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `<div class="search-empty">No matching company in this pilot. Try “MTAR”, “TD Power”, “data center”, or “no guide”.</div>`;
+      } else {
+        dropdown.innerHTML = matches.map((s) => {
+          const m = computeDerivedMetrics(s);
+          return `
+            <button type="button" class="search-item" role="option" data-search-slug="${s.slug}">
+              <span>
+                <span class="search-item-title">${escapeHtml(s.name)}</span>
+                <span class="search-item-sub">${escapeHtml(s.ticker)} · ${escapeHtml(s.sector)}</span>
+              </span>
+              <span class="pill ${s.guidance.status === "raised" ? "pill-raised" : s.guidance.status === "maintained" ? "pill-maintained" : "pill-none"}">
+                ${escapeHtml(s.guidance.status === "none" ? `${m.trailingPe.toFixed(1)}× P/E` : s.guidance.revenueDisplay)}
+              </span>
+            </button>
+          `;
+        }).join("");
+
+        dropdown.querySelectorAll("[data-search-slug]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            dropdown.hidden = true;
+            input.setAttribute("aria-expanded", "false");
+            input.value = "";
+            navigate(`#stock/${btn.dataset.searchSlug}`);
+          });
+        });
+      }
+
+      dropdown.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+
+    input.addEventListener("focus", () => renderDropdown(input.value));
+    input.addEventListener("input", () => renderDropdown(input.value));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        dropdown.hidden = true; input.setAttribute("aria-expanded", "false"); input.blur();
+      } else if (e.key === "Enter") {
+        const first = dropdown.querySelector("[data-search-slug]");
+        if (first) { e.preventDefault(); first.click(); }
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) {
+        dropdown.hidden = true; input.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+        e.preventDefault(); input.focus();
+      }
+    });
+  }
+
+  window.addEventListener("hashchange", render);
+  document.addEventListener("DOMContentLoaded", () => {
+    initThemeToggle();
+    initSearch();
+    render();
+  });
+})();
