@@ -42,7 +42,7 @@
     maxPeg: "",
     minOrderBook: "",
     minReliability: "",
-    minConcalls: "",
+    minCongrats: "",
     concallTone: "",
     minRoe: "",
     minRoce: "",
@@ -1192,7 +1192,7 @@
     if (state.maxPeg !== "") tags.push({ key: "maxPeg", label: `3Y PEG ≤ ${state.maxPeg}` });
     if (state.minOrderBook !== "") tags.push({ key: "minOrderBook", label: `Order book ≥ ${state.minOrderBook}×` });
     if (state.minReliability !== "") tags.push({ key: "minReliability", label: `Reliability ≥ ${state.minReliability}` });
-    if (state.minConcalls !== "") tags.push({ key: "minConcalls", label: `Concalls ≥ ${state.minConcalls}` });
+    if (state.minCongrats !== "") tags.push({ key: "minCongrats", label: `Congrats ≥ ${state.minCongrats}` });
     if (state.concallTone !== "") tags.push({ key: "concallTone", label: `Tone: ${state.concallTone}` });
     if (state.minRoe !== "") tags.push({ key: "minRoe", label: `ROE ≥ ${state.minRoe}%` });
     if (state.minRoce !== "") tags.push({ key: "minRoce", label: `ROCE ≥ ${state.minRoce}%` });
@@ -1217,7 +1217,7 @@
     state.maxPeg = "";
     state.minOrderBook = "";
     state.minReliability = "";
-    state.minConcalls = "";
+    state.minCongrats = "";
     state.concallTone = "";
     state.minRoe = "";
     state.minRoce = "";
@@ -1262,9 +1262,9 @@
     if (minRel !== null && Number.isFinite(minRel)) {
       list = list.filter((item) => item.stock.guidanceHistory.reliabilityScore >= minRel);
     }
-    const minCc = state.minConcalls !== "" ? Number(state.minConcalls) : null;
-    if (minCc !== null && Number.isFinite(minCc)) {
-      list = list.filter((item) => (item.stock.concallIndex?.count ?? 0) >= minCc);
+    const minCg = state.minCongrats !== "" ? Number(state.minCongrats) : null;
+    if (minCg !== null && Number.isFinite(minCg)) {
+      list = list.filter((item) => (item.stock.concallIndex?.congrats ?? 0) >= minCg);
     }
     if (state.concallTone) {
       list = list.filter((item) => (item.stock.concallIndex?.tone || "") === state.concallTone);
@@ -1302,8 +1302,8 @@
         }
         case "reliability":
           return (a.stock.guidanceHistory.reliabilityScore - b.stock.guidanceHistory.reliabilityScore) * dir;
-        case "concalls":
-          return ((a.stock.concallIndex?.count ?? 0) - (b.stock.concallIndex?.count ?? 0)) * dir;
+        case "congrats":
+          return ((a.stock.concallIndex?.congrats ?? -1) - (b.stock.concallIndex?.congrats ?? -1)) * dir;
         case "pe":
           return (a.m.trailingPe - b.m.trailingPe) * dir;
         case "median_pe": {
@@ -1460,10 +1460,10 @@
             </div>
 
             <div class="filter-group">
-              <span class="filter-group-label">Min. concalls</span>
+              <span class="filter-group-label">Min. Congrats Index</span>
               <div class="filter-presets">
-                ${[["", "Any"], ["15", "≥15"], ["25", "≥25"], ["40", "≥40"]].map(([v, lbl]) => `
-                  <button type="button" class="fp-chip ${String(state.minConcalls) === v ? "is-active" : ""}" data-preset-field="minConcalls" data-preset-val="${v}">${lbl}</button>
+                ${[["", "Any"], ["3", "≥3"], ["5", "≥5"], ["7", "≥7"]].map(([v, lbl]) => `
+                  <button type="button" class="fp-chip ${String(state.minCongrats) === v ? "is-active" : ""}" data-preset-field="minCongrats" data-preset-val="${v}">${lbl}</button>
                 `).join("")}
               </div>
             </div>
@@ -1533,7 +1533,7 @@
                     ${renderSortTh("quality", "Quality", true)}
                     ${renderSortTh("value", "Value", true)}
                     ${renderSortTh("reliability", "Reliability", true)}
-                    ${renderSortTh("concalls", "Concalls Index", true)}
+                    ${renderSortTh("congrats", "Congrats Index", true)}
                     ${renderSortTh("pe", "TTM P/E", true)}
                     ${showMedianCol ? renderSortTh("median_pe", "Median P/E", true) : ""}
                     ${showRoeCol ? renderSortTh("roe", "ROE", true) : ""}
@@ -1590,11 +1590,13 @@
                         <td class="is-num">
                           ${(() => {
                             const ci = stock.concallIndex;
-                            if (!ci) return `<span class="ob-na">—</span>`;
+                            if (!ci || ci.congrats === undefined) return `<span class="ob-na">—</span>`;
+                            const cg = ci.congrats;
+                            const cgCls = cg >= 5 ? "is-good" : cg >= 2 ? "is-mid" : "is-low";
                             const toneKey = String(ci.tone || "neutral").toLowerCase();
                             return `
-                              <a class="concall-idx-link" href="#stock/${stock.slug}?concall=1" title="${ci.count} concalls tracked · Latest tone: ${escapeHtml(ci.tone)}">
-                                <span class="concall-idx-num">${ci.count}</span>
+                              <a class="concall-idx-link" href="#stock/${stock.slug}?concall=1" title="${cg} analyst congratulations on Q2 FY27 call · Tone: ${escapeHtml(ci.tone)}">
+                                <span class="score-col-pill ${cgCls}">${cg}</span>
                                 <span class="tone-mini tone-${toneKey}">${escapeHtml(ci.tone)}</span>
                               </a>
                             `;
@@ -1669,7 +1671,7 @@
                     ${renderMiniScorePill("Q", scores.quality)}
                     ${renderMiniScorePill("V", scores.value)}
                     <span class="mscore-rel">Rel ${stock.guidanceHistory.reliabilityScore}</span>
-                    ${stock.concallIndex ? `<a class="mscore-concall tone-${String(stock.concallIndex.tone || "neutral").toLowerCase()}" href="#stock/${stock.slug}?concall=1">${stock.concallIndex.count} calls · ${escapeHtml(stock.concallIndex.tone)}</a>` : ""}
+                    ${stock.concallIndex ? `<a class="mscore-concall tone-${String(stock.concallIndex.tone || "neutral").toLowerCase()}" href="#stock/${stock.slug}?concall=1">Congrats ${stock.concallIndex.congrats} · ${escapeHtml(stock.concallIndex.tone)}</a>` : ""}
                   </div>
                   <div class="cell-actions">
                     <a class="btn btn-primary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
@@ -2013,7 +2015,7 @@
           </div>
           <div class="concall-head-right">
             <span class="tone-pill tone-${toneKey}">${escapeHtml(ci.tone)}</span>
-            <span class="concall-count-badge">${ci.count} concalls</span>
+            <span class="concall-count-badge ${ci.congrats >= 5 ? "is-high" : ci.congrats >= 2 ? "is-mid" : "is-low"}" title="Number of times analysts congratulated management in the Q2 FY27 transcript">Congrats Index: ${ci.congrats}</span>
             <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;">Transcript ${ICON_EXT}</a>
             <a class="ext-link" href="${escapeHtml(stock.sources.pptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;">PPT ${ICON_EXT}</a>
           </div>

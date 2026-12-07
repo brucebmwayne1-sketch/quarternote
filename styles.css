@@ -2883,6 +2883,9 @@ button { cursor: pointer; user-select: none; }
   color: var(--ink-primary);
   font-variant-numeric: tabular-nums;
 }
+.concall-count-badge.is-high { background: var(--up-bg); border-color: rgba(0, 208, 132, 0.35); color: var(--up); }
+.concall-count-badge.is-mid  { background: var(--warn-bg); border-color: rgba(245, 165, 36, 0.35); color: var(--warn); }
+.concall-count-badge.is-low  { background: var(--down-bg); border-color: rgba(255, 90, 110, 0.35); color: var(--down); }
 
 .concall-table-wrap {
   border: 1px solid var(--border-soft);

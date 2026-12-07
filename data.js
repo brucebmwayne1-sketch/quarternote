@@ -214,6 +214,7 @@ const STOCKS = [
       screenerUrl: "https://www.screener.in/company/TDPOWERSYS/consolidated/"
     },
     concallIndex: {
+      congrats: 10,
       count: 45,
       tone: "Bullish",
       takeaways: {
@@ -403,6 +404,7 @@ const STOCKS = [
       screenerUrl: "https://www.screener.in/company/MTARTECH/consolidated/"
     },
     concallIndex: {
+      congrats: 5,
       count: 28,
       tone: "Bullish",
       takeaways: {
@@ -593,6 +595,7 @@ const STOCKS = [
       screenerUrl: "https://www.screener.in/company/AEROFLEX/consolidated/"
     },
     concallIndex: {
+      congrats: 8,
       count: 16,
       tone: "Bullish",
       takeaways: {
@@ -783,6 +786,7 @@ const STOCKS = [
       screenerUrl: "https://www.screener.in/company/CPPLUS/consolidated/"
     },
     concallIndex: {
+      congrats: 4,
       count: 6,
       tone: "Bullish",
       takeaways: {
@@ -972,6 +976,7 @@ const STOCKS = [
       screenerUrl: "https://www.screener.in/company/SYRMA/consolidated/"
     },
     concallIndex: {
+      congrats: 5,
       count: 20,
       tone: "Optimistic",
       takeaways: {
@@ -1161,6 +1166,7 @@ const STOCKS = [
       screenerUrl: "https://www.screener.in/company/AVALON/consolidated/"
     },
     concallIndex: {
+      congrats: 4,
       count: 17,
       tone: "Optimistic",
       takeaways: {
@@ -1350,6 +1356,7 @@ const STOCKS = [
       screenerUrl: "https://www.screener.in/company/KAYNES/consolidated/"
     },
     concallIndex: {
+      congrats: 0,
       count: 22,
       tone: "Cautious",
       takeaways: {
@@ -1540,6 +1547,7 @@ const STOCKS = [
       screenerUrl: "https://www.screener.in/company/ZENTEC/consolidated/"
     },
     concallIndex: {
+      congrats: 7,
       count: 32,
       tone: "Optimistic",
       takeaways: {
@@ -1729,6 +1737,7 @@ const STOCKS = [
       screenerUrl: "https://www.screener.in/company/TARIL/consolidated/"
     },
     concallIndex: {
+      congrats: 6,
       count: 43,
       tone: "Optimistic",
       takeaways: {
@@ -1914,6 +1923,7 @@ const STOCKS = [
       screenerUrl: "https://www.screener.in/company/POLYCAB/consolidated/"
     },
     concallIndex: {
+      congrats: 6,
       count: 46,
       tone: "Optimistic",
       takeaways: {
@@ -2099,6 +2109,7 @@ const STOCKS = [
       screenerUrl: "https://www.screener.in/company/TCS/consolidated/"
     },
     concallIndex: {
+      congrats: 1,
       count: 44,
       tone: "Neutral",
       takeaways: {
