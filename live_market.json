@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "provider": "yahoo+screener",
-  "updatedAt": "2026-12-07T11:15:17+05:30",
+  "updatedAt": "2026-12-07T17:10:25+05:30",
   "snapshotDate": "2026-12-07",
   "snapshotDateLabel": "7 Dec 2026",
-  "syncedCount": 11,
+  "syncedCount": 0,
   "totalCount": 11,
   "stocks": {
     "td-power-systems": {
@@ -127,14 +127,15 @@
         "fiiPct": 22.66,
         "diiPct": 29.21
       },
-      "marketCapCr": 22064,
+      "marketCapCr": 21934,
       "peHistory": {
-        "median": 41.2,
+        "median": 41.4,
         "low": 19.2,
         "lowDate": "Nov 2022",
         "high": 91.5,
         "highDate": "Sep 2026"
-      }
+      },
+      "concallCount": 45
     },
     "mtar-technologies": {
       "price": 7012.0,
@@ -256,14 +257,15 @@
         "fiiPct": 20.87,
         "diiPct": 27.09
       },
-      "marketCapCr": 21559,
+      "marketCapCr": 21576,
       "peHistory": {
-        "median": 93.5,
+        "median": 93.9,
         "low": 52.8,
         "lowDate": "Mar 2023",
         "high": 496.2,
         "highDate": "Jun 2026"
-      }
+      },
+      "concallCount": 28
     },
     "aeroflex-industries": {
       "price": 498.35,
@@ -385,14 +387,15 @@
         "fiiPct": 3.93,
         "diiPct": 1.42
       },
-      "marketCapCr": 6603,
+      "marketCapCr": 6468,
       "peHistory": {
-        "median": 52.8,
+        "median": 53.3,
         "low": 35.5,
         "lowDate": "Mar 2024",
         "high": 120.9,
         "highDate": "Jun 2026"
-      }
+      },
+      "concallCount": 16
     },
     "aditya-infotech": {
       "price": 4217.4,
@@ -514,14 +517,15 @@
         "fiiPct": 6.78,
         "diiPct": 16.12
       },
-      "marketCapCr": 51590,
+      "marketCapCr": 51826,
       "peHistory": {
-        "median": 96.0,
+        "median": 94.8,
         "low": 69.6,
         "lowDate": "Feb 2026",
         "high": 119.3,
         "highDate": "Aug 2026"
-      }
+      },
+      "concallCount": 6
     },
     "syrma-sgs": {
       "price": 1606.0,
@@ -643,14 +647,15 @@
         "fiiPct": 9.52,
         "diiPct": 14.47
       },
-      "marketCapCr": 30957,
+      "marketCapCr": 31897,
       "peHistory": {
         "median": 71.3,
         "low": 48.7,
         "lowDate": "May 2023",
         "high": 105.5,
         "highDate": "Jan 2025"
-      }
+      },
+      "concallCount": 20
     },
     "avalon-technologies": {
       "price": 1961.9,
@@ -772,14 +777,15 @@
         "fiiPct": 11.13,
         "diiPct": 21.82
       },
-      "marketCapCr": 13126,
+      "marketCapCr": 13692,
       "peHistory": {
         "median": 86.5,
         "low": 47.8,
         "lowDate": "May 2023",
         "high": 232.5,
         "highDate": "Dec 2024"
-      }
+      },
+      "concallCount": 17
     },
     "kaynes-technology": {
       "price": 2731.0,
@@ -901,14 +907,15 @@
         "fiiPct": 6.08,
         "diiPct": 12.47
       },
-      "marketCapCr": 18364,
+      "marketCapCr": 18285,
       "peHistory": {
         "median": 117.5,
         "low": 50.6,
         "lowDate": "Jun 2026",
         "high": 203.4,
         "highDate": "Jan 2025"
-      }
+      },
+      "concallCount": 22
     },
     "zen-technologies": {
       "price": 1930.2,
@@ -1288,14 +1295,15 @@
         "fiiPct": 18.06,
         "diiPct": 7.91
       },
-      "marketCapCr": 110584,
+      "marketCapCr": 108080,
       "peHistory": {
         "median": 45.7,
         "low": 33.6,
         "lowDate": "Jul 2022",
         "high": 63.0,
         "highDate": "Dec 2024"
-      }
+      },
+      "concallCount": 46
     },
     "tcs": {
       "price": 2635.4,
