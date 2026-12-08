@@ -292,6 +292,20 @@
     return "Hist.";
   }
 
+  function getGuidancePillClass(status) {
+    if (status === "raised") return "pill-raised";
+    if (status === "maintained") return "pill-maintained";
+    if (status === "cut") return "pill-warn";
+    return "pill-none";
+  }
+
+  function getGuidanceShortStatus(status) {
+    if (status === "raised") return "Guidance raised";
+    if (status === "maintained") return "Maintained";
+    if (status === "cut") return "Guidance cut";
+    return "No guide";
+  }
+
   function formatGuidanceMidpoint(stock) {
     if (!stock.guidance || stock.guidance.status === "none" || stock.guidance.sortGrowthPct === null || stock.guidance.sortGrowthPct === undefined) {
       return "—";
@@ -1430,11 +1444,7 @@
     const fy29 = fc[2];
     const fy29Cagr = formatCagrDisplay(fy29.priceCagr);
     const activePe = state.spotlightPeMode === "median" ? stock.peHistory.median : m.trailingPe;
-    const pillClass = stock.guidance.status === "raised"
-      ? "pill-raised"
-      : stock.guidance.status === "maintained"
-        ? "pill-maintained"
-        : "pill-none";
+    const pillClass = getGuidancePillClass(stock.guidance.status);
 
     const showcase = getShowcaseStocks();
     const curIdx = showcase.findIndex((s) => s.slug === stock.slug);
@@ -1544,11 +1554,11 @@
       {
         title: "Highest Congrats Index",
         colRight: "Congrats Index",
-        rows: [...STOCKS]
-          .sort((a, b) => (b.concallIndex?.congrats ?? 0) - (a.concallIndex?.congrats ?? 0))
+        rows: STOCKS.filter((s) => s.concallIndex && s.concallIndex.congrats !== undefined)
+          .sort((a, b) => b.concallIndex.congrats - a.concallIndex.congrats)
           .slice(0, 8)
           .map((s) => {
-            const cg = s.concallIndex?.congrats ?? 0;
+            const cg = s.concallIndex.congrats;
             return {
               stock: s,
               val: `${cg}`,
@@ -1631,6 +1641,7 @@
       const m = computeDerivedMetrics(s);
       if (state.discoverTheme === "all") return true;
       if (state.discoverTheme === "guided") return s.guidance.status !== "none";
+      if (state.discoverTheme === "large-cap") return s.marketCapCr >= 50000;
       if (state.discoverTheme === "below-median") return m.peVsMedianPct < 0;
       if (state.discoverTheme === "order-giants") return (m.orderBookCoverage !== null && m.orderBookCoverage >= 1.5) || s.themes.includes("order-giants");
       return s.themes.includes(state.discoverTheme);
@@ -1688,11 +1699,7 @@
     const m = computeDerivedMetrics(stock);
     const scores = computeStockScores(stock, m);
     const isSaved = state.savedSlugs.includes(stock.slug);
-    const pillClass = stock.guidance.status === "raised"
-      ? "pill-raised"
-      : stock.guidance.status === "maintained"
-        ? "pill-maintained"
-        : "pill-none";
+    const pillClass = getGuidancePillClass(stock.guidance.status);
 
     const growthVal = stock.guidance.status === "none"
       ? `${m.histCagr.cagrPct.toFixed(0)}%`
@@ -1781,6 +1788,7 @@
       const m = computeDerivedMetrics(s);
       if (themeId === "all") return true;
       if (themeId === "guided") return s.guidance.status !== "none";
+      if (themeId === "large-cap") return s.marketCapCr >= 50000;
       if (themeId === "below-median") return m.peVsMedianPct < 0;
       if (themeId === "order-giants") return (m.orderBookCoverage !== null && m.orderBookCoverage >= 1.5) || s.themes.includes("order-giants");
       return s.themes.includes(themeId);
@@ -2332,11 +2340,7 @@
                 </thead>
                 <tbody>
                   ${items.map(({ stock, m, scores }) => {
-                    const pillClass = stock.guidance.status === "raised"
-                      ? "pill-raised"
-                      : stock.guidance.status === "maintained"
-                        ? "pill-maintained"
-                        : "pill-none";
+                    const pillClass = getGuidancePillClass(stock.guidance.status);
                     const peCls = m.peVsMedianPct < 0 ? "pe-below" : "pe-above";
                     const peSpan = getPeSpanShort(stock.peHistory);
                     const peDiffTxt = m.peVsMedianPct < 0
@@ -2344,11 +2348,7 @@
                       : `${m.peVsMedianPct.toFixed(0)}% above`;
                     const rel = stock.guidanceHistory.reliabilityScore;
                     const relCls = rel >= 80 ? "pill-raised" : rel >= 60 ? "pill-maintained" : "pill-warn";
-                    const shortStatus = stock.guidance.status === "raised"
-                      ? "Guidance raised"
-                      : stock.guidance.status === "maintained"
-                        ? "Maintained"
-                        : "No guide";
+                    const shortStatus = getGuidanceShortStatus(stock.guidance.status);
                     return `
                       <tr>
                         <td>
@@ -2432,19 +2432,11 @@
 
           <div class="screener-mobile-cards">
             ${items.map(({ stock, m, scores }) => {
-              const pillClass = stock.guidance.status === "raised"
-                ? "pill-raised"
-                : stock.guidance.status === "maintained"
-                  ? "pill-maintained"
-                  : "pill-none";
+              const pillClass = getGuidancePillClass(stock.guidance.status);
               const obTxt = stock.orderBook && stock.orderBook.hasOrderBook && m.orderBookCoverage !== null
                 ? `${m.orderBookCoverage.toFixed(1)}× TTM sales`
                 : "NA";
-              const shortStatus = stock.guidance.status === "raised"
-                ? "Guidance raised"
-                : stock.guidance.status === "maintained"
-                  ? "Maintained"
-                  : "No guide";
+              const shortStatus = getGuidanceShortStatus(stock.guidance.status);
               return `
                 <article class="screener-m-card">
                   <div class="screener-m-top">
@@ -2478,7 +2470,7 @@
                     ${renderMiniScorePill("Q", scores.quality)}
                     ${renderMiniScorePill("V", scores.value)}
                     <span class="mscore-rel">Rel ${stock.guidanceHistory.reliabilityScore}</span>
-                    ${stock.concallIndex ? `<a class="mscore-concall ${stock.concallIndex.congrats >= 5 ? "is-good" : stock.concallIndex.congrats >= 2 ? "is-mid" : "is-low"}" href="#stock/${stock.slug}?concall=1">Congrats ${stock.concallIndex.congrats}</a>` : ""}
+                    ${stock.concallIndex && stock.concallIndex.congrats !== undefined ? `<a class="mscore-concall ${stock.concallIndex.congrats >= 5 ? "is-good" : stock.concallIndex.congrats >= 2 ? "is-mid" : "is-low"}" href="#stock/${stock.slug}?concall=1">Congrats ${stock.concallIndex.congrats}</a>` : ""}
                   </div>
                   <div class="cell-actions">
                     <a class="btn btn-primary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
@@ -2692,10 +2684,11 @@
   // ---------- 3. FACE-OFF COMPARE ARENA ----------
   function getComparePresetPairs() {
     return [
+      { label: "HAL · BEL · Solar (Defence)", slugs: ["hindustan-aeronautics", "bharat-electronics", "solar-industries"] },
+      { label: "Infosys vs TCS (IT Giants)", slugs: ["infosys", "tcs"] },
+      { label: "L&T vs KEC (Infra EPC)", slugs: ["larsen-and-toubro", "kec-international"] },
       { label: "TD Power vs ZenTech", slugs: ["td-power-systems", "zen-technologies"] },
-      { label: "EMS 3-Way (Syrma · Avalon · Kaynes)", slugs: ["syrma-sgs", "avalon-technologies", "kaynes-technology"] },
-      { label: "MTAR vs TARIL", slugs: ["mtar-technologies", "transformers-and-rectifiers"] },
-      { label: "Polycab vs TCS", slugs: ["polycab-india", "tcs"] }
+      { label: "EMS 3-Way (Syrma · Avalon · Kaynes)", slugs: ["syrma-sgs", "avalon-technologies", "kaynes-technology"] }
     ];
   }
 
@@ -3332,18 +3325,20 @@
             <span class="concall-quarter-tag">${escapeHtml(stock.guidance.callLabel)}</span>
           </div>
           <div class="concall-head-right">
-            <span class="concall-badge-wrap">
-              <span class="concall-count-badge ${ci.congrats >= 5 ? "is-high" : ci.congrats >= 2 ? "is-mid" : "is-low"}">Congrats Index: ${ci.congrats}</span>
-              <span class="th-info-wrap" tabindex="0" role="button" aria-label="About Congrats Index">
-                <span class="th-info-btn" aria-hidden="true">i</span>
-                <span class="th-tooltip" role="tooltip">
-                  <span class="th-tt-title">Congrats Index</span>
-                  <span class="th-tt-body">Exact uncapped count of how many times analysts said 'congratulations' to management in the latest earnings call. 5+ signals a strong quarter.</span>
+            ${ci.congrats !== undefined ? `
+              <span class="concall-badge-wrap">
+                <span class="concall-count-badge ${ci.congrats >= 5 ? "is-high" : ci.congrats >= 2 ? "is-mid" : "is-low"}">Congrats Index: ${ci.congrats}</span>
+                <span class="th-info-wrap" tabindex="0" role="button" aria-label="About Congrats Index">
+                  <span class="th-info-btn" aria-hidden="true">i</span>
+                  <span class="th-tooltip" role="tooltip">
+                    <span class="th-tt-title">Congrats Index</span>
+                    <span class="th-tt-body">Exact uncapped count of how many times analysts said 'congratulations' to management in the latest earnings call. 5+ signals a strong quarter.</span>
+                  </span>
                 </span>
               </span>
-            </span>
-            <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;">Transcript ${ICON_EXT}</a>
-            <a class="ext-link" href="${escapeHtml(stock.sources.pptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;">PPT ${ICON_EXT}</a>
+            ` : ""}
+            ${stock.sources.transcriptUrl ? `<a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;">Transcript ${ICON_EXT}</a>` : ""}
+            ${stock.sources.pptUrl ? `<a class="ext-link" href="${escapeHtml(stock.sources.pptUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;">PPT ${ICON_EXT}</a>` : ""}
           </div>
         </div>
 
@@ -3437,11 +3432,7 @@
     const isSaved = state.savedSlugs.includes(stock.slug);
     const isForecastOpen = Boolean(state.forecastOpenBySlug[stock.slug]);
     const showFormula = Boolean(state.showFormulaBySlug[stock.slug]);
-    const pillClass = stock.guidance.status === "raised"
-      ? "pill-raised"
-      : stock.guidance.status === "maintained"
-        ? "pill-maintained"
-        : "pill-none";
+    const pillClass = getGuidancePillClass(stock.guidance.status);
 
     const ind = stock.industryBenchmark;
     const peVsIndPct = roundTo(((m.trailingPe - ind.industryPe) / ind.industryPe) * 100, 0);
@@ -3662,7 +3653,7 @@
               <a class="compare-card" href="#stock/${peer.slug}">
                 <div class="compare-top">
                   <span class="compare-name">${escapeHtml(peer.name)}</span>
-                  <span class="pill ${peer.guidance.status === "raised" ? "pill-raised" : peer.guidance.status === "maintained" ? "pill-maintained" : "pill-none"}">${escapeHtml(peer.guidance.statusLabel)}</span>
+                  <span class="pill ${getGuidancePillClass(peer.guidance.status)}">${escapeHtml(peer.guidance.statusLabel)}</span>
                 </div>
                 <span class="compare-why mono">${escapeHtml(peerGuide)} · P/E ${pm.trailingPe.toFixed(1)}× · PEG ${ps.peg} · Rel ${peer.guidanceHistory.reliabilityScore}/100</span>
               </a>
@@ -4518,7 +4509,7 @@
                 <span class="search-item-title">${escapeHtml(s.name)}</span>
                 <span class="search-item-sub">${escapeHtml(s.ticker)} · ${escapeHtml(s.sector)}</span>
               </span>
-              <span class="pill ${s.guidance.status === "raised" ? "pill-raised" : s.guidance.status === "maintained" ? "pill-maintained" : "pill-none"}">
+              <span class="pill ${getGuidancePillClass(s.guidance.status)}">
                 ${escapeHtml(s.guidance.status === "none" ? `${m.trailingPe.toFixed(1)}× P/E` : s.guidance.revenueDisplay)}
               </span>
             </button>

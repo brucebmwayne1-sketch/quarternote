@@ -49,7 +49,7 @@ IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 
 def extract_registry_from_data_js(path: Path) -> List[Dict[str, str]]:
     text = path.read_text(encoding="utf-8")
-    pattern = re.compile(r'slug:\s*"([^"]+)"[\s\S]*?ticker:\s*"([^"]+)"', re.M)
+    pattern = re.compile(r'"?slug"?\s*:\s*"([^"]+)"[\s\S]*?"?ticker"?\s*:\s*"([^"]+)"', re.M)
     stocks: List[Dict[str, str]] = []
     seen = set()
     for slug, ticker in pattern.findall(text):

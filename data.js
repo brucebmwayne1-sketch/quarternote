@@ -13,6 +13,11 @@ const DISCOVERY_THEMES = [
     description: "Companies with explicit forward revenue targets from management filings & Q2 FY27 calls."
   },
   {
+    id: "large-cap",
+    label: "Large caps",
+    description: "Nifty 50 & Nifty Next 50 household leaders (₹50,000 Cr+ market cap) with explicit guidance or backlogs."
+  },
+  {
     id: "raised",
     label: "Raised guidance",
     description: "Management lifted FY27 revenue targets (or moved to the top end) after strong H1 execution."
@@ -2167,5 +2172,3512 @@ const STOCKS = [
       }
     },
     compareWith: ["polycab-india", "td-power-systems"]
+  },
+  {
+    "slug": "hindustan-aeronautics",
+    "name": "Hindustan Aeronautics",
+    "ticker": "HAL",
+    "bseCode": "541154",
+    "sector": "Aerospace & Defence",
+    "oneLiner": "India's flagship fighter-jet, helicopter, and aero-engine maker with a ₹2.55L Cr defence backlog.",
+    "themes": [
+      "large-cap",
+      "order-giants",
+      "ai-power"
+    ],
+    "featured": true,
+    "price": 5491.0,
+    "priceDate": "2026-12-08",
+    "marketCapCr": 367843,
+    "sharesCr": 66.99,
+    "ownerShareRatio": 1.0,
+    "fundamentals": {
+      "rocePct": 32.0,
+      "roePct": 24.0,
+      "debtToEquity": 0.0,
+      "promoterPct": 71.64,
+      "promoter1YChange": 0.0,
+      "pledgePct": 0.0,
+      "fiiPct": 9.42,
+      "diiPct": 12.47,
+      "high52W": 5531,
+      "low52W": 3479,
+      "creditRating": "CARE AAA / Stable"
+    },
+    "industryBenchmark": {
+      "name": "Aerospace & Defence",
+      "industryPe": 54.0,
+      "industryGrowthCagr": "14–16%",
+      "industryGrowthMid": 15,
+      "note": "Indigenous Tejas Mk1A, LCH Prachand & aero-engine indigenization"
+    },
+    "orderBook": {
+      "hasOrderBook": true,
+      "amountCr": 254538,
+      "asOf": "Sep 2026",
+      "inflowNote": "7.3× TTM sales · multi-year backlog"
+    },
+    "priceHistory1Y": {
+      "roc12mPct": 28.08,
+      "roc6mPct": 29.57,
+      "dma50": 4914.65,
+      "dma200": 4536.4,
+      "points": [
+        [
+          "2025-12-08",
+          4287.1
+        ],
+        [
+          "2025-12-22",
+          4386.1
+        ],
+        [
+          "2026-01-06",
+          4516.0
+        ],
+        [
+          "2026-01-21",
+          4259.4
+        ],
+        [
+          "2026-02-05",
+          4035.5
+        ],
+        [
+          "2026-02-19",
+          4132.6
+        ],
+        [
+          "2026-03-09",
+          3989.9
+        ],
+        [
+          "2026-03-23",
+          3634.6
+        ],
+        [
+          "2026-04-09",
+          4032.9
+        ],
+        [
+          "2026-04-24",
+          4265.8
+        ],
+        [
+          "2026-05-11",
+          4756.3
+        ],
+        [
+          "2026-05-26",
+          4427.7
+        ],
+        [
+          "2026-06-10",
+          4219.2
+        ],
+        [
+          "2026-06-24",
+          4368.9
+        ],
+        [
+          "2026-07-10",
+          4506.8
+        ],
+        [
+          "2026-07-24",
+          4573.4
+        ],
+        [
+          "2026-08-07",
+          4910.0
+        ],
+        [
+          "2026-08-21",
+          5000.0
+        ],
+        [
+          "2026-09-04",
+          4856.0
+        ],
+        [
+          "2026-09-22",
+          4800.0
+        ],
+        [
+          "2026-10-07",
+          4746.3
+        ],
+        [
+          "2026-10-22",
+          4875.0
+        ],
+        [
+          "2026-11-06",
+          4980.0
+        ],
+        [
+          "2026-11-23",
+          4780.0
+        ],
+        [
+          "2026-12-08",
+          5491.0
+        ]
+      ],
+      "dma50Series": [
+        4700.45,
+        4600.31,
+        4518.94,
+        4461.92,
+        4404.69,
+        4348.28,
+        4273.89,
+        4167.29,
+        4027.08,
+        4013.01,
+        4085.7,
+        4187.8,
+        4267.76,
+        4385.07,
+        4405.41,
+        4387.76,
+        4444.83,
+        4596.39,
+        4689.92,
+        4784.38,
+        4823.96,
+        4850.04,
+        4829.77,
+        4822.14,
+        4914.65
+      ],
+      "dma200Series": [
+        4512.28,
+        4559.98,
+        4611.29,
+        4636.04,
+        4647.15,
+        4634.82,
+        4593.4,
+        4538.59,
+        4473.27,
+        4443.01,
+        4423.42,
+        4412.32,
+        4400.44,
+        4396.64,
+        4388.24,
+        4373.88,
+        4367.26,
+        4377.62,
+        4384.02,
+        4397.65,
+        4415.13,
+        4440.5,
+        4463.99,
+        4483.49,
+        4536.4
+      ]
+    },
+    "flags": {
+      "green": [
+        {
+          "tag": "Debt-free (₹10 Cr)",
+          "detail": "Virtually zero borrowings (D/E 0.00) · ₹10,906 Cr FY26 CFO > PAT"
+        },
+        {
+          "tag": "₹2.55L Cr backlog",
+          "detail": "7.3× TTM sales visibility across Tejas Mk1A, ALH & RoH"
+        },
+        {
+          "tag": "32.0% ROCE · 30% margin",
+          "detail": "ROE 24.0% · sovereign PSU cash generation"
+        }
+      ],
+      "red": [
+        {
+          "tag": "GE F404 engine bottleneck",
+          "detail": "US engine delays drove FY25–FY26 top-line misses"
+        },
+        {
+          "tag": "Heavy H2 execution skew",
+          "detail": "35.7% of FY27 target delivered in H1 (typical PSU defence phasing)"
+        }
+      ]
+    },
+    "guidanceHistory": {
+      "reliabilityScore": 68,
+      "reliabilityLabel": "Mixed",
+      "periods": [
+        {
+          "period": "FY24",
+          "guided": "+8–10%",
+          "actual": "+12.8%",
+          "delta": "Beat +3.8%",
+          "status": "beat"
+        },
+        {
+          "period": "FY25",
+          "guided": "+8–10%",
+          "actual": "+2.0%",
+          "delta": "Missed -7.0%",
+          "status": "miss"
+        },
+        {
+          "period": "FY26",
+          "guided": "+8–10%",
+          "actual": "+6.8%",
+          "delta": "Missed -2.2%",
+          "status": "miss"
+        },
+        {
+          "period": "FY27E",
+          "guided": "+10–12% (~₹36.7k Cr)",
+          "actual": "₹13,128 Cr H1",
+          "delta": "35.7% done",
+          "status": "progress",
+          "progressPct": 35.7
+        }
+      ]
+    },
+    "peHistory": {
+      "spanLabel": "5 years (Dec 2021 – Dec 2026)",
+      "isFullFiveYear": true,
+      "median": 32.0,
+      "low": 9.9,
+      "lowDate": "May 2022",
+      "high": 48.7,
+      "highDate": "Jul 2024",
+      "sourceUrl": "https://www.screener.in/company/HAL/consolidated/#chart"
+    },
+    "guidance": {
+      "status": "maintained",
+      "statusLabel": "Maintained",
+      "revenueDisplay": "10–12%",
+      "revenueNote": "~₹36.4–37.1k Cr FY27 · 30–31% EBITDA margin",
+      "shortDetail": "10–12% · ₹2.55L Cr OB",
+      "detailLines": [
+        "FY27: +10–12% (~₹36.7k Cr)",
+        "EBITDA 30–31% · 7.3× OB"
+      ],
+      "lines": [
+        {
+          "label": "Range",
+          "value": "10–12%"
+        },
+        {
+          "label": "FY27 Guide",
+          "value": "~₹36,700 Cr"
+        },
+        {
+          "label": "EBITDA",
+          "value": "30–31%"
+        }
+      ],
+      "sortGrowthPct": 11.0,
+      "callLabel": "FY26/H1 FY27 concall & Q2 results",
+      "callUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=344500e7-2fff-4cc6-a792-c4693e0340f6.pdf",
+      "forecastRevenueRates": [
+        {
+          "year": "FY27E",
+          "rate": 11.0,
+          "basis": "guided",
+          "note": "Midpoint of 10–12% FY27 revenue growth guidance"
+        },
+        {
+          "year": "FY28E",
+          "rate": 12.0,
+          "basis": "carried",
+          "note": "Carries forward double-digit Tejas Mk1A delivery ramp"
+        },
+        {
+          "year": "FY29E",
+          "rate": 12.0,
+          "basis": "carried",
+          "note": "Multi-year backlog conversion across jets & helicopters"
+        }
+      ],
+      "defaultMarginMode": "ebitda",
+      "guidedEbitdaMargin": 30.5,
+      "guidedEbitdaYears": [
+        "FY27E"
+      ],
+      "guidedMarginNote": "30–31% EBITDA margin guidance reiterated",
+      "targets": [
+        {
+          "label": "FY27 revenue",
+          "value": "+10–12%",
+          "detail": "~₹36,700 Cr anchored by Tejas Mk1A & RoH"
+        },
+        {
+          "label": "EBITDA margin",
+          "value": "30–31%",
+          "detail": "High-margin Repair & Overhaul cushions supply costs"
+        },
+        {
+          "label": "Order backlog",
+          "value": "₹2.55L Cr",
+          "detail": "7.3× TTM sales visibility"
+        }
+      ]
+    },
+    "whatChanged": {
+      "headline": "H1 FY27 sales accelerated +14.7% YoY with a ₹2.55L Cr order book behind Tejas Mk1A.",
+      "summary": "After two sluggish years from GE F404 engine delays, H1 FY27 revenue rose to ₹13,128 Cr and Q2 PAT climbed +15.5% YoY as engine arrivals started trickling in.",
+      "catalysts": [
+        "₹2,54,538 Cr order book gives ~7.3 years of revenue visibility.",
+        "GE F404 engine deliveries resumed (6 received; 15–20 committed).",
+        "FY26 operating cash flow (₹10,906 Cr) exceeded net profit."
+      ],
+      "watchouts": [
+        "Any fresh GE engine delay directly stalls Tejas Mk1A handovers.",
+        "Trading at 38.3× P/E vs 32.0× 5Y median leaves tighter margin of safety."
+      ]
+    },
+    "trackRecord": {
+      "fy26Projected": "+8–10% (~₹33.8k Cr)",
+      "fy26Delivered": "₹33,089 Cr (+6.8% YoY)",
+      "fy26Verdict": "Miss",
+      "fy26Note": "Slightly short of double-digit goal due to GE F404 engine delays.",
+      "fy27TargetMidCr": 36729,
+      "fy27TargetLabel": "~₹36,729 Cr (+11%)",
+      "h1ActualCr": 13128,
+      "h1Note": "35.7% done in H1; HAL historically bills ~60–65% in H2."
+    },
+    "annualSalesHistory": [
+      {
+        "fy": "FY21",
+        "sales": 22755
+      },
+      {
+        "fy": "FY22",
+        "sales": 24620
+      },
+      {
+        "fy": "FY23",
+        "sales": 26927
+      },
+      {
+        "fy": "FY24",
+        "sales": 30381
+      },
+      {
+        "fy": "FY25",
+        "sales": 30981
+      },
+      {
+        "fy": "FY26",
+        "sales": 33089
+      }
+    ],
+    "pl": {
+      "note": "Consolidated · ₹ crore unless stated",
+      "fy26": {
+        "revenue": 33089,
+        "opCosts": 23301,
+        "ebitda": 9788,
+        "da": 1355,
+        "ebit": 8433,
+        "finance": 24,
+        "otherIncome": 3743,
+        "oneOffs": 0,
+        "pbt": 12152,
+        "tax": 3036,
+        "netProfit": 9116,
+        "eps": 136.3
+      },
+      "h1fy26": {
+        "revenue": 11448,
+        "opCosts": 8608,
+        "ebitda": 2840,
+        "da": 411,
+        "ebit": 2429,
+        "finance": 0,
+        "otherIncome": 1652,
+        "oneOffs": 0,
+        "pbt": 4081,
+        "tax": 1028,
+        "netProfit": 3053,
+        "eps": 45.65
+      },
+      "h1fy27": {
+        "revenue": 13128,
+        "opCosts": 9862,
+        "ebitda": 3266,
+        "da": 562,
+        "ebit": 2704,
+        "finance": 0,
+        "otherIncome": 1997,
+        "oneOffs": 0,
+        "pbt": 4700,
+        "tax": 1174,
+        "netProfit": 3526,
+        "eps": 52.71
+      }
+    },
+    "sources": {
+      "transcriptLabel": "FY26/FY27 outlook concall (BSE)",
+      "transcriptUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=344500e7-2fff-4cc6-a792-c4693e0340f6.pdf",
+      "pptLabel": "Q2 FY27 presentation",
+      "pptUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=c9bf7532-45d1-4a0b-b9ca-8d4d0769b65c.pdf",
+      "resultsLabel": "Q2 FY27 results",
+      "resultsUrl": "https://www.screener.in/company/source/quarter/1274307/9/2026/",
+      "annualReportUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/3acba06e-38a8-4dd8-8524-1875087acd5b.pdf",
+      "screenerUrl": "https://www.screener.in/company/HAL/consolidated/",
+      "irUrl": "https://hal-india.co.in/investors"
+    },
+    "concallIndex": {
+      "congrats": 5,
+      "count": 14,
+      "tone": "Constructive",
+      "takeaways": {
+        "positive": [
+          "Order book climbed to ₹2,54,538 Cr, up from ₹1.89L Cr a year earlier.",
+          "H1 FY27 revenue accelerated +14.7% YoY to ₹13,128 Cr with 30%+ margins.",
+          "First batch of GE F404 engines received and flying on Tejas Mk1A test jets."
+        ],
+        "negative": [
+          "GE engine supply timeline remains the single biggest swing factor for FY27 deliveries.",
+          "Manufacturing share rising vs RoH may create input-cost friction on margins.",
+          "Export order book remains tiny (~₹400 Cr) relative to domestic backlog."
+        ],
+        "neutral": [
+          "Guided 10–12% FY27 revenue growth and 30–31% EBITDA margins.",
+          "H2 remains seasonally dominant for Air Force acceptance milestones.",
+          "Development order book stands near ₹3,000 Cr across next-gen platforms."
+        ]
+      },
+      "skepticism": {
+        "score": 6,
+        "level": "Medium",
+        "items": [
+          {
+            "topic": "GE engines",
+            "pushback": "How many Tejas Mk1A jets are baked into FY27 guidance if GE slips again?",
+            "defence": "6 engines received; GE committed 15–20 more, with RoH & ALH buffering revenue.",
+            "verdict": "Watch",
+            "status": "watch"
+          },
+          {
+            "topic": "Margins",
+            "pushback": "Can 30–31% EBITDA hold as manufacturing mix grows over RoH?",
+            "defence": "Operating leverage and indigenization offset supply-chain cost inflation.",
+            "verdict": "Clarified",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    "compareWith": [
+      "bharat-electronics",
+      "solar-industries"
+    ]
+  },
+  {
+    "slug": "bharat-electronics",
+    "name": "Bharat Electronics",
+    "ticker": "BEL",
+    "bseCode": "500049",
+    "sector": "Defence Electronics",
+    "oneLiner": "India's premier defence electronics PSU supplying radars, missile systems, and electronic warfare suites.",
+    "themes": [
+      "large-cap",
+      "order-giants",
+      "ai-power"
+    ],
+    "featured": true,
+    "price": 405.2,
+    "priceDate": "2026-12-08",
+    "marketCapCr": 298568,
+    "sharesCr": 736.84,
+    "ownerShareRatio": 1.0,
+    "fundamentals": {
+      "rocePct": 36.4,
+      "roePct": 27.5,
+      "debtToEquity": 0.0,
+      "promoterPct": 51.14,
+      "promoter1YChange": 0.0,
+      "pledgePct": 0.0,
+      "fiiPct": 16.99,
+      "diiPct": 21.86,
+      "high52W": 473,
+      "low52W": 355,
+      "creditRating": "ICRA AAA / Stable"
+    },
+    "industryBenchmark": {
+      "name": "Aerospace & Defence",
+      "industryPe": 54.0,
+      "industryGrowthCagr": "15–18%",
+      "industryGrowthMid": 16.5,
+      "note": "Indigenous defence electronics, radars & QRSAM air-defence cycle"
+    },
+    "orderBook": {
+      "hasOrderBook": true,
+      "amountCr": 68717,
+      "asOf": "Oct 2026",
+      "inflowNote": "FY27 inflow guide ₹55k+ Cr incl. QRSAM"
+    },
+    "priceHistory1Y": {
+      "roc12mPct": 4.87,
+      "roc6mPct": -1.88,
+      "dma50": 390.02,
+      "dma200": 412.66,
+      "points": [
+        [
+          "2025-12-08",
+          386.4
+        ],
+        [
+          "2025-12-22",
+          398.95
+        ],
+        [
+          "2026-01-06",
+          413.1
+        ],
+        [
+          "2026-01-21",
+          402.65
+        ],
+        [
+          "2026-02-05",
+          432.9
+        ],
+        [
+          "2026-02-19",
+          435.35
+        ],
+        [
+          "2026-03-09",
+          457.35
+        ],
+        [
+          "2026-03-23",
+          405.5
+        ],
+        [
+          "2026-04-09",
+          439.75
+        ],
+        [
+          "2026-04-24",
+          444.45
+        ],
+        [
+          "2026-05-11",
+          431.95
+        ],
+        [
+          "2026-05-26",
+          420.1
+        ],
+        [
+          "2026-06-10",
+          408.35
+        ],
+        [
+          "2026-06-24",
+          413.55
+        ],
+        [
+          "2026-07-10",
+          414.85
+        ],
+        [
+          "2026-07-24",
+          405.0
+        ],
+        [
+          "2026-08-07",
+          401.0
+        ],
+        [
+          "2026-08-21",
+          414.0
+        ],
+        [
+          "2026-09-04",
+          405.35
+        ],
+        [
+          "2026-09-22",
+          397.9
+        ],
+        [
+          "2026-10-07",
+          378.3
+        ],
+        [
+          "2026-10-22",
+          364.5
+        ],
+        [
+          "2026-11-06",
+          396.0
+        ],
+        [
+          "2026-11-23",
+          395.8
+        ],
+        [
+          "2026-12-08",
+          405.2
+        ]
+      ],
+      "dma50Series": [
+        412.73,
+        409.42,
+        407.0,
+        406.5,
+        409.44,
+        415.94,
+        428.59,
+        435.4,
+        436.67,
+        439.66,
+        438.77,
+        432.4,
+        427.75,
+        426.49,
+        418.93,
+        414.01,
+        408.35,
+        408.51,
+        407.04,
+        403.57,
+        399.51,
+        395.79,
+        388.39,
+        386.55,
+        390.02
+      ],
+      "dma200Series": [
+        367.8,
+        374.64,
+        381.03,
+        387.59,
+        394.95,
+        401.46,
+        407.34,
+        409.94,
+        411.18,
+        412.9,
+        413.9,
+        415.39,
+        416.63,
+        418.82,
+        420.51,
+        420.72,
+        419.93,
+        419.68,
+        419.15,
+        418.17,
+        417.75,
+        416.79,
+        414.87,
+        413.89,
+        412.66
+      ]
+    },
+    "flags": {
+      "green": [
+        {
+          "tag": "Debt-free (D/E 0.00)",
+          "detail": "₹85 Cr borrowings vs ₹2.99L Cr market cap"
+        },
+        {
+          "tag": "Strong H1 (+25.8% YoY)",
+          "detail": "₹12,875 Cr H1 sales tracking ahead of 15%+ FY27 guide"
+        },
+        {
+          "tag": "36.4% ROCE · 28% margin",
+          "detail": "Consistent beat-or-meet guidance track record"
+        }
+      ],
+      "red": [
+        {
+          "tag": "Cash flow trailed PAT",
+          "detail": "FY26 CFO ₹1,541 Cr vs ₹6,062 Cr PAT on defence receivables"
+        },
+        {
+          "tag": "QRSAM award slip",
+          "detail": "₹30,000 Cr air-defence contract pushed across quarters"
+        }
+      ]
+    },
+    "guidanceHistory": {
+      "reliabilityScore": 88,
+      "reliabilityLabel": "High",
+      "periods": [
+        {
+          "period": "FY24",
+          "guided": "+15–17%",
+          "actual": "+14.3%",
+          "delta": "Met",
+          "status": "met"
+        },
+        {
+          "period": "FY25",
+          "guided": "+15–17%",
+          "actual": "+17.3%",
+          "delta": "Beat +1.3%",
+          "status": "beat"
+        },
+        {
+          "period": "FY26",
+          "guided": "+15%+",
+          "actual": "+16.2%",
+          "delta": "Beat +1.2%",
+          "status": "beat"
+        },
+        {
+          "period": "FY27E",
+          "guided": "≥15% (~₹32.0k Cr)",
+          "actual": "₹12,875 Cr H1",
+          "delta": "40.2% done",
+          "status": "progress",
+          "progressPct": 40.2
+        }
+      ]
+    },
+    "peHistory": {
+      "spanLabel": "5 years (Dec 2021 – Dec 2026)",
+      "isFullFiveYear": true,
+      "median": 43.2,
+      "low": 18.6,
+      "lowDate": "Feb 2022",
+      "high": 61.1,
+      "highDate": "Jul 2024",
+      "sourceUrl": "https://www.screener.in/company/BEL/consolidated/#chart"
+    },
+    "guidance": {
+      "status": "maintained",
+      "statusLabel": "Maintained",
+      "revenueDisplay": "15%+",
+      "revenueNote": "~₹32,000 Cr+ FY27 · ~28% EBITDA margin",
+      "shortDetail": "15%+ · ₹68.7k Cr OB",
+      "detailLines": [
+        "FY27: ≥15% (H1 +25.8%)",
+        "EBITDA ~28% · ₹55k Cr inflows"
+      ],
+      "lines": [
+        {
+          "label": "Range",
+          "value": "15%+"
+        },
+        {
+          "label": "EBITDA",
+          "value": "~28%"
+        },
+        {
+          "label": "Inflows",
+          "value": "₹55k+ Cr"
+        }
+      ],
+      "sortGrowthPct": 16.0,
+      "callLabel": "Q2 FY27 call · 3 Nov 2026",
+      "callUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=ae1ae7ce-d870-47a4-900c-c087a6e84e65.pdf",
+      "forecastRevenueRates": [
+        {
+          "year": "FY27E",
+          "rate": 16.0,
+          "basis": "guided",
+          "note": "Conservative floor above ≥15% FY27 revenue guidance (H1 +25.8%)"
+        },
+        {
+          "year": "FY28E",
+          "rate": 15.0,
+          "basis": "carried",
+          "note": "Sustained radar, naval & QRSAM execution"
+        },
+        {
+          "year": "FY29E",
+          "rate": 15.0,
+          "basis": "carried",
+          "note": "Multi-year defence electronics compounding"
+        }
+      ],
+      "defaultMarginMode": "ebitda",
+      "guidedEbitdaMargin": 28.0,
+      "guidedEbitdaYears": [
+        "FY27E"
+      ],
+      "guidedMarginNote": "~28% EBITDA margin guidance reaffirmed on Q2 FY27 call",
+      "targets": [
+        {
+          "label": "FY27 revenue",
+          "value": "≥15% YoY",
+          "detail": "H1 already +25.8% YoY; upside buffer likely"
+        },
+        {
+          "label": "EBITDA margin",
+          "value": "~28%",
+          "detail": "Reaffirmed full-year average around 28%+"
+        },
+        {
+          "label": "Order inflows",
+          "value": "₹55,000+ Cr",
+          "detail": "₹25k Cr base + QRSAM (~₹30k Cr) & NGC"
+        }
+      ]
+    },
+    "whatChanged": {
+      "headline": "H1 sales surged +25.8% YoY while management kept a conservative 15%+ FY27 bar.",
+      "summary": "Q2 FY27 net profit jumped ~20% YoY to ₹1,540 Cr on strong radar and electronic warfare deliveries; management stuck to 15%+ sales and 28% EBITDA guidance pending QRSAM award timing.",
+      "catalysts": [
+        "H1 FY27 revenue ₹12,875 Cr (+25.8% YoY) puts full-year 15%+ floor well within reach.",
+        "₹68,717 Cr backlog (2.3× TTM sales) with QRSAM (~₹30k Cr) in final stages.",
+        "High 36.4% ROCE and zero-debt balance sheet."
+      ],
+      "watchouts": [
+        "FY26 CFO dipped to ₹1,541 Cr on defence working-capital stretch.",
+        "QRSAM order finalization has slipped across multiple quarters."
+      ]
+    },
+    "trackRecord": {
+      "fy26Projected": "+15%+ (~₹27,330 Cr)",
+      "fy26Delivered": "₹27,610 Cr (+16.2% YoY)",
+      "fy26Verdict": "Beat",
+      "fy26Note": "Delivered 16.2% growth with 29.2% EBITDA margin, beating 15% floor.",
+      "fy27TargetMidCr": 32028,
+      "fy27TargetLabel": "~₹32,028 Cr (+16%)",
+      "h1ActualCr": 12875,
+      "h1Note": "40.2% done in H1 (vs ~37% typical H1 share)."
+    },
+    "annualSalesHistory": [
+      {
+        "fy": "FY21",
+        "sales": 14109
+      },
+      {
+        "fy": "FY22",
+        "sales": 15368
+      },
+      {
+        "fy": "FY23",
+        "sales": 17734
+      },
+      {
+        "fy": "FY24",
+        "sales": 20268
+      },
+      {
+        "fy": "FY25",
+        "sales": 23769
+      },
+      {
+        "fy": "FY26",
+        "sales": 27610
+      }
+    ],
+    "pl": {
+      "note": "Consolidated · ₹ crore unless stated",
+      "fy26": {
+        "revenue": 27610,
+        "opCosts": 19557,
+        "ebitda": 8053,
+        "da": 556,
+        "ebit": 7497,
+        "finance": 10,
+        "otherIncome": 566,
+        "oneOffs": 0,
+        "pbt": 8053,
+        "tax": 1991,
+        "netProfit": 6062,
+        "eps": 8.29
+      },
+      "h1fy26": {
+        "revenue": 10232,
+        "opCosts": 7292,
+        "ebitda": 2940,
+        "da": 247,
+        "ebit": 2693,
+        "finance": 3,
+        "otherIncome": 317,
+        "oneOffs": 0,
+        "pbt": 3007,
+        "tax": 751,
+        "netProfit": 2256,
+        "eps": 3.09
+      },
+      "h1fy27": {
+        "revenue": 12875,
+        "opCosts": 9446,
+        "ebitda": 3429,
+        "da": 332,
+        "ebit": 3097,
+        "finance": 4,
+        "otherIncome": 357,
+        "oneOffs": 0,
+        "pbt": 3450,
+        "tax": 855,
+        "netProfit": 2595,
+        "eps": 3.55
+      }
+    },
+    "sources": {
+      "transcriptLabel": "Q2 FY27 transcript (BSE)",
+      "transcriptUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=ae1ae7ce-d870-47a4-900c-c087a6e84e65.pdf",
+      "pptLabel": "Q2 FY27 presentation",
+      "pptUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=db003c2f-e880-4afb-b01f-8f407cc35fa2.pdf",
+      "resultsLabel": "Q2 FY27 results",
+      "resultsUrl": "https://www.screener.in/company/source/quarter/456/9/2026/",
+      "annualReportUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/fe7510ea-01e4-4f93-99bd-b41007aebe1d.pdf",
+      "screenerUrl": "https://www.screener.in/company/BEL/consolidated/",
+      "irUrl": "https://bel-india.in/investors/"
+    },
+    "concallIndex": {
+      "congrats": 3,
+      "count": 32,
+      "tone": "Constructive",
+      "takeaways": {
+        "positive": [
+          "H1 FY27 revenue jumped +25.8% YoY to ₹12,875 Cr with strong execution.",
+          "Reaffirmed ₹25,000 Cr base inflows and ₹55,000+ Cr total FY27 inflows with QRSAM.",
+          "R&D spend scaled to ~₹2,200 Cr and CapEx at ₹1,200 Cr for next-gen systems."
+        ],
+        "negative": [
+          "QRSAM mega-order (~₹30,000 Cr) continues to face government approval delays.",
+          "Management declined to raise 15%+ revenue guidance despite +25.8% H1 run-rate.",
+          "Working-capital receivable cycles kept FY26 operating cash flow muted."
+        ],
+        "neutral": [
+          "Full-year EBITDA margin guidance held steady at ~28% despite quarterly swings.",
+          "Order book stood at ₹68,717 Cr as of 1 Oct 2026.",
+          "Next-Generation Corvettes (NGC) orders could add upside late in FY27."
+        ]
+      },
+      "skepticism": {
+        "score": 4,
+        "level": "Low",
+        "items": [
+          {
+            "topic": "Guidance cap",
+            "pushback": "H1 grew 26% — why stick to 15% FY27 revenue guidance?",
+            "defence": "Prefer keeping a conservative official floor while aiming to outperform.",
+            "verdict": "Clarified",
+            "status": "ok"
+          },
+          {
+            "topic": "QRSAM delay",
+            "pushback": "QRSAM has slipped multiple times — will it really close in FY27?",
+            "defence": "Technical steps done; confident of booking within the fiscal year.",
+            "verdict": "Watch",
+            "status": "watch"
+          }
+        ]
+      }
+    },
+    "compareWith": [
+      "hindustan-aeronautics",
+      "solar-industries"
+    ]
+  },
+  {
+    "slug": "larsen-and-toubro",
+    "name": "Larsen & Toubro",
+    "ticker": "LT",
+    "bseCode": "500510",
+    "sector": "Infrastructure & EPC",
+    "oneLiner": "India's largest engineering, infrastructure, energy EPC, and defence conglomerate with an ₹8.54L Cr backlog.",
+    "themes": [
+      "large-cap",
+      "order-giants",
+      "below-median"
+    ],
+    "featured": true,
+    "price": 4161.8,
+    "priceDate": "2026-12-08",
+    "marketCapCr": 572244,
+    "sharesCr": 137.5,
+    "ownerShareRatio": 0.848,
+    "fundamentals": {
+      "rocePct": 14.6,
+      "roePct": 15.9,
+      "debtToEquity": 1.24,
+      "promoterPct": 0.0,
+      "promoter1YChange": 0.0,
+      "pledgePct": 0.0,
+      "fiiPct": 19.22,
+      "diiPct": 42.85,
+      "high52W": 4440,
+      "low52W": 3288,
+      "creditRating": "CRISIL AAA / Stable"
+    },
+    "industryBenchmark": {
+      "name": "Construction & Engineering",
+      "industryPe": 31.5,
+      "industryGrowthCagr": "11–13%",
+      "industryGrowthMid": 12,
+      "note": "India public capex + Middle East renewables & hydrocarbon EPC"
+    },
+    "orderBook": {
+      "hasOrderBook": true,
+      "amountCr": 853514,
+      "asOf": "Sep 2026",
+      "inflowNote": "Q2 inflows ₹1.48L Cr (+28% YoY)"
+    },
+    "priceHistory1Y": {
+      "roc12mPct": 4.13,
+      "roc6mPct": 7.39,
+      "dma50": 3919.23,
+      "dma200": 3953.17,
+      "points": [
+        [
+          "2025-12-08",
+          3996.7
+        ],
+        [
+          "2025-12-22",
+          4072.4
+        ],
+        [
+          "2026-01-06",
+          4140.6
+        ],
+        [
+          "2026-01-21",
+          3766.5
+        ],
+        [
+          "2026-02-05",
+          4063.3
+        ],
+        [
+          "2026-02-19",
+          4280.5
+        ],
+        [
+          "2026-03-09",
+          3842.1
+        ],
+        [
+          "2026-03-23",
+          3342.4
+        ],
+        [
+          "2026-04-09",
+          3896.2
+        ],
+        [
+          "2026-04-24",
+          4014.3
+        ],
+        [
+          "2026-05-11",
+          3940.2
+        ],
+        [
+          "2026-05-26",
+          4037.8
+        ],
+        [
+          "2026-06-10",
+          3917.5
+        ],
+        [
+          "2026-06-24",
+          4181.7
+        ],
+        [
+          "2026-07-10",
+          3945.8
+        ],
+        [
+          "2026-07-24",
+          3785.6
+        ],
+        [
+          "2026-08-07",
+          4056.0
+        ],
+        [
+          "2026-08-21",
+          4093.0
+        ],
+        [
+          "2026-09-04",
+          3964.1
+        ],
+        [
+          "2026-09-22",
+          3866.4
+        ],
+        [
+          "2026-10-07",
+          3701.5
+        ],
+        [
+          "2026-10-22",
+          3638.3
+        ],
+        [
+          "2026-11-06",
+          4117.7
+        ],
+        [
+          "2026-11-23",
+          4099.9
+        ],
+        [
+          "2026-12-08",
+          4161.8
+        ]
+      ],
+      "dma50Series": [
+        3906.44,
+        3973.88,
+        4024.21,
+        4018.93,
+        3999.22,
+        4032.18,
+        4054.66,
+        3948.73,
+        3909.68,
+        3930.74,
+        3891.18,
+        3853.2,
+        3939.83,
+        4023.55,
+        4021.69,
+        3986.65,
+        3987.91,
+        4010.69,
+        3980.16,
+        3954.8,
+        3949.71,
+        3880.87,
+        3835.71,
+        3869.18,
+        3919.23
+      ],
+      "dma200Series": [
+        3591.38,
+        3631.68,
+        3675.91,
+        3704.14,
+        3739.15,
+        3783.38,
+        3817.91,
+        3814.59,
+        3816.7,
+        3837.0,
+        3860.74,
+        3884.57,
+        3900.59,
+        3928.01,
+        3953.82,
+        3961.26,
+        3971.96,
+        3979.47,
+        3983.13,
+        3975.62,
+        3963.91,
+        3943.49,
+        3932.69,
+        3949.96,
+        3953.17
+      ]
+    },
+    "flags": {
+      "green": [
+        {
+          "tag": "₹8.54L Cr record backlog",
+          "detail": "2.8× TTM sales (+28% YoY) · ~33 months of execution visibility"
+        },
+        {
+          "tag": "Strong cash flow",
+          "detail": "FY26 CFO rebounded to ₹16,741 Cr (vs ₹9,151 Cr FY25)"
+        },
+        {
+          "tag": "Below 5Y median P/E",
+          "detail": "32.0× TTM P/E vs 32.5× 5-year median"
+        }
+      ],
+      "red": [
+        {
+          "tag": "High consolidated debt",
+          "detail": "D/E 1.24 (₹1.40L Cr borrowings, largely L&T Finance & Hyderabad Metro)"
+        },
+        {
+          "tag": "Core EPC margin drag",
+          "detail": "Raw-material cost swings weighing on PP&M margins (~7.8% target)"
+        }
+      ]
+    },
+    "guidanceHistory": {
+      "reliabilityScore": 82,
+      "reliabilityLabel": "High",
+      "periods": [
+        {
+          "period": "FY24",
+          "guided": "+12–15%",
+          "actual": "+20.6%",
+          "delta": "Beat +7.1%",
+          "status": "beat"
+        },
+        {
+          "period": "FY25",
+          "guided": "+15%",
+          "actual": "+15.7%",
+          "delta": "Beat +0.7%",
+          "status": "beat"
+        },
+        {
+          "period": "FY26",
+          "guided": "+15%",
+          "actual": "+11.8%",
+          "delta": "Missed -3.2%",
+          "status": "miss"
+        },
+        {
+          "period": "FY27E",
+          "guided": "+10–12% (₹3.17L Cr)",
+          "actual": "₹1.47L Cr H1",
+          "delta": "46.2% done",
+          "status": "progress",
+          "progressPct": 46.2
+        }
+      ]
+    },
+    "peHistory": {
+      "spanLabel": "5 years (Dec 2021 – Dec 2026)",
+      "isFullFiveYear": true,
+      "median": 32.5,
+      "low": 24.3,
+      "lowDate": "Jun 2022",
+      "high": 41.5,
+      "highDate": "Jun 2024",
+      "sourceUrl": "https://www.screener.in/company/LT/consolidated/#chart"
+    },
+    "guidance": {
+      "status": "maintained",
+      "statusLabel": "Maintained",
+      "revenueDisplay": "10–12%",
+      "revenueNote": "~₹3.17L Cr FY27 · ₹8.54L Cr backlog",
+      "shortDetail": "10–12% · ₹8.54L Cr OB",
+      "detailLines": [
+        "FY27: +10–12% rev & inflows",
+        "Backlog ₹8.54L Cr (2.8×)"
+      ],
+      "lines": [
+        {
+          "label": "Range",
+          "value": "10–12%"
+        },
+        {
+          "label": "Order Book",
+          "value": "₹8.54L Cr"
+        },
+        {
+          "label": "Core Margin",
+          "value": "~7.8%"
+        }
+      ],
+      "sortGrowthPct": 11.0,
+      "callLabel": "Q2 FY27 call · 27 Oct 2026",
+      "callUrl": "https://investors.larsentoubro.com/",
+      "forecastRevenueRates": [
+        {
+          "year": "FY27E",
+          "rate": 11.0,
+          "basis": "guided",
+          "note": "Midpoint of 10–12% FY27 revenue growth guidance"
+        },
+        {
+          "year": "FY28E",
+          "rate": 11.0,
+          "basis": "carried",
+          "note": "Backed by ₹8.54L Cr order book (33 months visibility)"
+        },
+        {
+          "year": "FY29E",
+          "rate": 11.0,
+          "basis": "carried",
+          "note": "Steady compounding across EPC, IT & energy"
+        }
+      ],
+      "defaultMarginMode": "ebitda",
+      "guidedEbitdaMargin": 12.7,
+      "guidedEbitdaYears": [
+        "FY27E"
+      ],
+      "guidedMarginNote": "Consolidated FY26 EBITDA margin (12.7%) held; core PP&M guided ~7.8%",
+      "targets": [
+        {
+          "label": "FY27 revenue",
+          "value": "+10–12%",
+          "detail": "H1 already +11.4% YoY at ₹1.47L Cr"
+        },
+        {
+          "label": "Order inflows",
+          "value": "+10–12%",
+          "detail": "Q2 hit record ₹1.48L Cr (+28% YoY)"
+        },
+        {
+          "label": "PP&M margin",
+          "value": "~7.8%",
+          "detail": "Core engineering margin; consolidated ~12.7%"
+        }
+      ]
+    },
+    "whatChanged": {
+      "headline": "Order book surged +28% YoY to a record ₹8.54L Cr while reaffirming 10–12% FY27 growth.",
+      "summary": "Q2 FY27 revenue climbed +16% YoY to ₹78,750 Cr with record quarterly inflows of ₹1.48L Cr across renewables, grids, and West Asia energy projects, though input costs capped margin expansion.",
+      "catalysts": [
+        "₹8,53,514 Cr order book equals 2.8× TTM sales (~33 months of work).",
+        "Q2 inflows jumped +28% YoY to ₹1.48L Cr, running well ahead of 10–12% annual guidance.",
+        "Trading slightly below its 5-year median P/E (32.0× vs 32.5×)."
+      ],
+      "watchouts": [
+        "Core PP&M EBITDA margins remain tight (~7.8%) amid commodity swings.",
+        "Heavy international order exposure in Middle East energy/infra."
+      ]
+    },
+    "trackRecord": {
+      "fy26Projected": "+15% (~₹2.94L Cr)",
+      "fy26Delivered": "₹2,85,874 Cr (+11.8% YoY)",
+      "fy26Verdict": "Miss",
+      "fy26Note": "Domestic water/infra billing delays trimmed FY26 below 15% target.",
+      "fy27TargetMidCr": 317320,
+      "fy27TargetLabel": "~₹3.17L Cr (+11%)",
+      "h1ActualCr": 146692,
+      "h1Note": "46.2% done in H1; right on track for 10–12% full-year guide."
+    },
+    "annualSalesHistory": [
+      {
+        "fy": "FY21",
+        "sales": 135979
+      },
+      {
+        "fy": "FY22",
+        "sales": 156521
+      },
+      {
+        "fy": "FY23",
+        "sales": 183341
+      },
+      {
+        "fy": "FY24",
+        "sales": 221113
+      },
+      {
+        "fy": "FY25",
+        "sales": 255734
+      },
+      {
+        "fy": "FY26",
+        "sales": 285874
+      }
+    ],
+    "pl": {
+      "note": "Consolidated · ₹ crore unless stated",
+      "fy26": {
+        "revenue": 285874,
+        "opCosts": 249529,
+        "ebitda": 36345,
+        "da": 4365,
+        "ebit": 31980,
+        "finance": 10056,
+        "otherIncome": 4052,
+        "oneOffs": 0,
+        "pbt": 25976,
+        "tax": 7022,
+        "netProfit": 18954,
+        "eps": 116.92
+      },
+      "h1fy26": {
+        "revenue": 131663,
+        "opCosts": 115126,
+        "ebitda": 16537,
+        "da": 2125,
+        "ebit": 14412,
+        "finance": 4958,
+        "otherIncome": 2741,
+        "oneOffs": 0,
+        "pbt": 12196,
+        "tax": 3200,
+        "netProfit": 8996,
+        "eps": 54.84
+      },
+      "h1fy27": {
+        "revenue": 146692,
+        "opCosts": 129729,
+        "ebitda": 16963,
+        "da": 2069,
+        "ebit": 14894,
+        "finance": 5013,
+        "otherIncome": 4683,
+        "oneOffs": 0,
+        "pbt": 14563,
+        "tax": 3626,
+        "netProfit": 10937,
+        "eps": 67.78
+      }
+    },
+    "sources": {
+      "transcriptLabel": "Investor relations & transcripts",
+      "transcriptUrl": "https://investors.larsentoubro.com/",
+      "pptLabel": "Q2 FY27 presentation",
+      "pptUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=4c027e30-6b95-4915-9843-bd4e4c437bb1.pdf",
+      "resultsLabel": "Q2 FY27 results",
+      "resultsUrl": "https://www.screener.in/company/source/quarter/1870/9/2026/",
+      "annualReportUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/825f9859-e7f2-4e90-8583-01a38850f795.pdf",
+      "screenerUrl": "https://www.screener.in/company/LT/consolidated/",
+      "irUrl": "https://investors.larsentoubro.com/"
+    },
+    "concallIndex": {
+      "count": 28,
+      "tone": "Constructive",
+      "takeaways": {
+        "positive": [
+          "Record Q2 order inflows of ₹1.48L Cr (+28% YoY) pushed backlog to ₹8.54L Cr.",
+          "Consolidated Q2 revenue accelerated +16% YoY to ₹78,750 Cr.",
+          "Strong demand across both renewable energy and conventional power grids."
+        ],
+        "negative": [
+          "Short-term core EPC margin pressure from raw-material cost fluctuations.",
+          "Consolidated borrowings rose to ₹1.40L Cr (incl. financial services).",
+          "Domestic public capex execution remains uneven in select water/civil projects."
+        ],
+        "neutral": [
+          "Reaffirmed 10–12% FY27 revenue and order inflow growth guidance.",
+          "Maintained core PP&M EBITDA margin target around 7.8%.",
+          "International projects continue to cushion domestic macro cycles."
+        ]
+      },
+      "skepticism": {
+        "score": 5,
+        "level": "Medium",
+        "items": [
+          {
+            "topic": "Core margins",
+            "pushback": "Why are PP&M margins still stuck near 7.8% despite record scale?",
+            "defence": "Fixed-price input inflation and project mix weigh near term; newer wins carry better terms.",
+            "verdict": "Watch",
+            "status": "watch"
+          },
+          {
+            "topic": "West Asia risk",
+            "pushback": "Could Middle East geopolitics stall your international backlog?",
+            "defence": "Diversified energy & grid pipeline across GCC continues executing on schedule.",
+            "verdict": "Clarified",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    "compareWith": [
+      "kec-international",
+      "hindustan-aeronautics"
+    ]
+  },
+  {
+    "slug": "infosys",
+    "name": "Infosys",
+    "ticker": "INFY",
+    "bseCode": "500209",
+    "sector": "IT Services",
+    "oneLiner": "Global IT services & AI transformation bellwether with $5.2B quarterly deal wins and 40% ROCE.",
+    "themes": [
+      "large-cap",
+      "below-median"
+    ],
+    "featured": false,
+    "price": 1218.1,
+    "priceDate": "2026-12-08",
+    "marketCapCr": 491088,
+    "sharesCr": 403.16,
+    "ownerShareRatio": 0.993,
+    "fundamentals": {
+      "rocePct": 40.0,
+      "roePct": 31.9,
+      "debtToEquity": 0.09,
+      "promoterPct": 13.9,
+      "promoter1YChange": -0.4,
+      "pledgePct": 0.0,
+      "fiiPct": 27.44,
+      "diiPct": 42.66,
+      "high52W": 1728,
+      "low52W": 980,
+      "creditRating": "CRISIL AAA / Stable"
+    },
+    "industryBenchmark": {
+      "name": "IT Services & Consulting",
+      "industryPe": 21.5,
+      "industryGrowthCagr": "4–6%",
+      "industryGrowthMid": 5,
+      "note": "Enterprise AI transition vs sluggish discretionary tech budgets"
+    },
+    "orderBook": {
+      "hasOrderBook": false,
+      "amountCr": null,
+      "asOf": "Sep 2026",
+      "inflowNote": "$5.2B Q2 large-deal TCV (62% net-new)"
+    },
+    "priceHistory1Y": {
+      "roc12mPct": -24.38,
+      "roc6mPct": 2.57,
+      "dma50": 1114.99,
+      "dma200": 1159.14,
+      "points": [
+        [
+          "2025-12-08",
+          1610.8
+        ],
+        [
+          "2025-12-22",
+          1689.6
+        ],
+        [
+          "2026-01-06",
+          1612.2
+        ],
+        [
+          "2026-01-21",
+          1654.4
+        ],
+        [
+          "2026-02-05",
+          1520.2
+        ],
+        [
+          "2026-02-19",
+          1370.5
+        ],
+        [
+          "2026-03-09",
+          1315.0
+        ],
+        [
+          "2026-03-23",
+          1256.8
+        ],
+        [
+          "2026-04-09",
+          1331.6
+        ],
+        [
+          "2026-04-24",
+          1154.6
+        ],
+        [
+          "2026-05-11",
+          1177.0
+        ],
+        [
+          "2026-05-26",
+          1167.7
+        ],
+        [
+          "2026-06-10",
+          1145.3
+        ],
+        [
+          "2026-06-24",
+          1056.6
+        ],
+        [
+          "2026-07-10",
+          1068.0
+        ],
+        [
+          "2026-07-24",
+          1040.9
+        ],
+        [
+          "2026-08-07",
+          1175.1
+        ],
+        [
+          "2026-08-21",
+          1121.0
+        ],
+        [
+          "2026-09-04",
+          1130.0
+        ],
+        [
+          "2026-09-22",
+          1029.4
+        ],
+        [
+          "2026-10-07",
+          992.0
+        ],
+        [
+          "2026-10-22",
+          1153.35
+        ],
+        [
+          "2026-11-06",
+          1181.4
+        ],
+        [
+          "2026-11-23",
+          1103.4
+        ],
+        [
+          "2026-12-08",
+          1218.1
+        ]
+      ],
+      "dma50Series": [
+        1509.14,
+        1538.9,
+        1568.62,
+        1598.89,
+        1619.57,
+        1587.94,
+        1517.77,
+        1443.57,
+        1376.0,
+        1308.66,
+        1261.22,
+        1229.2,
+        1216.74,
+        1176.85,
+        1129.28,
+        1111.41,
+        1109.18,
+        1101.91,
+        1110.2,
+        1111.77,
+        1099.39,
+        1085.84,
+        1088.1,
+        1088.99,
+        1114.99
+      ],
+      "dma200Series": [
+        1547.99,
+        1538.74,
+        1537.36,
+        1539.81,
+        1549.95,
+        1546.82,
+        1532.59,
+        1517.29,
+        1502.05,
+        1485.73,
+        1463.59,
+        1441.97,
+        1429.45,
+        1410.0,
+        1385.22,
+        1364.42,
+        1347.84,
+        1330.89,
+        1312.49,
+        1285.74,
+        1256.53,
+        1229.08,
+        1203.87,
+        1177.13,
+        1159.14
+      ]
+    },
+    "flags": {
+      "green": [
+        {
+          "tag": "Cash machine (115% CFO)",
+          "detail": "FY26 CFO ₹33,986 Cr vs ₹29,474 Cr PAT · D/E 0.09"
+        },
+        {
+          "tag": "40.0% ROCE · 31.9% ROE",
+          "detail": "Best-in-class capital efficiency & high dividend payout"
+        },
+        {
+          "tag": "Cheap vs 5Y P/E (15.9×)",
+          "detail": "36% below 24.9× 5-year median · $5.2B Q2 large deals"
+        }
+      ],
+      "red": [
+        {
+          "tag": "FY27 guidance cut",
+          "detail": "Lowered to 1–2% CC growth amid weak discretionary spend"
+        },
+        {
+          "tag": "Low promoter stake",
+          "detail": "13.9% promoter holding (-0.4% YoY)"
+        }
+      ]
+    },
+    "guidanceHistory": {
+      "reliabilityScore": 72,
+      "reliabilityLabel": "Good",
+      "periods": [
+        {
+          "period": "FY24",
+          "guided": "+4–7% CC",
+          "actual": "+1.4% CC",
+          "delta": "Missed -4.1%",
+          "status": "miss"
+        },
+        {
+          "period": "FY25",
+          "guided": "+1–3% CC",
+          "actual": "+4.2% CC",
+          "delta": "Beat +2.2%",
+          "status": "beat"
+        },
+        {
+          "period": "FY26",
+          "guided": "+0–3% CC",
+          "actual": "+3.5% CC",
+          "delta": "Beat +2.0%",
+          "status": "beat"
+        },
+        {
+          "period": "FY27E",
+          "guided": "+1–2% CC (cut)",
+          "actual": "₹97,455 Cr H1",
+          "delta": "53.7% done",
+          "status": "progress",
+          "progressPct": 53.7
+        }
+      ]
+    },
+    "peHistory": {
+      "spanLabel": "5 years (Dec 2021 – Dec 2026)",
+      "isFullFiveYear": true,
+      "median": 24.9,
+      "low": 13.0,
+      "lowDate": "Sep 2026",
+      "high": 38.0,
+      "highDate": "Dec 2021",
+      "sourceUrl": "https://www.screener.in/company/INFY/consolidated/#chart"
+    },
+    "guidance": {
+      "status": "cut",
+      "statusLabel": "Guidance cut",
+      "revenueDisplay": "1–2% CC",
+      "revenueNote": "Cut to 1–2% CC · 20–22% EBIT margin",
+      "shortDetail": "1–2% CC (cut) · $5.2B TCV",
+      "detailLines": [
+        "FY27: 1–2% CC (cut)",
+        "EBIT 20–22% · $5.2B deals"
+      ],
+      "lines": [
+        {
+          "label": "FY27 CC",
+          "value": "1–2%"
+        },
+        {
+          "label": "EBIT Margin",
+          "value": "20–22%"
+        },
+        {
+          "label": "Q2 TCV",
+          "value": "$5.2B"
+        }
+      ],
+      "sortGrowthPct": 1.5,
+      "callLabel": "Q2 FY27 call · Oct 2026",
+      "callUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=7982fc61-7765-4981-ab3d-6aec36ba2137.pdf",
+      "forecastRevenueRates": [
+        {
+          "year": "FY27E",
+          "rate": 1.5,
+          "basis": "guided",
+          "note": "Midpoint of cut 1–2% FY27 constant-currency guidance"
+        },
+        {
+          "year": "FY28E",
+          "rate": 4.0,
+          "basis": "carried",
+          "note": "Gradual lift as $2B+ mega-deal ramps (>1% FY28 boost)"
+        },
+        {
+          "year": "FY29E",
+          "rate": 5.0,
+          "basis": "carried",
+          "note": "Normalized enterprise AI & IT services pace"
+        }
+      ],
+      "defaultMarginMode": "ebitda",
+      "guidedEbitdaMargin": 23.7,
+      "guidedEbitdaYears": [
+        "FY27E"
+      ],
+      "guidedMarginNote": "20–22% EBIT margin guidance (~23.7% EBITDA incl. D&A)",
+      "targets": [
+        {
+          "label": "FY27 revenue",
+          "value": "1–2% CC",
+          "detail": "Cut on soft discretionary tech & H2 furloughs"
+        },
+        {
+          "label": "EBIT margin",
+          "value": "20–22%",
+          "detail": "Retained via offshore mix & GenAI productivity"
+        },
+        {
+          "label": "Large deals",
+          "value": "$5.2B Q2",
+          "detail": "62% net-new incl. $2B+ 7-year mega deal"
+        }
+      ]
+    },
+    "whatChanged": {
+      "headline": "Cut FY27 growth outlook to 1–2% CC even as large deal wins hit $5.2B and AI crossed 10.5% of sales.",
+      "summary": "Q2 constant-currency growth stayed sluggish at +1.5% YoY, prompting a guidance trim, while trading at a steep 15.9× P/E discount (vs 24.9× 5Y median) with 115% cash conversion.",
+      "catalysts": [
+        "Booked $5.2B in Q2 large deals (62% net-new), including a $2B+ mega-contract.",
+        "AI revenue surged +29% QoQ to 10.5% of total revenue.",
+        "Deep valuation discount at 15.9× P/E (36% below 5Y median) with 40% ROCE."
+      ],
+      "watchouts": [
+        "FY27 revenue guidance cut to 1–2% CC — slowest pace in years.",
+        "Higher offshore mix and walking away from low-margin deals trimmed near-term revenue ~1.8–2%."
+      ]
+    },
+    "trackRecord": {
+      "fy26Projected": "+0–3% CC",
+      "fy26Delivered": "₹1,78,650 Cr (+9.6% INR / +3.5% CC)",
+      "fy26Verdict": "Beat",
+      "fy26Note": "Beat initial conservative FY26 CC band, aided by FX tailwinds.",
+      "fy27TargetMidCr": 181330,
+      "fy27TargetLabel": "+1–2% CC (~₹1.81L Cr base)",
+      "h1ActualCr": 97455,
+      "h1Note": "H1 INR sales ₹97,455 Cr (+12.3% INR on FX; +1.5% USD CC)."
+    },
+    "annualSalesHistory": [
+      {
+        "fy": "FY21",
+        "sales": 100472
+      },
+      {
+        "fy": "FY22",
+        "sales": 121641
+      },
+      {
+        "fy": "FY23",
+        "sales": 146767
+      },
+      {
+        "fy": "FY24",
+        "sales": 153670
+      },
+      {
+        "fy": "FY25",
+        "sales": 162990
+      },
+      {
+        "fy": "FY26",
+        "sales": 178650
+      }
+    ],
+    "pl": {
+      "note": "Consolidated · ₹ crore unless stated",
+      "fy26": {
+        "revenue": 178650,
+        "opCosts": 136370,
+        "ebitda": 42280,
+        "da": 4902,
+        "ebit": 37378,
+        "finance": 416,
+        "otherIncome": 3033,
+        "oneOffs": 0,
+        "pbt": 39995,
+        "tax": 10521,
+        "netProfit": 29474,
+        "eps": 72.59
+      },
+      "h1fy26": {
+        "revenue": 86769,
+        "opCosts": 66291,
+        "ebitda": 20478,
+        "da": 2322,
+        "ebit": 18156,
+        "finance": 211,
+        "otherIncome": 2024,
+        "oneOffs": 0,
+        "pbt": 19969,
+        "tax": 5670,
+        "netProfit": 14299,
+        "eps": 34.39
+      },
+      "h1fy27": {
+        "revenue": 97455,
+        "opCosts": 74357,
+        "ebitda": 23098,
+        "da": 2605,
+        "ebit": 20493,
+        "finance": 234,
+        "otherIncome": 1832,
+        "oneOffs": 0,
+        "pbt": 22091,
+        "tax": 6478,
+        "netProfit": 15613,
+        "eps": 38.43
+      }
+    },
+    "sources": {
+      "transcriptLabel": "Q2 FY27 transcript (BSE)",
+      "transcriptUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=7982fc61-7765-4981-ab3d-6aec36ba2137.pdf",
+      "pptLabel": "Q2 FY27 presentation",
+      "pptUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=048f2a46-2734-4c94-be94-07b0c483aaab.pdf",
+      "resultsLabel": "Q2 FY27 results",
+      "resultsUrl": "https://www.screener.in/company/source/quarter/1489/9/2026/",
+      "annualReportUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/19dd605c-2b6b-4084-8dca-9d578a3eb7a0.pdf",
+      "screenerUrl": "https://www.screener.in/company/INFY/consolidated/",
+      "irUrl": "https://www.infosys.com/investors.html"
+    },
+    "concallIndex": {
+      "congrats": 1,
+      "count": 46,
+      "tone": "Cautious",
+      "takeaways": {
+        "positive": [
+          "Large-deal TCV surged to $5.2B (62% net-new), led by a $2B+ 7-year mega deal.",
+          "AI-specific revenue grew +29% QoQ to reach 10.5% of overall sales.",
+          "Operating margin guidance held firm at 20–22% with 115% CFO/PAT conversion."
+        ],
+        "negative": [
+          "Cut full-year FY27 revenue growth guidance down to just 1–2% CC.",
+          "Seasonal H2 furloughs and cautious US/EU discretionary spend weigh on Q3–Q4.",
+          "Offshore shift and low-margin deal exits shaved ~1.8–2% off near-term revenue."
+        ],
+        "neutral": [
+          "Q2 revenue reached $5,145M (+1.5% YoY CC, +1.2% QoQ).",
+          "New $2B+ mega-deal expected to add >1% incremental growth in FY28.",
+          "Net profit rose +6.2% YoY to ₹7,823 Cr."
+        ]
+      },
+      "skepticism": {
+        "score": 7,
+        "level": "High",
+        "items": [
+          {
+            "topic": "Guidance cut",
+            "pushback": "Why cut FY27 to 1–2% CC when Q2 large deals hit $5.2B?",
+            "defence": "Mega-deals ramp in FY28 while H2 furloughs & offshore shifts hurt near-term billing.",
+            "verdict": "Unresolved",
+            "status": "risk"
+          },
+          {
+            "topic": "AI cannibalization",
+            "pushback": "Is GenAI shrinking legacy renewal pricing faster than new AI wins grow?",
+            "defence": "AI revenue rose +29% QoQ to 10.5% of sales, offsetting legacy compression.",
+            "verdict": "Watch",
+            "status": "watch"
+          }
+        ]
+      }
+    },
+    "compareWith": [
+      "tcs",
+      "larsen-and-toubro"
+    ]
+  },
+  {
+    "slug": "solar-industries",
+    "name": "Solar Industries India",
+    "ticker": "SOLARINDS",
+    "bseCode": "532725",
+    "sector": "Defence & Explosives",
+    "oneLiner": "Global industrial explosives leader rapidly scaling into high-margin defence ammunition, rockets & drones.",
+    "themes": [
+      "large-cap",
+      "raised",
+      "order-giants",
+      "ai-power"
+    ],
+    "featured": true,
+    "price": 20085.0,
+    "priceDate": "2026-12-08",
+    "marketCapCr": 181355,
+    "sharesCr": 9.03,
+    "ownerShareRatio": 0.964,
+    "fundamentals": {
+      "rocePct": 38.1,
+      "roePct": 32.6,
+      "debtToEquity": 0.23,
+      "promoterPct": 73.15,
+      "promoter1YChange": 0.0,
+      "pledgePct": 0.0,
+      "fiiPct": 6.13,
+      "diiPct": 13.55,
+      "high52W": 22700,
+      "low52W": 11646,
+      "creditRating": "CRISIL AA+ / Stable"
+    },
+    "industryBenchmark": {
+      "name": "Defence & Specialty Chemicals",
+      "industryPe": 62.0,
+      "industryGrowthCagr": "18–22%",
+      "industryGrowthMid": 20,
+      "note": "Private-sector ammunition exports & domestic Pinaka/loitering munition ramp"
+    },
+    "orderBook": {
+      "hasOrderBook": true,
+      "amountCr": 20178,
+      "asOf": "Sep 2026",
+      "inflowNote": "₹17,568 Cr defence (87% of backlog)"
+    },
+    "priceHistory1Y": {
+      "roc12mPct": 61.51,
+      "roc6mPct": 10.88,
+      "dma50": 19378.12,
+      "dma200": 17631.29,
+      "points": [
+        [
+          "2025-12-08",
+          12436.0
+        ],
+        [
+          "2025-12-22",
+          12620.0
+        ],
+        [
+          "2026-01-06",
+          12856.0
+        ],
+        [
+          "2026-01-21",
+          12539.0
+        ],
+        [
+          "2026-02-06",
+          12999.0
+        ],
+        [
+          "2026-02-20",
+          13296.0
+        ],
+        [
+          "2026-03-09",
+          14977.0
+        ],
+        [
+          "2026-03-23",
+          12430.0
+        ],
+        [
+          "2026-04-09",
+          13928.0
+        ],
+        [
+          "2026-04-27",
+          15259.0
+        ],
+        [
+          "2026-05-12",
+          15585.0
+        ],
+        [
+          "2026-05-26",
+          18479.0
+        ],
+        [
+          "2026-06-10",
+          17697.0
+        ],
+        [
+          "2026-06-24",
+          17864.0
+        ],
+        [
+          "2026-07-09",
+          17380.0
+        ],
+        [
+          "2026-07-23",
+          18621.0
+        ],
+        [
+          "2026-08-07",
+          18650.0
+        ],
+        [
+          "2026-08-21",
+          19900.0
+        ],
+        [
+          "2026-09-04",
+          21445.0
+        ],
+        [
+          "2026-09-21",
+          19265.0
+        ],
+        [
+          "2026-10-06",
+          20071.0
+        ],
+        [
+          "2026-10-22",
+          19010.0
+        ],
+        [
+          "2026-11-05",
+          18520.0
+        ],
+        [
+          "2026-11-20",
+          18710.0
+        ],
+        [
+          "2026-12-08",
+          20085.0
+        ]
+      ],
+      "dma50Series": [
+        13715.36,
+        13385.3,
+        13059.42,
+        12893.96,
+        12787.0,
+        12844.1,
+        13217.78,
+        13485.76,
+        13507.78,
+        13873.18,
+        14351.36,
+        15060.6,
+        15994.5,
+        16886.36,
+        17510.02,
+        18077.56,
+        18210.58,
+        18508.74,
+        19068.0,
+        19538.68,
+        19733.02,
+        20039.8,
+        19908.08,
+        19554.9,
+        19378.12
+      ],
+      "dma200Series": [
+        13699.01,
+        13870.05,
+        14012.39,
+        14122.74,
+        14222.6,
+        14232.58,
+        14257.97,
+        14161.27,
+        13970.33,
+        13851.03,
+        13833.55,
+        13983.97,
+        14167.32,
+        14322.94,
+        14529.5,
+        14737.32,
+        14987.73,
+        15268.06,
+        15602.88,
+        15951.28,
+        16286.26,
+        16706.89,
+        17023.94,
+        17324.81,
+        17631.29
+      ]
+    },
+    "flags": {
+      "green": [
+        {
+          "tag": "Explosive H1 (+69.7% YoY)",
+          "detail": "₹7,187 Cr H1 puts company ahead of ₹14,000 Cr FY27 target"
+        },
+        {
+          "tag": "₹20,178 Cr backlog",
+          "detail": "87% high-margin defence orders · >29% EBITDA margin"
+        },
+        {
+          "tag": "38.1% ROCE · 73% promoter",
+          "detail": "ROE 32.6% · 0% promoter pledge"
+        }
+      ],
+      "red": [
+        {
+          "tag": "Cash flow lagged PAT",
+          "detail": "FY26 CFO dipped to ₹621 Cr vs ₹1,737 Cr PAT on working capital"
+        },
+        {
+          "tag": "Rising borrowings",
+          "detail": "Debt climbed ₹975 Cr → ₹1,788 Cr to fund defence capex"
+        }
+      ]
+    },
+    "guidanceHistory": {
+      "reliabilityScore": 78,
+      "reliabilityLabel": "Good",
+      "periods": [
+        {
+          "period": "FY24",
+          "guided": "+15–20%",
+          "actual": "-12.3%",
+          "delta": "Missed (AN prices)",
+          "status": "miss"
+        },
+        {
+          "period": "FY25",
+          "guided": "+20–25%",
+          "actual": "+24.2%",
+          "delta": "Met",
+          "status": "met"
+        },
+        {
+          "period": "FY26",
+          "guided": "+25–30%",
+          "actual": "+30.5%",
+          "delta": "Beat +3.0%",
+          "status": "beat"
+        },
+        {
+          "period": "FY27E",
+          "guided": ">₹14,000 Cr (raised)",
+          "actual": "₹7,187 Cr H1",
+          "delta": "51.3% done",
+          "status": "progress",
+          "progressPct": 51.3
+        }
+      ]
+    },
+    "peHistory": {
+      "spanLabel": "5 years (Dec 2021 – Dec 2026)",
+      "isFullFiveYear": true,
+      "median": 81.6,
+      "low": 42.2,
+      "lowDate": "Jul 2023",
+      "high": 130.8,
+      "highDate": "Jun 2025",
+      "sourceUrl": "https://www.screener.in/company/SOLARINDS/consolidated/#chart"
+    },
+    "guidance": {
+      "status": "raised",
+      "statusLabel": "Guidance raised",
+      "revenueDisplay": "45%+",
+      "revenueNote": "Tracking above ₹14,000 Cr FY27 · >29% EBITDA",
+      "shortDetail": "45%+ · >₹14k Cr FY27",
+      "detailLines": [
+        "FY27: >₹14,000 Cr (+45%+)",
+        "Defence >₹4.5k Cr · 29%+ EBITDA"
+      ],
+      "lines": [
+        {
+          "label": "FY27 Guide",
+          "value": ">₹14,000 Cr"
+        },
+        {
+          "label": "Defence",
+          "value": ">₹4,500 Cr"
+        },
+        {
+          "label": "EBITDA",
+          "value": ">29%"
+        }
+      ],
+      "sortGrowthPct": 47.4,
+      "callLabel": "Q2 FY27 call · 4 Nov 2026",
+      "callUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=f0c8af66-1e5c-4b88-a0c2-dd7de85f1e61.pdf",
+      "forecastRevenueRates": [
+        {
+          "year": "FY27E",
+          "rate": 47.4,
+          "basis": "guided",
+          "note": "Management expects to surpass ₹14,000 Cr FY27 target (~₹14,500 Cr)"
+        },
+        {
+          "year": "FY28E",
+          "rate": 28.0,
+          "basis": "carried",
+          "note": "Moderated multi-year defence backlog conversion"
+        },
+        {
+          "year": "FY29E",
+          "rate": 25.0,
+          "basis": "carried",
+          "note": "Continued export & Pinaka ammunition scaling"
+        }
+      ],
+      "defaultMarginMode": "ebitda",
+      "guidedEbitdaMargin": 29.5,
+      "guidedEbitdaYears": [
+        "FY27E"
+      ],
+      "guidedMarginNote": "Management expects full-year FY27 EBITDA margin to exceed 29%",
+      "targets": [
+        {
+          "label": "FY27 revenue",
+          "value": ">₹14,000 Cr",
+          "detail": "H1 already ₹7,187 Cr (+69.7% YoY)"
+        },
+        {
+          "label": "Defence sales",
+          "value": ">₹4,500 Cr",
+          "detail": "₹17,568 Cr defence backlog (export-led)"
+        },
+        {
+          "label": "EBITDA margin",
+          "value": ">29%",
+          "detail": "Up from 27.6% FY26 on defence mix"
+        }
+      ]
+    },
+    "whatChanged": {
+      "headline": "H1 revenue exploded +69.7% YoY — management now expects to beat its ₹14,000 Cr FY27 target.",
+      "summary": "Q2 FY27 revenue jumped +69% YoY to ₹3,519 Cr and PAT surged ~80% on international ammunition deliveries, pushing the order book past ₹20,178 Cr (87% defence).",
+      "catalysts": [
+        "Management explicitly confirmed on the Q2 call it expects to cross ₹14,000 Cr total and ₹4,500 Cr defence revenue.",
+        "6 analysts congratulated management on the Q2 FY27 call (Congrats Index: 6).",
+        "Trading slightly below its 5-year median P/E (80.3× vs 81.6×)."
+      ],
+      "watchouts": [
+        "FY26 operating cash flow fell to ₹621 Cr vs ₹1,737 Cr PAT as working capital expanded.",
+        "80× P/E demands flawless execution on international defence deliveries."
+      ]
+    },
+    "trackRecord": {
+      "fy26Projected": "+25–30% (~₹9,600 Cr)",
+      "fy26Delivered": "₹9,838 Cr (+30.5% YoY)",
+      "fy26Verdict": "Beat",
+      "fy26Note": "Beat FY26 top-end growth as defence shipments scaled sharply.",
+      "fy27TargetMidCr": 14000,
+      "fy27TargetLabel": ">₹14,000 Cr",
+      "h1ActualCr": 7187,
+      "h1Note": "51.3% of original ₹14,000 Cr target already booked in H1."
+    },
+    "annualSalesHistory": [
+      {
+        "fy": "FY21",
+        "sales": 2516
+      },
+      {
+        "fy": "FY22",
+        "sales": 3948
+      },
+      {
+        "fy": "FY23",
+        "sales": 6918
+      },
+      {
+        "fy": "FY24",
+        "sales": 6070
+      },
+      {
+        "fy": "FY25",
+        "sales": 7540
+      },
+      {
+        "fy": "FY26",
+        "sales": 9838
+      }
+    ],
+    "pl": {
+      "note": "Consolidated · ₹ crore unless stated",
+      "fy26": {
+        "revenue": 9838,
+        "opCosts": 7121,
+        "ebitda": 2717,
+        "da": 251,
+        "ebit": 2466,
+        "finance": 134,
+        "otherIncome": 33,
+        "oneOffs": 0,
+        "pbt": 2365,
+        "tax": 628,
+        "netProfit": 1737,
+        "eps": 185.38
+      },
+      "h1fy26": {
+        "revenue": 4236,
+        "opCosts": 3149,
+        "ebitda": 1087,
+        "da": 117,
+        "ebit": 970,
+        "finance": 58,
+        "otherIncome": 58,
+        "oneOffs": 0,
+        "pbt": 971,
+        "tax": 257,
+        "netProfit": 714,
+        "eps": 75.55
+      },
+      "h1fy27": {
+        "revenue": 7187,
+        "opCosts": 5167,
+        "ebitda": 2020,
+        "da": 168,
+        "ebit": 1852,
+        "finance": 96,
+        "otherIncome": 32,
+        "oneOffs": 0,
+        "pbt": 1788,
+        "tax": 472,
+        "netProfit": 1316,
+        "eps": 140.3
+      }
+    },
+    "sources": {
+      "transcriptLabel": "Q2 FY27 transcript (BSE)",
+      "transcriptUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=f0c8af66-1e5c-4b88-a0c2-dd7de85f1e61.pdf",
+      "pptLabel": "Q2 FY27 presentation",
+      "pptUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=dc3432c8-2b79-4448-8c64-81193b2872d1.pdf",
+      "resultsLabel": "Q2 FY27 results",
+      "resultsUrl": "https://www.screener.in/company/source/quarter/3115/9/2026/",
+      "annualReportUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/83d2a209-44e0-4b21-8585-4905541a7832.pdf",
+      "screenerUrl": "https://www.screener.in/company/SOLARINDS/consolidated/",
+      "irUrl": "https://solargroup.com/investors/"
+    },
+    "concallIndex": {
+      "congrats": 6,
+      "count": 38,
+      "tone": "Bullish",
+      "takeaways": {
+        "positive": [
+          "Management expects to surpass both ₹14,000 Cr total and ₹4,500 Cr defence FY27 guidance.",
+          "Consolidated order book crossed ₹20,178 Cr, with ₹17,568 Cr (87%) in high-margin defence.",
+          "Q2 FY27 revenue surged +69% YoY to ₹3,519 Cr with EBITDA margin trending above 29%."
+        ],
+        "negative": [
+          "Management deferred sharing explicit FY28–FY29 defence revenue breakup until FY27 close.",
+          "Higher working capital and defence capex pushed borrowings up to ₹1,788 Cr.",
+          "Commercial explosives remain exposed to domestic Coal India offtake cycles."
+        ],
+        "neutral": [
+          "6 institutional analysts congratulated management on Q2 execution.",
+          "Guided Pinaka and indigenous ammunition pipelines remain multi-year growth drivers.",
+          "H1 FY27 revenue reached ₹7,187 Cr (51.3% of original ₹14,000 Cr target)."
+        ]
+      },
+      "skepticism": {
+        "score": 3,
+        "level": "Low",
+        "items": [
+          {
+            "topic": "FY28–29 visibility",
+            "pushback": "What defence revenue scale should we expect in FY28 and FY29?",
+            "defence": "Will share formal FY28–29 clarity only after FY27 results; ₹17.6k Cr defence backlog underpins growth.",
+            "verdict": "Watch",
+            "status": "watch"
+          },
+          {
+            "topic": "Commercial mining",
+            "pushback": "How is non-defence explosives volume tracking with Coal India?",
+            "defence": "Domestic mining demand improving steadily alongside international markets.",
+            "verdict": "Clarified",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    "compareWith": [
+      "hindustan-aeronautics",
+      "bharat-electronics"
+    ]
+  },
+  {
+    "slug": "apollo-hospitals",
+    "name": "Apollo Hospitals Enterprise",
+    "ticker": "APOLLOHOSP",
+    "bseCode": "508869",
+    "sector": "Healthcare & Hospitals",
+    "oneLiner": "India's largest integrated hospital, diagnostics, and omnichannel pharmacy network (Apollo 24/7).",
+    "themes": [
+      "large-cap",
+      "below-median"
+    ],
+    "featured": false,
+    "price": 9303.0,
+    "priceDate": "2026-12-08",
+    "marketCapCr": 134165,
+    "sharesCr": 14.42,
+    "ownerShareRatio": 0.972,
+    "fundamentals": {
+      "rocePct": 17.4,
+      "roePct": 21.5,
+      "debtToEquity": 0.77,
+      "promoterPct": 28.02,
+      "promoter1YChange": 0.0,
+      "pledgePct": 0.0,
+      "fiiPct": 43.19,
+      "diiPct": 22.07,
+      "high52W": 9412,
+      "low52W": 6696,
+      "creditRating": "CRISIL AA+ / Stable"
+    },
+    "industryBenchmark": {
+      "name": "Hospitals & Healthcare",
+      "industryPe": 58.0,
+      "industryGrowthCagr": "14–16%",
+      "industryGrowthMid": 15,
+      "note": "Structural hospital bed expansion, rising ARPOB & digital health profitability"
+    },
+    "orderBook": {
+      "hasOrderBook": false,
+      "amountCr": null,
+      "asOf": "Sep 2026",
+      "inflowNote": "5,800+ bed expansion pipeline"
+    },
+    "priceHistory1Y": {
+      "roc12mPct": 31.1,
+      "roc6mPct": 11.3,
+      "dma50": 8473.96,
+      "dma200": 8318.8,
+      "points": [
+        [
+          "2025-12-08",
+          7096.0
+        ],
+        [
+          "2025-12-22",
+          7054.0
+        ],
+        [
+          "2026-01-06",
+          7348.0
+        ],
+        [
+          "2026-01-21",
+          6826.5
+        ],
+        [
+          "2026-02-05",
+          7122.0
+        ],
+        [
+          "2026-02-19",
+          7592.5
+        ],
+        [
+          "2026-03-09",
+          7779.0
+        ],
+        [
+          "2026-03-23",
+          7145.0
+        ],
+        [
+          "2026-04-09",
+          7481.5
+        ],
+        [
+          "2026-04-24",
+          7732.5
+        ],
+        [
+          "2026-05-11",
+          8082.0
+        ],
+        [
+          "2026-05-26",
+          8258.5
+        ],
+        [
+          "2026-06-10",
+          8488.5
+        ],
+        [
+          "2026-06-24",
+          8573.5
+        ],
+        [
+          "2026-07-10",
+          8841.0
+        ],
+        [
+          "2026-07-24",
+          8805.5
+        ],
+        [
+          "2026-08-07",
+          8945.0
+        ],
+        [
+          "2026-08-21",
+          8693.0
+        ],
+        [
+          "2026-09-04",
+          8650.0
+        ],
+        [
+          "2026-09-22",
+          8835.5
+        ],
+        [
+          "2026-10-07",
+          7917.0
+        ],
+        [
+          "2026-10-22",
+          7604.5
+        ],
+        [
+          "2026-11-06",
+          8446.0
+        ],
+        [
+          "2026-11-23",
+          9257.0
+        ],
+        [
+          "2026-12-08",
+          9303.0
+        ]
+      ],
+      "dma50Series": [
+        7573.65,
+        7467.01,
+        7320.82,
+        7203.94,
+        7105.99,
+        7151.76,
+        7306.27,
+        7367.81,
+        7425.43,
+        7562.44,
+        7624.76,
+        7711.86,
+        7880.22,
+        8089.08,
+        8323.83,
+        8526.02,
+        8673.89,
+        8764.25,
+        8822.31,
+        8835.88,
+        8748.92,
+        8517.98,
+        8401.71,
+        8401.25,
+        8473.96
+      ],
+      "dma200Series": [
+        7203.91,
+        7241.14,
+        7288.32,
+        7325.21,
+        7328.85,
+        7350.65,
+        7395.01,
+        7421.52,
+        7444.14,
+        7468.05,
+        7487.85,
+        7530.68,
+        7577.47,
+        7610.85,
+        7661.93,
+        7722.78,
+        7786.68,
+        7829.99,
+        7887.9,
+        7967.91,
+        8034.22,
+        8071.28,
+        8125.44,
+        8216.65,
+        8318.8
+      ]
+    },
+    "flags": {
+      "green": [
+        {
+          "tag": "Strong cash flow",
+          "detail": "FY26 CFO ₹2,856 Cr > PAT ₹2,003 Cr (143% conversion)"
+        },
+        {
+          "tag": "Apollo 24/7 cash-positive",
+          "detail": "Digital health arm reached cash-positive milestone in Q2"
+        },
+        {
+          "tag": "21% below 5Y median P/E",
+          "detail": "59.7× P/E vs 76.0× 5Y median · +20.9% H1 revenue"
+        }
+      ],
+      "red": [
+        {
+          "tag": "Elevated debt (D/E 0.77)",
+          "detail": "₹8,149 Cr borrowings supporting multi-year hospital expansion"
+        },
+        {
+          "tag": "New hospital margin drag",
+          "detail": "Early ramp-up losses at newly commissioned Gurgaon/Hyderabad beds"
+        }
+      ]
+    },
+    "guidanceHistory": {
+      "reliabilityScore": 86,
+      "reliabilityLabel": "High",
+      "periods": [
+        {
+          "period": "FY24",
+          "guided": "+15–17%",
+          "actual": "+14.7%",
+          "delta": "Met",
+          "status": "met"
+        },
+        {
+          "period": "FY25",
+          "guided": "+14–16%",
+          "actual": "+14.4%",
+          "delta": "Met",
+          "status": "met"
+        },
+        {
+          "period": "FY26",
+          "guided": "+15–17%",
+          "actual": "+15.8%",
+          "delta": "Met",
+          "status": "met"
+        },
+        {
+          "period": "FY27E",
+          "guided": "+18–20% (~₹30k Cr)",
+          "actual": "₹14,547 Cr H1",
+          "delta": "48.5% done",
+          "status": "progress",
+          "progressPct": 48.5
+        }
+      ]
+    },
+    "peHistory": {
+      "spanLabel": "5 years (Dec 2021 – Dec 2026)",
+      "isFullFiveYear": true,
+      "median": 76.0,
+      "low": 52.5,
+      "lowDate": "Oct 2026",
+      "high": 130.5,
+      "highDate": "Feb 2024",
+      "sourceUrl": "https://www.screener.in/company/APOLLOHOSP/consolidated/#chart"
+    },
+    "guidance": {
+      "status": "maintained",
+      "statusLabel": "Maintained",
+      "revenueDisplay": "18–20%",
+      "revenueNote": "~₹30,000 Cr FY27 · 5,800-bed expansion",
+      "shortDetail": "18–20% · 24/7 cash-pos.",
+      "detailLines": [
+        "FY27: +18–20% (~₹30k Cr)",
+        "Occupancy 73% · 24/7 +ve"
+      ],
+      "lines": [
+        {
+          "label": "Range",
+          "value": "18–20%"
+        },
+        {
+          "label": "H1 Growth",
+          "value": "+20.9%"
+        },
+        {
+          "label": "Occupancy",
+          "value": "73%"
+        }
+      ],
+      "sortGrowthPct": 19.0,
+      "callLabel": "Q2 FY27 call · 5 Nov 2026",
+      "callUrl": "https://www.apollohospitals.com/sites/default/files/2026-11/transcript-of-apollo-hospitals---q2-fy27-earnings-call.pdf",
+      "forecastRevenueRates": [
+        {
+          "year": "FY27E",
+          "rate": 19.0,
+          "basis": "guided",
+          "note": "Midpoint of 18–20% FY27 revenue growth guidance"
+        },
+        {
+          "year": "FY28E",
+          "rate": 18.0,
+          "basis": "carried",
+          "note": "New hospital clusters + pharmacy & digital scaling"
+        },
+        {
+          "year": "FY29E",
+          "rate": 18.0,
+          "basis": "carried",
+          "note": "5,800+ bed capacity rollout through FY29"
+        }
+      ],
+      "defaultMarginMode": "ebitda",
+      "guidedEbitdaMargin": 15.5,
+      "guidedEbitdaYears": [
+        "FY27E"
+      ],
+      "guidedMarginNote": "15.5% consolidated EBITDA margin as Apollo 24/7 turns cash-positive",
+      "targets": [
+        {
+          "label": "FY27 revenue",
+          "value": "+18–20%",
+          "detail": "H1 FY27 already +20.9% YoY (₹14,547 Cr)"
+        },
+        {
+          "label": "Apollo 24/7",
+          "value": "Cash positive",
+          "detail": "Hit pre-ESOP operating cash milestone in Q2"
+        },
+        {
+          "label": "Bed pipeline",
+          "value": "5,800+ beds",
+          "detail": "New Gurgaon & Hyderabad clusters ramping"
+        }
+      ]
+    },
+    "whatChanged": {
+      "headline": "Q2 revenue grew +23% YoY and Apollo 24/7 finally turned cash-positive pre-ESOP.",
+      "summary": "Hospital inpatient volumes rose +14% YoY with 73% occupancy and +32% YoY PAT growth to ₹630 Cr, while trading 21% below its 5-year median P/E (59.7× vs 76.0×).",
+      "catalysts": [
+        "Apollo 24/7 digital arm turned cash-positive, removing a multi-year profit overhang.",
+        "H1 FY27 revenue up +20.9% YoY — tracking slightly ahead of 18–20% guidance.",
+        "Strong 143% FY26 CFO/PAT conversion (₹2,856 Cr operating cash)."
+      ],
+      "watchouts": [
+        "Newly commissioned hospital beds create near-term EBITDA drag during ramp-up.",
+        "₹8,149 Cr consolidated borrowings (D/E 0.77) keep interest costs meaningful."
+      ]
+    },
+    "trackRecord": {
+      "fy26Projected": "+15–17% (~₹25,280 Cr)",
+      "fy26Delivered": "₹25,228 Cr (+15.8% YoY)",
+      "fy26Verdict": "Met",
+      "fy26Note": "Consistent mid-teens compounding across hospitals and HealthCo.",
+      "fy27TargetMidCr": 30021,
+      "fy27TargetLabel": "~₹30,021 Cr (+19%)",
+      "h1ActualCr": 14547,
+      "h1Note": "48.5% reached in H1; tracking right on pace for 18–20% growth."
+    },
+    "annualSalesHistory": [
+      {
+        "fy": "FY21",
+        "sales": 10560
+      },
+      {
+        "fy": "FY22",
+        "sales": 14663
+      },
+      {
+        "fy": "FY23",
+        "sales": 16612
+      },
+      {
+        "fy": "FY24",
+        "sales": 19059
+      },
+      {
+        "fy": "FY25",
+        "sales": 21794
+      },
+      {
+        "fy": "FY26",
+        "sales": 25228
+      }
+    ],
+    "pl": {
+      "note": "Consolidated · ₹ crore unless stated",
+      "fy26": {
+        "revenue": 25228,
+        "opCosts": 21449,
+        "ebitda": 3779,
+        "da": 876,
+        "ebit": 2903,
+        "finance": 450,
+        "otherIncome": 207,
+        "oneOffs": 0,
+        "pbt": 2661,
+        "tax": 658,
+        "netProfit": 2003,
+        "eps": 135.04
+      },
+      "h1fy26": {
+        "revenue": 12031,
+        "opCosts": 10255,
+        "ebitda": 1776,
+        "da": 420,
+        "ebit": 1356,
+        "finance": 207,
+        "otherIncome": 108,
+        "oneOffs": 0,
+        "pbt": 1258,
+        "tax": 323,
+        "netProfit": 935,
+        "eps": 63.29
+      },
+      "h1fy27": {
+        "revenue": 14547,
+        "opCosts": 12279,
+        "ebitda": 2268,
+        "da": 452,
+        "ebit": 1816,
+        "finance": 222,
+        "otherIncome": 110,
+        "oneOffs": 0,
+        "pbt": 1703,
+        "tax": 433,
+        "netProfit": 1270,
+        "eps": 84.2
+      }
+    },
+    "sources": {
+      "transcriptLabel": "Q2 FY27 transcript",
+      "transcriptUrl": "https://www.apollohospitals.com/sites/default/files/2026-11/transcript-of-apollo-hospitals---q2-fy27-earnings-call.pdf",
+      "pptLabel": "Q2 FY27 presentation",
+      "pptUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=07d2ef05-77bf-4d0c-91e5-420c92221f1e.pdf",
+      "resultsLabel": "Q2 FY27 results",
+      "resultsUrl": "https://www.screener.in/company/source/quarter/218/9/2026/",
+      "annualReportUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/f9b40997-8116-48ba-949a-ca2e7775e3c2.pdf",
+      "screenerUrl": "https://www.screener.in/company/APOLLOHOSP/consolidated/",
+      "irUrl": "https://www.apollohospitals.com/corporate/investor-relations/"
+    },
+    "concallIndex": {
+      "count": 30,
+      "tone": "Constructive",
+      "takeaways": {
+        "positive": [
+          "Q2 consolidated revenue grew +23% YoY to ₹7,615 Cr and PAT jumped +32% YoY to ₹630 Cr.",
+          "Apollo 24/7 digital arm turned operating cash-positive pre-ESOP in Q2.",
+          "Hospital occupancy improved to 73% with +14% inpatient volume growth."
+        ],
+        "negative": [
+          "Initial ramp-up losses at newly launched hospitals slightly trimmed margin expansion.",
+          "Regulatory land-grant litigation in Karnataka flagged as a watch item.",
+          "Borrowings remain sizeable at ₹8,149 Cr for ongoing bed additions."
+        ],
+        "neutral": [
+          "Maintained 18–20% FY27 revenue growth trajectory across core and new clusters.",
+          "5,800+ bed expansion roadmap remains on schedule.",
+          "ARPOB rose +8% YoY on stronger specialty case mix."
+        ]
+      },
+      "skepticism": {
+        "score": 4,
+        "level": "Low",
+        "items": [
+          {
+            "topic": "New unit drag",
+            "pushback": "How long will newly commissioned hospitals drag consolidated EBITDA?",
+            "defence": "Breakeven expected within 12–15 months as occupancy scales past 50%.",
+            "verdict": "Clarified",
+            "status": "ok"
+          },
+          {
+            "topic": "HealthCo burn",
+            "pushback": "Is Apollo 24/7 profitability sustainable beyond Q2?",
+            "defence": "Operating cash turned positive pre-ESOP with shrinking customer acquisition cost.",
+            "verdict": "Convincing",
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    "compareWith": [
+      "polycab-india",
+      "larsen-and-toubro"
+    ]
+  },
+  {
+    "slug": "kec-international",
+    "name": "KEC International",
+    "ticker": "KEC",
+    "bseCode": "532714",
+    "sector": "Power T&D & Infra EPC",
+    "oneLiner": "RPG Group midcap power-transmission, railways, and civil EPC contractor with a ₹40,000 Cr order book.",
+    "themes": [
+      "order-giants",
+      "below-median"
+    ],
+    "featured": false,
+    "price": 287.8,
+    "priceDate": "2026-12-08",
+    "marketCapCr": 7702,
+    "sharesCr": 26.76,
+    "ownerShareRatio": 1.0,
+    "fundamentals": {
+      "rocePct": 16.5,
+      "roePct": 11.4,
+      "debtToEquity": 1.04,
+      "promoterPct": 50.1,
+      "promoter1YChange": 0.0,
+      "pledgePct": 0.0,
+      "fiiPct": 8.69,
+      "diiPct": 20.77,
+      "high52W": 765,
+      "low52W": 281,
+      "creditRating": "CRISIL AA- / Stable"
+    },
+    "industryBenchmark": {
+      "name": "Power T&D & EPC",
+      "industryPe": 34.0,
+      "industryGrowthCagr": "12–15%",
+      "industryGrowthMid": 13.5,
+      "note": "Domestic PGCIL grid tenders & global transmission expansion"
+    },
+    "orderBook": {
+      "hasOrderBook": true,
+      "amountCr": 40000,
+      "asOf": "Sep 2026",
+      "inflowNote": "₹43,500 Cr incl. L1 · 65% T&D"
+    },
+    "priceHistory1Y": {
+      "roc12mPct": -57.77,
+      "roc6mPct": -40.41,
+      "dma50": 334.52,
+      "dma200": 464.22,
+      "points": [
+        [
+          "2025-12-08",
+          681.55
+        ],
+        [
+          "2025-12-22",
+          745.0
+        ],
+        [
+          "2026-01-06",
+          727.8
+        ],
+        [
+          "2026-01-21",
+          651.55
+        ],
+        [
+          "2026-02-05",
+          610.15
+        ],
+        [
+          "2026-02-19",
+          586.15
+        ],
+        [
+          "2026-03-09",
+          525.25
+        ],
+        [
+          "2026-03-23",
+          514.85
+        ],
+        [
+          "2026-04-09",
+          578.2
+        ],
+        [
+          "2026-04-24",
+          575.15
+        ],
+        [
+          "2026-05-11",
+          582.0
+        ],
+        [
+          "2026-05-26",
+          499.1
+        ],
+        [
+          "2026-06-10",
+          494.75
+        ],
+        [
+          "2026-06-24",
+          531.15
+        ],
+        [
+          "2026-07-10",
+          504.85
+        ],
+        [
+          "2026-07-24",
+          469.9
+        ],
+        [
+          "2026-08-07",
+          478.85
+        ],
+        [
+          "2026-08-21",
+          435.95
+        ],
+        [
+          "2026-09-04",
+          408.55
+        ],
+        [
+          "2026-09-22",
+          391.55
+        ],
+        [
+          "2026-10-07",
+          362.5
+        ],
+        [
+          "2026-10-22",
+          331.95
+        ],
+        [
+          "2026-11-06",
+          333.35
+        ],
+        [
+          "2026-11-23",
+          295.25
+        ],
+        [
+          "2026-12-08",
+          287.8
+        ]
+      ],
+      "dma50Series": [
+        793.09,
+        762.02,
+        739.34,
+        714.38,
+        692.56,
+        674.67,
+        643.61,
+        606.55,
+        578.46,
+        566.76,
+        561.47,
+        549.47,
+        539.64,
+        535.77,
+        521.57,
+        504.13,
+        498.48,
+        487.46,
+        465.73,
+        442.82,
+        422.12,
+        397.67,
+        375.16,
+        356.66,
+        334.52
+      ],
+      "dma200Series": [
+        805.67,
+        804.06,
+        805.88,
+        800.45,
+        797.66,
+        792.3,
+        781.98,
+        766.55,
+        748.78,
+        732.19,
+        716.94,
+        697.24,
+        681.48,
+        666.67,
+        647.03,
+        628.1,
+        608.92,
+        588.8,
+        570.51,
+        553.33,
+        537.55,
+        518.9,
+        497.82,
+        480.85,
+        464.22
+      ]
+    },
+    "flags": {
+      "green": [
+        {
+          "tag": "₹40,000 Cr backlog",
+          "detail": "1.7× TTM sales · ₹3,000 Cr+ PGCIL T&D wins ended 15-month lull"
+        },
+        {
+          "tag": "55% below 5Y median P/E",
+          "detail": "18.1× P/E vs 40.4× 5-year median"
+        }
+      ],
+      "red": [
+        {
+          "tag": "Negative FY26 CFO (-₹414 Cr)",
+          "detail": "Cash burn worsened as receivables and project claims built up"
+        },
+        {
+          "tag": "High debt (D/E 1.04)",
+          "detail": "Borrowings climbed ₹3,957 Cr → ₹6,305 Cr in 18 months"
+        },
+        {
+          "tag": "Guidance cut + Q2 PAT -80%",
+          "detail": "Cut FY27 growth to 8–10% and withdrew margin guidance"
+        },
+        {
+          "tag": "Repeated delivery misses",
+          "detail": "Missed FY25 & FY26 targets; H1 FY27 sales fell -5.6% YoY"
+        }
+      ]
+    },
+    "guidanceHistory": {
+      "reliabilityScore": 45,
+      "reliabilityLabel": "Low",
+      "periods": [
+        {
+          "period": "FY24",
+          "guided": "+15%",
+          "actual": "+15.2%",
+          "delta": "Met",
+          "status": "met"
+        },
+        {
+          "period": "FY25",
+          "guided": "+15%",
+          "actual": "+9.7%",
+          "delta": "Missed -5.3%",
+          "status": "miss"
+        },
+        {
+          "period": "FY26",
+          "guided": "+15%",
+          "actual": "+7.6%",
+          "delta": "Missed -7.4%",
+          "status": "miss"
+        },
+        {
+          "period": "FY27E",
+          "guided": "+8–10% (cut)",
+          "actual": "₹10,492 Cr H1",
+          "delta": "40.9% done",
+          "status": "progress",
+          "progressPct": 40.9
+        }
+      ]
+    },
+    "peHistory": {
+      "spanLabel": "5 years (Dec 2021 – Dec 2026)",
+      "isFullFiveYear": true,
+      "median": 40.4,
+      "low": 14.5,
+      "lowDate": "Oct 2026",
+      "high": 94.1,
+      "highDate": "Oct 2023",
+      "sourceUrl": "https://www.screener.in/company/KEC/consolidated/#chart"
+    },
+    "guidance": {
+      "status": "cut",
+      "statusLabel": "Guidance cut",
+      "revenueDisplay": "8–10%",
+      "revenueNote": "Cut from 10–15% · Margin guide withdrawn",
+      "shortDetail": "8–10% (cut) · ₹40k Cr OB",
+      "detailLines": [
+        "FY27: 8–10% (cut)",
+        "OB ₹40k Cr · 0 congrats"
+      ],
+      "lines": [
+        {
+          "label": "FY27 Guide",
+          "value": "8–10%"
+        },
+        {
+          "label": "Order Book",
+          "value": "₹40,000 Cr"
+        },
+        {
+          "label": "H1 Sales",
+          "value": "-5.6% YoY"
+        }
+      ],
+      "sortGrowthPct": 9.0,
+      "callLabel": "Q2 FY27 call · 3 Nov 2026",
+      "callUrl": "https://www.kecrpg.com/public/media/earningsCallRecordingFilesMedia/KEC%20Q2%20FY27%20Earnings%20Call%20Transcript.pdf",
+      "forecastRevenueRates": [
+        {
+          "year": "FY27E",
+          "rate": 9.0,
+          "basis": "guided",
+          "note": "Midpoint of lowered 8–10% FY27 revenue guidance"
+        },
+        {
+          "year": "FY28E",
+          "rate": 10.0,
+          "basis": "carried",
+          "note": "Gradual T&D recovery backed by ₹40,000 Cr backlog"
+        },
+        {
+          "year": "FY29E",
+          "rate": 10.0,
+          "basis": "carried",
+          "note": "Normalized EPC execution pace"
+        }
+      ],
+      "defaultMarginMode": "ebitda",
+      "guidedEbitdaMargin": 6.5,
+      "guidedEbitdaYears": [
+        "FY27E"
+      ],
+      "guidedMarginNote": "Conservative 6.5% EBITDA assumption after management withdrew margin guidance",
+      "targets": [
+        {
+          "label": "FY27 revenue",
+          "value": "+8–10%",
+          "detail": "Cut from 10–15% due to Middle East disruptions"
+        },
+        {
+          "label": "EBITDA margin",
+          "value": "Withdrawn",
+          "detail": "Depends on Middle East cost-escalation claim settlements"
+        },
+        {
+          "label": "Order backlog",
+          "value": "₹40,000 Cr",
+          "detail": "₹43,500 Cr incl. L1; 65% Power T&D"
+        }
+      ]
+    },
+    "whatChanged": {
+      "headline": "Cut FY27 revenue guide to 8–10% and withdrew margin guidance as Q2 PAT plunged 80%.",
+      "summary": "Middle East logistics disruptions and legacy India civil mix crushed Q2 PAT to ₹30 Cr (0 analyst congratulations), even as ₹40,000 Cr backlog and ₹3,000 Cr+ fresh PGCIL wins offer a long-term floor.",
+      "catalysts": [
+        "Record ₹40,000 Cr order book (+₹3,500 Cr L1) with ₹3,000 Cr+ PGCIL T&D orders won.",
+        "Collected ₹200+ Cr of long-stuck Afghanistan receivables & ₹300 Cr client advances.",
+        "Valued at 18.1× P/E vs 40.4× 5-year median."
+      ],
+      "watchouts": [
+        "FY26 CFO turned negative (-₹414 Cr) while borrowings jumped to ₹6,305 Cr (D/E 1.04).",
+        "Zero visibility on when Middle East cost-escalation claims will settle."
+      ]
+    },
+    "trackRecord": {
+      "fy26Projected": "+15% (~₹25,120 Cr)",
+      "fy26Delivered": "₹23,506 Cr (+7.6% YoY)",
+      "fy26Verdict": "Miss",
+      "fy26Note": "Second straight year missing its 15% revenue growth guidance.",
+      "fy27TargetMidCr": 25622,
+      "fy27TargetLabel": "~₹25,622 Cr (+9%)",
+      "h1ActualCr": 10492,
+      "h1Note": "40.9% done in H1 (-5.6% YoY) — requires sharp H2 rebound."
+    },
+    "annualSalesHistory": [
+      {
+        "fy": "FY21",
+        "sales": 13114
+      },
+      {
+        "fy": "FY22",
+        "sales": 13742
+      },
+      {
+        "fy": "FY23",
+        "sales": 17282
+      },
+      {
+        "fy": "FY24",
+        "sales": 19914
+      },
+      {
+        "fy": "FY25",
+        "sales": 21847
+      },
+      {
+        "fy": "FY26",
+        "sales": 23506
+      }
+    ],
+    "pl": {
+      "note": "Consolidated · ₹ crore unless stated",
+      "fy26": {
+        "revenue": 23506,
+        "opCosts": 21637,
+        "ebitda": 1869,
+        "da": 197,
+        "ebit": 1672,
+        "finance": 872,
+        "otherIncome": -11,
+        "oneOffs": 0,
+        "pbt": 789,
+        "tax": 183,
+        "netProfit": 606,
+        "eps": 22.75
+      },
+      "h1fy26": {
+        "revenue": 11115,
+        "opCosts": 10335,
+        "ebitda": 780,
+        "da": 97,
+        "ebit": 683,
+        "finance": 322,
+        "otherIncome": 10,
+        "oneOffs": 0,
+        "pbt": 372,
+        "tax": 86,
+        "netProfit": 286,
+        "eps": 10.72
+      },
+      "h1fy27": {
+        "revenue": 10492,
+        "opCosts": 9930,
+        "ebitda": 562,
+        "da": 104,
+        "ebit": 458,
+        "finance": 355,
+        "otherIncome": 27,
+        "oneOffs": 0,
+        "pbt": 131,
+        "tax": 28,
+        "netProfit": 103,
+        "eps": 3.85
+      }
+    },
+    "sources": {
+      "transcriptLabel": "Q2 FY27 transcript",
+      "transcriptUrl": "https://www.kecrpg.com/public/media/earningsCallRecordingFilesMedia/KEC%20Q2%20FY27%20Earnings%20Call%20Transcript.pdf",
+      "pptLabel": "Q2 FY27 presentation",
+      "pptUrl": "https://www.bseindia.com/stockinfo/AnnPdfOpen.aspx?Pname=81f89c56-1641-4a90-8590-a4e775f5c23e.pdf",
+      "resultsLabel": "Q2 FY27 results",
+      "resultsUrl": "https://www.screener.in/company/source/quarter/1741/9/2026/",
+      "annualReportUrl": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/dd9830e5-29a5-4316-95c0-8dd5ee893d7b.pdf",
+      "screenerUrl": "https://www.screener.in/company/KEC/consolidated/",
+      "irUrl": "https://www.kecrpg.com/investors"
+    },
+    "concallIndex": {
+      "congrats": 0,
+      "count": 36,
+      "tone": "Cautious",
+      "takeaways": {
+        "positive": [
+          "Order book reached a record ₹40,000 Cr (₹43,500 Cr with L1; 65% Power T&D).",
+          "Won ₹3,000+ Cr of PGCIL orders, breaking a 15-month domestic T&D dry spell.",
+          "Recovered ₹200+ Cr from Afghanistan and secured ₹300 Cr interim Middle East advances."
+        ],
+        "negative": [
+          "Q2 revenue fell -10% YoY to ₹5,468 Cr and PAT collapsed >80% YoY to ₹30 Cr.",
+          "Cut FY27 revenue growth guidance to 8–10% and declined to give margin guidance.",
+          "Borrowings climbed to ₹6,305 Cr (D/E 1.04) after negative FY26 operating cash flow."
+        ],
+        "neutral": [
+          "Middle East accounts for ~22% of total order book and L1 pipeline.",
+          "Americas T&D business scaled 2.5× YoY to ₹3,700 Cr backlog.",
+          "Tender pipeline exceeds ₹2 lakh crore across domestic and global grids."
+        ]
+      },
+      "skepticism": {
+        "score": 9,
+        "level": "High",
+        "items": [
+          {
+            "topic": "Margins withdrawn",
+            "pushback": "Why can't you give even a rough FY27 EBITDA margin range?",
+            "defence": "Middle East claim settlements are unpredictable; unwilling to hazard a guess.",
+            "verdict": "Unresolved",
+            "status": "risk"
+          },
+          {
+            "topic": "Rising debt",
+            "pushback": "Borrowings crossed ₹6,300 Cr after negative FY26 CFO — when does debt peak?",
+            "defence": "₹300 Cr client advances & ₹200 Cr Afghanistan recovery should ease H2 working capital.",
+            "verdict": "Unresolved",
+            "status": "risk"
+          },
+          {
+            "topic": "India T&D mix",
+            "pushback": "Why did domestic T&D margins turn negative?",
+            "defence": "15-month PGCIL lull left India skewed to low-margin Civil; new ₹3,000 Cr PGCIL wins will fix mix.",
+            "verdict": "Watch",
+            "status": "watch"
+          }
+        ]
+      }
+    },
+    "compareWith": [
+      "larsen-and-toubro",
+      "transformers-and-rectifiers"
+    ]
   }
 ];
