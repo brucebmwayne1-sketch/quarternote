@@ -36,11 +36,13 @@
     leaderboardIdx: 0, // 0: Highest guidance | 1: Biggest order books | 2: Congrats Index | 3: Most reliable
     discoverTheme: "guided",
     screenerTab: "guided",
-    screenerSortCol: "guidance", // 'name' | 'guidance' | 'orderbook' | 'reliability' | 'pe' | 'median_pe' | 'peg' | 'momentum' | 'quality' | 'value'
+    screenerSortCol: "guidance", // 'name' | 'guidance' | 'ret1y' | 'ret3y' | 'orderbook' | 'reliability' | 'congrats' | 'pe' | 'fwd_pe' | 'median_pe' | 'peg' | 'momentum' | 'quality' | 'value'
     screenerSortDir: "desc",     // 'asc' | 'desc'
     filtersOpen: false,
     minGrowth: "",
+    min3yReturn: "",
     maxPe: "",
+    maxFwdPe: "",
     maxPeg: "",
     minOrderBook: "",
     minReliability: "",
@@ -194,12 +196,18 @@
     return `${sign}${roundTo(num, decimals).toFixed(decimals)}%`;
   }
 
-  function formatCagrDisplay(num) {
+  function formatCagrDisplay(num, isAnnualized = true) {
     if (num === null || num === undefined || Number.isNaN(num)) return { text: "—", title: "" };
     const exact = formatPct(num, 1, true);
-    if (num >= 999.5) return { text: ">999%", title: `${exact} annualized` };
-    if (Math.abs(num) >= 100) return { text: formatPct(num, 0, true), title: `${exact} annualized` };
-    return { text: exact, title: "" };
+    if (!isAnnualized) {
+      const tip = `${exact} plain total return (under 1 year — not annualized)`;
+      if (num >= 999.5) return { text: ">999%", title: tip };
+      if (Math.abs(num) >= 100) return { text: formatPct(num, 0, true), title: tip };
+      return { text: exact, title: tip };
+    }
+    if (num >= 999.5) return { text: ">999%", title: `${exact} annualized yearly return (CAGR)` };
+    if (Math.abs(num) >= 100) return { text: formatPct(num, 0, true), title: `${exact} annualized yearly return (CAGR)` };
+    return { text: exact, title: `${exact} annualized yearly return (CAGR)` };
   }
 
   function yearsBetween(startIso, endIso) {
@@ -342,7 +350,10 @@
     const peg = roundTo(m.trailingPe / growthForPeg, 2);
     const value = Math.round(clamp(118 - 33 * peg, 5, 99));
 
+    const fy27 = defFc[0];
     const fy29 = defFc[2];
+    const fy27ReturnPct = fy27 && fy27.priceCagr !== null ? roundTo(fy27.priceCagr, 1) : null;
+    const forwardPe = fy27 && fy27.eps > 0 ? roundTo(stock.price / fy27.eps, 1) : null;
     const fy29Multiple = stock.price > 0 && fy29.impliedPrice > 0 ? roundTo(fy29.impliedPrice / stock.price, 1) : null;
 
     return {
@@ -355,6 +366,8 @@
       peg,
       rev3yCagr,
       pat3yCagr,
+      fy27ReturnPct,
+      forwardPe,
       fy29Price: fy29.impliedPrice,
       fy29Cagr: fy29.priceCagr,
       fy29Multiple
@@ -999,9 +1012,17 @@
       const impliedPrice = eps > 0 ? eps * safePe : 0;
 
       const yrs = yearsBetween(stock.priceDate, fyMeta.endDate);
+      const totalReturnPct = impliedPrice > 0 && stock.price > 0
+        ? ((impliedPrice - stock.price) / stock.price) * 100
+        : null;
+      const isAnnualized = yrs >= 1;
       let priceCagr = null;
-      if (impliedPrice > 0 && stock.price > 0 && yrs > 0) {
-        priceCagr = (Math.pow(impliedPrice / stock.price, 1 / yrs) - 1) * 100;
+      if (impliedPrice > 0 && stock.price > 0) {
+        if (isAnnualized) {
+          priceCagr = (Math.pow(impliedPrice / stock.price, 1 / yrs) - 1) * 100;
+        } else {
+          priceCagr = totalReturnPct;
+        }
       }
 
       cols.push({
@@ -1013,7 +1034,7 @@
         ebitdaBasis: model.ebitdaMargins[i].basis,
         da, ebit, finance, otherIncome, oneOffs, pbt, tax, netProfit, netMarginPct,
         netBasis: model.netMargins[i].basis,
-        eps, exitPe: safePe, impliedPrice, priceCagr
+        eps, exitPe: safePe, impliedPrice, priceCagr, totalReturnPct, isAnnualized
       });
     }
     return cols;
@@ -1905,7 +1926,9 @@
   function getActiveFilterTags() {
     const tags = [];
     if (state.minGrowth !== "") tags.push({ key: "minGrowth", label: `Guide ≥ ${state.minGrowth}%` });
+    if (state.min3yReturn !== "") tags.push({ key: "min3yReturn", label: `3Y ret. ≥ ${state.min3yReturn}%` });
     if (state.maxPe !== "") tags.push({ key: "maxPe", label: `TTM P/E ≤ ${state.maxPe}×` });
+    if (state.maxFwdPe !== "") tags.push({ key: "maxFwdPe", label: `Fwd P/E ≤ ${state.maxFwdPe}×` });
     if (state.maxPeg !== "") tags.push({ key: "maxPeg", label: `3Y PEG ≤ ${state.maxPeg}` });
     if (state.minOrderBook !== "") tags.push({ key: "minOrderBook", label: `Order book ≥ ${state.minOrderBook}×` });
     if (state.minReliability !== "") tags.push({ key: "minReliability", label: `Reliability ≥ ${state.minReliability}` });
@@ -1929,7 +1952,9 @@
 
   function resetAllFilters() {
     state.minGrowth = "";
+    state.min3yReturn = "";
     state.maxPe = "";
+    state.maxFwdPe = "";
     state.maxPeg = "";
     state.minOrderBook = "";
     state.minReliability = "";
@@ -1961,9 +1986,17 @@
     if (minG !== null && Number.isFinite(minG)) {
       list = list.filter((item) => item.stock.guidance.sortGrowthPct !== null && item.stock.guidance.sortGrowthPct >= minG);
     }
+    const min3y = state.min3yReturn !== "" ? Number(state.min3yReturn) : null;
+    if (min3y !== null && Number.isFinite(min3y)) {
+      list = list.filter((item) => item.scores.fy29Cagr !== null && item.scores.fy29Cagr >= min3y);
+    }
     const maxP = state.maxPe !== "" ? Number(state.maxPe) : null;
     if (maxP !== null && Number.isFinite(maxP)) {
       list = list.filter((item) => item.m.trailingPe <= maxP);
+    }
+    const maxFpe = state.maxFwdPe !== "" ? Number(state.maxFwdPe) : null;
+    if (maxFpe !== null && Number.isFinite(maxFpe)) {
+      list = list.filter((item) => item.scores.forwardPe !== null && item.scores.forwardPe <= maxFpe);
     }
     const maxPeg = state.maxPeg !== "" ? Number(state.maxPeg) : null;
     if (maxPeg !== null && Number.isFinite(maxPeg)) {
@@ -2018,6 +2051,21 @@
           return ((a.stock.concallIndex?.congrats ?? -1) - (b.stock.concallIndex?.congrats ?? -1)) * dir;
         case "pe":
           return (a.m.trailingPe - b.m.trailingPe) * dir;
+        case "fwd_pe": {
+          const av = a.scores.forwardPe ?? 9999;
+          const bv = b.scores.forwardPe ?? 9999;
+          return (av - bv) * dir;
+        }
+        case "ret1y": {
+          const av = a.scores.fy27ReturnPct ?? -9999;
+          const bv = b.scores.fy27ReturnPct ?? -9999;
+          return (av - bv) * dir;
+        }
+        case "ret3y": {
+          const av = a.scores.fy29Cagr ?? -9999;
+          const bv = b.scores.fy29Cagr ?? -9999;
+          return (av - bv) * dir;
+        }
         case "median_pe": {
           const av = a.m.peVsMedianPct ?? 999;
           const bv = b.m.peVsMedianPct ?? 999;
@@ -2126,11 +2174,31 @@
             </div>
 
             <div class="filter-group">
+              <label class="filter-group-label" for="min-3y-return-input">Min. 3Y forecast return (% /yr)</label>
+              <div class="filter-control-row">
+                <input id="min-3y-return-input" type="number" class="filter-input" placeholder="Any" value="${escapeHtml(state.min3yReturn)}">
+                <div class="filter-presets">
+                  ${[15, 25, 40].map((v) => `<button type="button" class="fp-chip ${String(state.min3yReturn) === String(v) ? "is-active" : ""}" data-preset-field="min3yReturn" data-preset-val="${v}">${v}%+</button>`).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-group">
               <label class="filter-group-label" for="max-pe-input">Max. TTM P/E</label>
               <div class="filter-control-row">
                 <input id="max-pe-input" type="number" class="filter-input" placeholder="Any" value="${escapeHtml(state.maxPe)}">
                 <div class="filter-presets">
                   ${[40, 70, 100].map((v) => `<button type="button" class="fp-chip ${String(state.maxPe) === String(v) ? "is-active" : ""}" data-preset-field="maxPe" data-preset-val="${v}">≤${v}×</button>`).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-group-label" for="max-fwd-pe-input">Max. Forward P/E (FY27E)</label>
+              <div class="filter-control-row">
+                <input id="max-fwd-pe-input" type="number" class="filter-input" placeholder="Any" value="${escapeHtml(state.maxFwdPe)}">
+                <div class="filter-presets">
+                  ${[35, 55, 80].map((v) => `<button type="button" class="fp-chip ${String(state.maxFwdPe) === String(v) ? "is-active" : ""}" data-preset-field="maxFwdPe" data-preset-val="${v}">≤${v}×</button>`).join("")}
                 </div>
               </div>
             </div>
@@ -2242,14 +2310,17 @@
                 <thead>
                   <tr>
                     ${renderSortTh("name", "Company", false)}
-                    ${renderSortTh("guidance", "Revenue guidance", true)}
+                    ${renderSortTh("guidance", "Rev. guide", true)}
+                    ${renderSortTh("ret1y", "1Y ret.", true, "Plain total return to FY27E (Mar 2027) using guided revenue and margins at today's P/E. Shown as total return (not annualized) since FY27E is under 1 year away.")}
+                    ${renderSortTh("ret3y", "3Y ret.", true, "Annualized yearly return (CAGR) to FY29E (Mar 2029) using guided revenue and margins at today's P/E. Open Forecast to stress-test lower P/E or half growth.")}
                     ${renderSortTh("orderbook", "Order book", false)}
                     ${renderSortTh("momentum", "Momentum", true)}
                     ${renderSortTh("quality", "Quality", true)}
                     ${renderSortTh("value", "Value", true)}
                     ${renderSortTh("reliability", "Reliability", true)}
-                    ${renderSortTh("congrats", "Congrats Index", true, "Exact uncapped count of how many times analysts said 'congratulations' to management in the latest earnings call. 5+ signals an unusually strong quarter.")}
+                    ${renderSortTh("congrats", "Congrats", true, "Exact uncapped count of how many times analysts said 'congratulations' to management in the latest earnings call. 5+ signals an unusually strong quarter.")}
                     ${renderSortTh("pe", "TTM P/E", true)}
+                    ${renderSortTh("fwd_pe", "Fwd P/E", true, "Forward P/E = today's share price divided by FY27E forecast EPS. Lower than TTM P/E shows how fast expected profit growth compresses valuation.")}
                     ${showMedianCol ? renderSortTh("median_pe", "Median P/E", true) : ""}
                     ${showRoeCol ? renderSortTh("roe", "ROE", true) : ""}
                     ${showRoceCol ? renderSortTh("roce", "ROCE", true) : ""}
@@ -2287,6 +2358,16 @@
                         <td class="is-num">
                           <strong class="mono rev-guide-num">${escapeHtml(formatGuidanceMidpoint(stock))}</strong>
                         </td>
+                        <td class="is-num">
+                          ${scores.fy27ReturnPct !== null
+                            ? `<strong class="screener-ret-val ${scores.fy27ReturnPct >= 0 ? "cagr-up" : "cagr-down"}">${formatCagrDisplay(scores.fy27ReturnPct, false).text}</strong>`
+                            : `<span class="ob-na">—</span>`}
+                        </td>
+                        <td class="is-num">
+                          ${scores.fy29Cagr !== null
+                            ? `<strong class="screener-ret-val ${scores.fy29Cagr >= 0 ? "cagr-up" : "cagr-down"}">${formatCagrDisplay(scores.fy29Cagr, true).text}</strong><span class="screener-ret-unit">/yr</span>`
+                            : `<span class="ob-na">—</span>`}
+                        </td>
                         <td>
                           ${renderOrderBookCell(stock, m)}
                         </td>
@@ -2317,6 +2398,11 @@
                         </td>
                         <td class="is-num">
                           <strong>${m.trailingPe.toFixed(1)}×</strong>
+                        </td>
+                        <td class="is-num">
+                          ${scores.forwardPe !== null
+                            ? `<strong class="fwd-pe-val ${scores.forwardPe < m.trailingPe ? "is-compress" : ""}">${scores.forwardPe.toFixed(1)}×</strong>`
+                            : `<span class="ob-na">—</span>`}
                         </td>
                         ${showMedianCol ? `
                           <td class="is-num">
@@ -2367,16 +2453,24 @@
                   </div>
                   <div class="screener-m-metrics">
                     <div>
-                      <span class="cell-stat-label">Rev. guidance</span>
+                      <span class="cell-stat-label">Rev. guide</span>
                       <span class="cell-stat-val">${escapeHtml(formatGuidanceMidpoint(stock))}</span>
                     </div>
                     <div>
-                      <span class="cell-stat-label">Order book</span>
-                      <span class="cell-stat-val">${escapeHtml(obTxt)}</span>
+                      <span class="cell-stat-label">1Y · 3Y ret.</span>
+                      <span class="cell-stat-val">
+                        <span class="${scores.fy27ReturnPct !== null && scores.fy27ReturnPct >= 0 ? "cagr-up" : "cagr-down"}">${scores.fy27ReturnPct !== null ? formatCagrDisplay(scores.fy27ReturnPct, false).text : "—"}</span>
+                        <span style="color:var(--ink-muted);margin:0 2px;">·</span>
+                        <span class="${scores.fy29Cagr !== null && scores.fy29Cagr >= 0 ? "cagr-up" : "cagr-down"}">${scores.fy29Cagr !== null ? formatCagrDisplay(scores.fy29Cagr, true).text : "—"}/yr</span>
+                      </span>
                     </div>
                     <div>
-                      <span class="cell-stat-label">TTM P/E · PEG</span>
-                      <span class="cell-stat-val">${m.trailingPe.toFixed(0)}× · ${scores.peg.toFixed(2)}</span>
+                      <span class="cell-stat-label">TTM → Fwd P/E</span>
+                      <span class="cell-stat-val">${m.trailingPe.toFixed(0)}× → ${scores.forwardPe !== null ? `${scores.forwardPe.toFixed(0)}×` : "—"}</span>
+                    </div>
+                    <div>
+                      <span class="cell-stat-label">Order book · PEG</span>
+                      <span class="cell-stat-val">${escapeHtml(obTxt === "NA" ? "NA" : `${m.orderBookCoverage.toFixed(1)}×`)} · ${scores.peg.toFixed(2)}</span>
                     </div>
                   </div>
                   <div class="mini-scores-strip">
@@ -2531,8 +2625,8 @@
           state.screenerSortDir = state.screenerSortDir === "asc" ? "desc" : "asc";
         } else {
           state.screenerSortCol = col;
-          // Sensible defaults: A-Z for name, low-to-high for PE / Median discount / PEG / Debt, high-to-low for growth/OB/reliability/ROE/ROCE
-          state.screenerSortDir = ["name", "pe", "median_pe", "peg", "debt"].includes(col) ? "asc" : "desc";
+          // Sensible defaults: A-Z for name, low-to-high for PE / Fwd PE / Median discount / PEG / Debt, high-to-low for growth/returns/OB/reliability/ROE/ROCE
+          state.screenerSortDir = ["name", "pe", "fwd_pe", "median_pe", "peg", "debt"].includes(col) ? "asc" : "desc";
         }
         render();
       });
@@ -2573,7 +2667,9 @@
       });
     };
     bindNumInput("min-growth-input", "minGrowth");
+    bindNumInput("min-3y-return-input", "min3yReturn");
     bindNumInput("max-pe-input", "maxPe");
+    bindNumInput("max-fwd-pe-input", "maxFwdPe");
     bindNumInput("max-peg-input", "maxPeg");
     bindNumInput("min-roe-input", "minRoe");
     bindNumInput("min-roce-input", "minRoce");
@@ -3928,14 +4024,15 @@
               </tr>
 
               <tr class="row-cagr">
-                <td>Forecast price CAGR</td>
+                <td>Forecast return</td>
                 <td class="col-fy26">—</td>
                 <td class="col-h1">—</td>
                 <td class="col-h1">—</td>
                 ${fc.map((col, idx) => {
                   const cls = col.priceCagr === null ? "" : col.priceCagr >= 0 ? "is-up" : "is-down";
-                  const c = formatCagrDisplay(col.priceCagr);
-                  return `<td class="col-fc ${idx === 0 ? "col-fc-first" : ""}"><span class="payoff-cagr-pill ${cls}" data-fc-cell="cagr-${idx}" ${c.title ? `title="${escapeHtml(c.title)}"` : ""}>${c.text}</span></td>`;
+                  const c = formatCagrDisplay(col.priceCagr, col.isAnnualized);
+                  const unitTxt = col.priceCagr !== null ? (col.isAnnualized ? "/yr" : "total") : "";
+                  return `<td class="col-fc ${idx === 0 ? "col-fc-first" : ""}"><span class="payoff-cagr-pill ${cls}" data-fc-cell="cagr-${idx}" ${c.title ? `title="${escapeHtml(c.title)}"` : ""}>${c.text}</span>${unitTxt ? `<span class="payoff-ret-unit ${col.isAnnualized ? "" : "is-total"}" data-fc-unit="${idx}">${unitTxt}</span>` : ""}</td>`;
                 }).join("")}
               </tr>
             ` : ""}
@@ -3956,7 +4053,7 @@
             <summary>How this forecast is calculated</summary>
             <div class="method-body">
               <p>Historical EBITDA excludes other income and one-offs. Forecast D&amp;A keeps its FY26 share of sales (${(m.daShare * 100).toFixed(2)}%); Finance costs (₹${formatInr(fy.finance)} Cr) and Other income (₹${formatInr(fy.otherIncome)} Cr) are held at FY26 levels; tax rate stays at ${(m.fy26TaxRate * 100).toFixed(2)}%.</p>
-              <p>EPS uses ${stock.sharesCr} Cr diluted shares${stock.ownerShareRatio < 1 ? ` and ${(stock.ownerShareRatio * 100).toFixed(1)}% owner share of consolidated PAT` : ""}. Forecast price = Forecast EPS × Exit P/E. Forecast price CAGR compounds from ${escapeHtml(activeSnapshotLabel)} to 31 March of each forecast year.</p>
+              <p>EPS uses ${stock.sharesCr} Cr diluted shares${stock.ownerShareRatio < 1 ? ` and ${(stock.ownerShareRatio * 100).toFixed(1)}% owner share of consolidated PAT` : ""}. Forecast price = Forecast EPS × Exit P/E. Forecast return measures from ${escapeHtml(activeSnapshotLabel)} to 31 March of each forecast year — shown as plain total return when under 1 year away (FY27E) and annualized yearly return (CAGR) for multi-year horizons (FY28E–FY29E).</p>
               <div class="method-links">
                 <a class="ext-link" href="${escapeHtml(stock.sources.transcriptUrl)}" target="_blank" rel="noopener noreferrer">Q2 FY27 transcript ${ICON_EXT}</a>
                 <a class="ext-link" href="${escapeHtml(stock.sources.resultsUrl)}" target="_blank" rel="noopener noreferrer">Q2 FY27 results ${ICON_EXT}</a>
@@ -4010,13 +4107,18 @@
       if (model.marginMode === "net") setTxt("ebitdaMargin", `${col.ebitdaMarginPct.toFixed(2)}%`);
       else setTxt("netMargin", `${col.netMarginPct.toFixed(2)}%`);
 
-      const c = formatCagrDisplay(col.priceCagr);
+      const c = formatCagrDisplay(col.priceCagr, col.isAnnualized);
       const cagrEl = document.querySelector(`[data-fc-cell="cagr-${idx}"]`);
       if (cagrEl) {
         cagrEl.textContent = c.text;
         if (c.title) cagrEl.title = c.title; else cagrEl.removeAttribute("title");
         cagrEl.classList.remove("is-up", "is-down");
         if (col.priceCagr !== null) cagrEl.classList.add(col.priceCagr >= 0 ? "is-up" : "is-down");
+      }
+      const unitEl = document.querySelector(`[data-fc-unit="${idx}"]`);
+      if (unitEl) {
+        unitEl.textContent = col.priceCagr !== null ? (col.isAnnualized ? "/yr" : "total") : "";
+        unitEl.classList.toggle("is-total", !col.isAnnualized);
       }
 
       if (idx === 2) {
