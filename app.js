@@ -36,11 +36,13 @@
     leaderboardIdx: 0, // 0: Highest guidance | 1: Biggest order books | 2: Congrats Index | 3: Most reliable
     discoverTheme: "guided",
     screenerTab: "guided",
-    screenerSortCol: "guidance", // 'name' | 'guidance' | 'ret1y' | 'ret3y' | 'orderbook' | 'reliability' | 'congrats' | 'pe' | 'fwd_pe' | 'median_pe' | 'peg' | 'momentum' | 'quality' | 'value'
+    screenerSortCol: "guidance", // 'name' | 'guidance' | 'ret1y' | 'orderbook' | 'reliability' | 'congrats' | 'pe' | 'fwd_pe' | 'median_pe' | 'peg' | 'momentum' | 'quality' | 'value'
     screenerSortDir: "desc",     // 'asc' | 'desc'
+    screenerShowScores: false,
+    screenerShow1yReturn: false,
     filtersOpen: false,
     minGrowth: "",
-    min3yReturn: "",
+    min1yReturn: "",
     maxPe: "",
     maxFwdPe: "",
     maxPeg: "",
@@ -629,9 +631,14 @@
     const pts = ph.points || [];
     const s50 = Array.isArray(ph.dma50Series) ? ph.dma50Series : [];
     const s200 = Array.isArray(ph.dma200Series) ? ph.dma200Series : [];
-    const startIdx = rangeKey === "3M" ? Math.max(0, pts.length - 7)
-      : rangeKey === "6M" ? Math.max(0, pts.length - 13)
-        : 0;
+    let startIdx = 0;
+    if ((rangeKey === "3M" || rangeKey === "6M") && pts.length > 2) {
+      const lastDate = new Date(pts[pts.length - 1][0] + "T00:00:00Z");
+      const daysBack = rangeKey === "3M" ? 92 : 183;
+      const cutoff = new Date(lastDate.getTime() - daysBack * 86400000);
+      const found = pts.findIndex((p) => new Date(p[0] + "T00:00:00Z") >= cutoff);
+      startIdx = found >= 0 ? found : Math.max(0, pts.length - (rangeKey === "3M" ? 7 : 13));
+    }
     return {
       pts: pts.slice(startIdx),
       dma50: s50.slice(startIdx),
@@ -639,10 +646,31 @@
     };
   }
 
+  function buildSmoothSvgPath(points, tension = 0.2) {
+    if (!points || points.length === 0) return "";
+    if (points.length === 1) return `M${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+    if (points.length === 2 || tension <= 0) {
+      return points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    }
+    let d = `M${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[Math.max(0, i - 1)];
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const p3 = points[Math.min(points.length - 1, i + 2)];
+      const cp1x = p1.x + (p2.x - p0.x) * tension;
+      const cp1y = p1.y + (p2.y - p0.y) * tension;
+      const cp2x = p2.x - (p3.x - p1.x) * tension;
+      const cp2y = p2.y - (p3.y - p1.y) * tension;
+      d += ` C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+    }
+    return d;
+  }
+
   function renderInteractivePriceChartSvg(stock, rangeKey) {
     const slice = getPriceSlice(stock, rangeKey);
     const pts = slice.pts;
-    const showDma = state.showDmaBySlug[stock.slug] !== false;
+    const showDma = Boolean(state.showDmaBySlug[stock.slug]);
     const vals = pts.map((p) => p[1]);
     const scaleVals = [...vals];
     if (showDma) {
@@ -672,22 +700,19 @@
     });
 
     const buildDmaPath = (series) => {
-      let d = "";
-      let started = false;
+      const validPts = [];
       series.forEach((v, i) => {
         if (typeof v === "number" && Number.isFinite(v) && coords[i]) {
-          const cmd = started ? "L" : "M";
-          d += `${cmd}${coords[i].x.toFixed(1)},${yOf(v).toFixed(1)} `;
-          started = true;
+          validPts.push({ x: coords[i].x, y: yOf(v) });
         }
       });
-      return d.trim();
+      return buildSmoothSvgPath(validPts, 0.22);
     };
 
     const dma50D = showDma ? buildDmaPath(slice.dma50) : "";
     const dma200D = showDma ? buildDmaPath(slice.dma200) : "";
 
-    const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const lineD = buildSmoothSvgPath(coords, 0.14);
     const areaD = `${lineD} L${coords[coords.length - 1].x.toFixed(1)},${baseY} L${coords[0].x.toFixed(1)},${baseY} Z`;
     const last = coords[coords.length - 1];
     const mid = coords[Math.floor(coords.length / 2)];
@@ -851,18 +876,11 @@
     const curLabelPos = Math.max(10, Math.min(90, curPos));
     const isBelow = m.trailingPe <= pe.median;
     const spanWord = getPeSpanShort(pe);
-    const diffPct = m.peVsMedianPct ?? 0;
-    const verdict = diffPct <= -10
-      ? { label: "Cheap", cls: "is-cheap" }
-      : diffPct >= 10
-        ? { label: "Expensive", cls: "is-expensive" }
-        : { label: "Fair", cls: "is-fair" };
 
     return `
-      <div class="pe-gauge" aria-label="${spanWord} P/E range: current ${m.trailingPe.toFixed(1)}x versus low ${pe.low}x, median ${pe.median}x, high ${pe.high}x (${verdict.label})">
+      <div class="pe-gauge" aria-label="${spanWord} P/E range: current ${m.trailingPe.toFixed(1)}x versus low ${pe.low}x, median ${pe.median}x, high ${pe.high}x">
         <div class="pe-gauge-head">
           <span class="pe-gauge-title">${spanWord} P/E range</span>
-          <span class="pe-verdict-pill ${verdict.cls}">${verdict.label}</span>
         </div>
         <div class="pe-gauge-cur-lane">
           <span class="pe-cur-val ${isBelow ? "is-below" : "is-above"}" style="left:${curLabelPos.toFixed(1)}%;">${m.trailingPe.toFixed(1)}×</span>
@@ -1934,7 +1952,7 @@
   function getActiveFilterTags() {
     const tags = [];
     if (state.minGrowth !== "") tags.push({ key: "minGrowth", label: `Guide ≥ ${state.minGrowth}%` });
-    if (state.min3yReturn !== "") tags.push({ key: "min3yReturn", label: `3Y ret. ≥ ${state.min3yReturn}%` });
+    if (state.min1yReturn !== "") tags.push({ key: "min1yReturn", label: `1Y ret. ≥ ${state.min1yReturn}%` });
     if (state.maxPe !== "") tags.push({ key: "maxPe", label: `TTM P/E ≤ ${state.maxPe}×` });
     if (state.maxFwdPe !== "") tags.push({ key: "maxFwdPe", label: `Fwd P/E ≤ ${state.maxFwdPe}×` });
     if (state.maxPeg !== "") tags.push({ key: "maxPeg", label: `3Y PEG ≤ ${state.maxPeg}` });
@@ -1960,7 +1978,7 @@
 
   function resetAllFilters() {
     state.minGrowth = "";
-    state.min3yReturn = "";
+    state.min1yReturn = "";
     state.maxPe = "";
     state.maxFwdPe = "";
     state.maxPeg = "";
@@ -1994,9 +2012,9 @@
     if (minG !== null && Number.isFinite(minG)) {
       list = list.filter((item) => item.stock.guidance.sortGrowthPct !== null && item.stock.guidance.sortGrowthPct >= minG);
     }
-    const min3y = state.min3yReturn !== "" ? Number(state.min3yReturn) : null;
-    if (min3y !== null && Number.isFinite(min3y)) {
-      list = list.filter((item) => item.scores.fy29Cagr !== null && item.scores.fy29Cagr >= min3y);
+    const min1y = state.min1yReturn !== "" ? Number(state.min1yReturn) : null;
+    if (min1y !== null && Number.isFinite(min1y)) {
+      list = list.filter((item) => item.scores.fy27ReturnPct !== null && item.scores.fy27ReturnPct >= min1y);
     }
     const maxP = state.maxPe !== "" ? Number(state.maxPe) : null;
     if (maxP !== null && Number.isFinite(maxP)) {
@@ -2139,7 +2157,9 @@
     const activeTags = getActiveFilterTags();
     const sectors = [...new Set(STOCKS.map((s) => s.sector))];
 
-    // Dynamic columns activated when user enables the matching filter
+    // Optional / filter-activated columns
+    const showScoresCols = Boolean(state.screenerShowScores);
+    const show1yRetCol = Boolean(state.screenerShow1yReturn || state.min1yReturn !== "");
     const showMedianCol = Boolean(state.onlyBelowMed);
     const showRoeCol = state.minRoe !== "";
     const showRoceCol = state.minRoce !== "";
@@ -2157,6 +2177,20 @@
 
         ${!isTrack ? `
           <div class="screener-toolbar-right">
+            <button
+              type="button"
+              id="toggle-screener-1yret"
+              class="scr-col-toggle ${show1yRetCol ? "is-active" : ""}"
+              aria-pressed="${show1yRetCol}"
+              title="Show or hide 1Y forecast return column"
+            >${show1yRetCol ? "✓" : "+"} 1Y return</button>
+            <button
+              type="button"
+              id="toggle-screener-scores"
+              class="scr-col-toggle ${showScoresCols ? "is-active" : ""}"
+              aria-pressed="${showScoresCols}"
+              title="Show or hide Momentum, Quality, and Value score columns"
+            >${showScoresCols ? "✓" : "+"} Scores</button>
             <button
               type="button"
               id="toggle-filters-btn"
@@ -2182,11 +2216,11 @@
             </div>
 
             <div class="filter-group">
-              <label class="filter-group-label" for="min-3y-return-input">Min. 3Y forecast return (% /yr)</label>
+              <label class="filter-group-label" for="min-1y-return-input">Min. 1Y forecast return (%) <span class="fp-col-hint">+ col</span></label>
               <div class="filter-control-row">
-                <input id="min-3y-return-input" type="number" class="filter-input" placeholder="Any" value="${escapeHtml(state.min3yReturn)}">
+                <input id="min-1y-return-input" type="number" class="filter-input" placeholder="Any" value="${escapeHtml(state.min1yReturn)}">
                 <div class="filter-presets">
-                  ${[15, 25, 40].map((v) => `<button type="button" class="fp-chip ${String(state.min3yReturn) === String(v) ? "is-active" : ""}" data-preset-field="min3yReturn" data-preset-val="${v}">${v}%+</button>`).join("")}
+                  ${[10, 20, 35].map((v) => `<button type="button" class="fp-chip ${String(state.min1yReturn) === String(v) ? "is-active" : ""}" data-preset-field="min1yReturn" data-preset-val="${v}">${v}%+</button>`).join("")}
                 </div>
               </div>
             </div>
@@ -2319,12 +2353,11 @@
                   <tr>
                     ${renderSortTh("name", "Company", false)}
                     ${renderSortTh("guidance", "Rev. guide", true)}
-                    ${renderSortTh("ret1y", "1Y ret.", true, "Plain total return to FY27E (Mar 2027) using guided revenue and margins at today's P/E. Shown as total return (not annualized) since FY27E is under 1 year away.")}
-                    ${renderSortTh("ret3y", "3Y ret.", true, "Annualized yearly return (CAGR) to FY29E (Mar 2029) using guided revenue and margins at today's P/E. Open Forecast to stress-test lower P/E or half growth.")}
+                    ${show1yRetCol ? renderSortTh("ret1y", "1Y ret.", true, "Plain total return to FY27E (Mar 2027) using guided revenue and margins at today's P/E. Not annualized since FY27E is under 1 year away.") : ""}
                     ${renderSortTh("orderbook", "Order book", false)}
-                    ${renderSortTh("momentum", "Momentum", true)}
-                    ${renderSortTh("quality", "Quality", true)}
-                    ${renderSortTh("value", "Value", true)}
+                    ${showScoresCols ? renderSortTh("momentum", "Momentum", true) : ""}
+                    ${showScoresCols ? renderSortTh("quality", "Quality", true) : ""}
+                    ${showScoresCols ? renderSortTh("value", "Value", true) : ""}
                     ${renderSortTh("reliability", "Reliability", true)}
                     ${renderSortTh("congrats", "Congrats", true, "Exact uncapped count of how many times analysts said 'congratulations' to management in the latest earnings call. 5+ signals an unusually strong quarter.")}
                     ${renderSortTh("pe", "TTM P/E", true)}
@@ -2358,28 +2391,27 @@
                         <td class="is-num">
                           <strong class="mono rev-guide-num">${escapeHtml(formatGuidanceMidpoint(stock))}</strong>
                         </td>
-                        <td class="is-num">
-                          ${scores.fy27ReturnPct !== null
-                            ? `<strong class="screener-ret-val ${scores.fy27ReturnPct >= 0 ? "cagr-up" : "cagr-down"}">${formatCagrDisplay(scores.fy27ReturnPct, false).text}</strong>`
-                            : `<span class="ob-na">—</span>`}
-                        </td>
-                        <td class="is-num">
-                          ${scores.fy29Cagr !== null
-                            ? `<strong class="screener-ret-val ${scores.fy29Cagr >= 0 ? "cagr-up" : "cagr-down"}">${formatCagrDisplay(scores.fy29Cagr, true).text}</strong><span class="screener-ret-unit">/yr</span>`
-                            : `<span class="ob-na">—</span>`}
-                        </td>
+                        ${show1yRetCol ? `
+                          <td class="is-num">
+                            ${scores.fy27ReturnPct !== null
+                              ? `<strong class="screener-ret-val ${scores.fy27ReturnPct >= 0 ? "cagr-up" : "cagr-down"}">${formatCagrDisplay(scores.fy27ReturnPct, false).text}</strong>`
+                              : `<span class="ob-na">—</span>`}
+                          </td>
+                        ` : ""}
                         <td>
                           ${renderOrderBookCell(stock, m)}
                         </td>
-                        <td class="is-num">
-                          <span class="score-col-pill ${scores.momentum >= 70 ? "is-good" : scores.momentum >= 45 ? "is-mid" : "is-low"}">${scores.momentum}</span>
-                        </td>
-                        <td class="is-num">
-                          <span class="score-col-pill ${scores.quality >= 70 ? "is-good" : scores.quality >= 45 ? "is-mid" : "is-low"}">${scores.quality}</span>
-                        </td>
-                        <td class="is-num">
-                          <span class="score-col-pill ${scores.value >= 70 ? "is-good" : scores.value >= 45 ? "is-mid" : "is-low"}">${scores.value}</span>
-                        </td>
+                        ${showScoresCols ? `
+                          <td class="is-num">
+                            <span class="score-col-pill ${scores.momentum >= 70 ? "is-good" : scores.momentum >= 45 ? "is-mid" : "is-low"}">${scores.momentum}</span>
+                          </td>
+                          <td class="is-num">
+                            <span class="score-col-pill ${scores.quality >= 70 ? "is-good" : scores.quality >= 45 ? "is-mid" : "is-low"}">${scores.quality}</span>
+                          </td>
+                          <td class="is-num">
+                            <span class="score-col-pill ${scores.value >= 70 ? "is-good" : scores.value >= 45 ? "is-mid" : "is-low"}">${scores.value}</span>
+                          </td>
+                        ` : ""}
                         <td class="is-num">
                           <span class="pill ${relCls} mono">${rel}/100</span>
                         </td>
@@ -2448,30 +2480,36 @@
                       <span class="cell-stat-label">Rev. guide</span>
                       <span class="cell-stat-val">${escapeHtml(formatGuidanceMidpoint(stock))}</span>
                     </div>
-                    <div>
-                      <span class="cell-stat-label">1Y · 3Y ret.</span>
-                      <span class="cell-stat-val">
-                        <span class="${scores.fy27ReturnPct !== null && scores.fy27ReturnPct >= 0 ? "cagr-up" : "cagr-down"}">${scores.fy27ReturnPct !== null ? formatCagrDisplay(scores.fy27ReturnPct, false).text : "—"}</span>
-                        <span style="color:var(--ink-muted);margin:0 2px;">·</span>
-                        <span class="${scores.fy29Cagr !== null && scores.fy29Cagr >= 0 ? "cagr-up" : "cagr-down"}">${scores.fy29Cagr !== null ? formatCagrDisplay(scores.fy29Cagr, true).text : "—"}/yr</span>
-                      </span>
-                    </div>
+                    ${show1yRetCol ? `
+                      <div>
+                        <span class="cell-stat-label">1Y ret. (FY27E)</span>
+                        <span class="cell-stat-val ${scores.fy27ReturnPct !== null && scores.fy27ReturnPct >= 0 ? "cagr-up" : "cagr-down"}">${scores.fy27ReturnPct !== null ? formatCagrDisplay(scores.fy27ReturnPct, false).text : "—"}</span>
+                      </div>
+                    ` : `
+                      <div>
+                        <span class="cell-stat-label">Order book</span>
+                        <span class="cell-stat-val">${escapeHtml(obTxt === "NA" ? "NA" : `${m.orderBookCoverage.toFixed(1)}× TTM`)}</span>
+                      </div>
+                    `}
                     <div>
                       <span class="cell-stat-label">TTM → Fwd P/E</span>
                       <span class="cell-stat-val">${m.trailingPe.toFixed(0)}× → ${scores.forwardPe !== null ? `${scores.forwardPe.toFixed(0)}×` : "—"}</span>
                     </div>
                     <div>
-                      <span class="cell-stat-label">Order book · PEG</span>
-                      <span class="cell-stat-val">${escapeHtml(obTxt === "NA" ? "NA" : `${m.orderBookCoverage.toFixed(1)}×`)} · ${scores.peg.toFixed(2)}</span>
+                      <span class="cell-stat-label">3Y PEG · Rel.</span>
+                      <span class="cell-stat-val">${scores.peg.toFixed(2)} · ${stock.guidanceHistory.reliabilityScore}/100</span>
                     </div>
                   </div>
-                  <div class="mini-scores-strip">
-                    ${renderMiniScorePill("M", scores.momentum)}
-                    ${renderMiniScorePill("Q", scores.quality)}
-                    ${renderMiniScorePill("V", scores.value)}
-                    <span class="mscore-rel">Rel ${stock.guidanceHistory.reliabilityScore}</span>
-                    ${stock.concallIndex && stock.concallIndex.congrats !== undefined ? `<a class="mscore-concall ${stock.concallIndex.congrats >= 5 ? "is-good" : stock.concallIndex.congrats >= 2 ? "is-mid" : "is-low"}" href="#stock/${stock.slug}?concall=1">Congrats ${stock.concallIndex.congrats}</a>` : ""}
-                  </div>
+                  ${showScoresCols || (stock.concallIndex && stock.concallIndex.congrats !== undefined) ? `
+                    <div class="mini-scores-strip">
+                      ${showScoresCols ? `
+                        ${renderMiniScorePill("M", scores.momentum)}
+                        ${renderMiniScorePill("Q", scores.quality)}
+                        ${renderMiniScorePill("V", scores.value)}
+                      ` : ""}
+                      ${stock.concallIndex && stock.concallIndex.congrats !== undefined ? `<a class="mscore-concall ${stock.concallIndex.congrats >= 5 ? "is-good" : stock.concallIndex.congrats >= 2 ? "is-mid" : "is-low"}" href="#stock/${stock.slug}?concall=1">Congrats ${stock.concallIndex.congrats}</a>` : ""}
+                    </div>
+                  ` : ""}
                   <div class="cell-actions">
                     <a class="btn btn-primary btn-sm" href="#stock/${stock.slug}?forecast=1">${ICON_SLIDERS} Forecast</a>
                     <a class="btn btn-secondary btn-sm" href="#stock/${stock.slug}">Brief</a>
@@ -2595,6 +2633,20 @@
       });
     });
 
+    const toggle1yBtn = document.getElementById("toggle-screener-1yret");
+    if (toggle1yBtn) {
+      toggle1yBtn.addEventListener("click", () => {
+        state.screenerShow1yReturn = !state.screenerShow1yReturn;
+        render();
+      });
+    }
+    const toggleScoresBtn = document.getElementById("toggle-screener-scores");
+    if (toggleScoresBtn) {
+      toggleScoresBtn.addEventListener("click", () => {
+        state.screenerShowScores = !state.screenerShowScores;
+        render();
+      });
+    }
     const toggleFiltersBtn = document.getElementById("toggle-filters-btn");
     if (toggleFiltersBtn) {
       toggleFiltersBtn.addEventListener("click", () => {
@@ -2659,7 +2711,7 @@
       });
     };
     bindNumInput("min-growth-input", "minGrowth");
-    bindNumInput("min-3y-return-input", "min3yReturn");
+    bindNumInput("min-1y-return-input", "min1yReturn");
     bindNumInput("max-pe-input", "maxPe");
     bindNumInput("max-fwd-pe-input", "maxFwdPe");
     bindNumInput("max-peg-input", "maxPeg");
@@ -2842,8 +2894,8 @@
         label: "Valuation (TTM P/E)",
         winners: findWinners(evals, (e) => e.peDiff, false),
         render: (e) => {
-          const cls = e.peTag === "Cheap" ? "is-cheap" : e.peTag === "Fair" ? "is-fair" : "is-expensive";
-          return `<strong class="fo-val">${e.m.trailingPe.toFixed(1)}×</strong> <span class="pe-verdict-pill ${cls}">${e.peTag}</span>`;
+          const diffStr = e.peDiff <= 0 ? `${Math.abs(e.peDiff).toFixed(0)}% below med.` : `+${e.peDiff.toFixed(0)}% vs med.`;
+          return `<strong class="fo-val">${e.m.trailingPe.toFixed(1)}×</strong><span class="fo-sub">${diffStr}</span>`;
         }
       },
       {
@@ -3156,7 +3208,7 @@
   // ---------- 4. COMPANY DETAIL & VISUAL COCKPIT ----------
   function renderPriceChartSection(stock) {
     const rangeKey = state.priceRangeBySlug[stock.slug] || "1Y";
-    const showDma = state.showDmaBySlug[stock.slug] !== false;
+    const showDma = Boolean(state.showDmaBySlug[stock.slug]);
     const ph = stock.priceHistory1Y;
     const hasDma = typeof ph.dma50 === "number" || typeof ph.dma200 === "number";
     const chartData = renderInteractivePriceChartSvg(stock, rangeKey);
@@ -3183,7 +3235,7 @@
       <div class="price-svg-wrap" id="price-svg-wrap">${chartData.svg}</div>
       <div class="price-chart-foot">
         <span>52W Low ₹${formatInr(stock.fundamentals.low52W)}</span>
-        ${hasDma ? `
+        ${hasDma && showDma ? `
           <span class="dma-legend">
             ${typeof ph.dma50 === "number" ? `<span class="dma-leg-item"><span class="dma-swatch is-50"></span>50 DMA ₹${formatInr(ph.dma50, 0)}</span>` : ""}
             ${typeof ph.dma200 === "number" ? `<span class="dma-leg-item"><span class="dma-swatch is-200"></span>200 DMA ₹${formatInr(ph.dma200, 0)}</span>` : ""}
@@ -3311,11 +3363,12 @@
   function renderConcallTakeaways(stock) {
     const ci = stock.concallIndex;
     if (!ci || !ci.takeaways) return "";
-    const pos = ci.takeaways.positive || [];
-    const neg = ci.takeaways.negative || [];
-    const neu = ci.takeaways.neutral || [];
-    const maxRows = Math.max(pos.length, neg.length, neu.length);
-    const toneKey = String(ci.tone || "neutral").toLowerCase();
+    const cols = [
+      { key: "pos", label: "Positive", items: ci.takeaways.positive || [] },
+      { key: "neg", label: "Negative", items: ci.takeaways.negative || [] },
+      { key: "neu", label: "Neutral", items: ci.takeaways.neutral || [] }
+    ].filter((c) => c.items.length > 0);
+    if (cols.length === 0) return "";
 
     return `
       <section id="concall-section" class="panel-card concall-card" aria-label="Latest earnings call takeaways">
@@ -3342,40 +3395,15 @@
           </div>
         </div>
 
-        <div class="concall-table-wrap">
-          <table class="concall-table">
-            <thead>
-              <tr>
-                <th class="cc-th-pos"><span class="cc-dot cc-dot-pos" aria-hidden="true"></span>Positive</th>
-                <th class="cc-th-neg"><span class="cc-dot cc-dot-neg" aria-hidden="true"></span>Negative</th>
-                <th class="cc-th-neu"><span class="cc-dot cc-dot-neu" aria-hidden="true"></span>Neutral</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${Array.from({ length: maxRows }, (_, i) => `
-                <tr>
-                  <td class="cc-td-pos">${pos[i] ? escapeHtml(pos[i]) : "—"}</td>
-                  <td class="cc-td-neg">${neg[i] ? escapeHtml(neg[i]) : "—"}</td>
-                  <td class="cc-td-neu">${neu[i] ? escapeHtml(neu[i]) : "—"}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-
-        <div class="concall-mobile-groups">
-          <div class="cc-m-group">
-            <div class="cc-m-head cc-th-pos"><span class="cc-dot cc-dot-pos" aria-hidden="true"></span>Positive</div>
-            <ul class="cc-m-list">${pos.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}</ul>
-          </div>
-          <div class="cc-m-group">
-            <div class="cc-m-head cc-th-neg"><span class="cc-dot cc-dot-neg" aria-hidden="true"></span>Negative</div>
-            <ul class="cc-m-list">${neg.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}</ul>
-          </div>
-          <div class="cc-m-group">
-            <div class="cc-m-head cc-th-neu"><span class="cc-dot cc-dot-neu" aria-hidden="true"></span>Neutral</div>
-            <ul class="cc-m-list">${neu.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}</ul>
-          </div>
+        <div class="concall-cols-grid cols-${cols.length}">
+          ${cols.map((col) => `
+            <div class="cc-col cc-col-${col.key}">
+              <div class="cc-col-head cc-th-${col.key}"><span class="cc-dot cc-dot-${col.key}" aria-hidden="true"></span>${col.label}</div>
+              <ul class="cc-col-list">
+                ${col.items.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}
+              </ul>
+            </div>
+          `).join("")}
         </div>
       </section>
     `;
@@ -3427,8 +3455,8 @@
     const m = computeDerivedMetrics(stock);
     const scores = computeStockScores(stock, m);
     const activeFc = calculateForecast(stock, getForecastModel(stock));
-    const fy29Col = activeFc[2];
-    const fy29Mult = stock.price > 0 && fy29Col.impliedPrice > 0 ? roundTo(fy29Col.impliedPrice / stock.price, 1) : null;
+    const fy27Col = activeFc[0];
+    const fy27Mult = stock.price > 0 && fy27Col.impliedPrice > 0 ? roundTo(fy27Col.impliedPrice / stock.price, 1) : null;
     const isSaved = state.savedSlugs.includes(stock.slug);
     const isForecastOpen = Boolean(state.forecastOpenBySlug[stock.slug]);
     const showFormula = Boolean(state.showFormulaBySlug[stock.slug]);
@@ -3507,9 +3535,9 @@
           `}
         </div>
         <div class="guide-tile tile-return">
-          <span class="guide-tile-label">3Y return forecast</span>
-          <span class="guide-tile-val ${fy29Col.priceCagr >= 0 ? "val-up" : "val-down"}" id="top-fy29-cagr">${fy29Col.priceCagr !== null ? formatCagrDisplay(fy29Col.priceCagr).text : "—"} <span class="val-unit">CAGR</span></span>
-          <span class="guide-tile-sub is-strong" id="top-fy29-mult">${fy29Mult !== null ? `${fy29Mult.toFixed(1)}× by FY29 (₹${formatInr(fy29Col.impliedPrice, 0)})` : ""}</span>
+          <span class="guide-tile-label">1Y return forecast</span>
+          <span class="guide-tile-val ${fy27Col.priceCagr >= 0 ? "val-up" : "val-down"}" id="top-fy27-return">${fy27Col.priceCagr !== null ? formatCagrDisplay(fy27Col.priceCagr, fy27Col.isAnnualized).text : "—"} <span class="val-unit">${fy27Col.isAnnualized ? "/yr" : "total"}</span></span>
+          <span class="guide-tile-sub is-strong" id="top-fy27-mult">${fy27Mult !== null ? `${fy27Mult.toFixed(1)}× by FY27 (₹${formatInr(fy27Col.impliedPrice, 0)})` : ""}</span>
         </div>
         <div class="guide-tile tile-ind-g">
           <span class="guide-tile-label">Industry rev. CAGR (3–5Y)</span>
@@ -4112,16 +4140,16 @@
         unitEl.classList.toggle("is-total", !col.isAnnualized);
       }
 
-      if (idx === 2) {
-        const topCagr = document.getElementById("top-fy29-cagr");
-        if (topCagr) {
-          topCagr.innerHTML = `${c.text} <span class="val-unit">CAGR</span>`;
-          topCagr.classList.remove("val-up", "val-down");
-          topCagr.classList.add(col.priceCagr >= 0 ? "val-up" : "val-down");
+      if (idx === 0) {
+        const topRet = document.getElementById("top-fy27-return");
+        if (topRet) {
+          topRet.innerHTML = `${c.text} <span class="val-unit">${col.isAnnualized ? "/yr" : "total"}</span>`;
+          topRet.classList.remove("val-up", "val-down");
+          topRet.classList.add(col.priceCagr >= 0 ? "val-up" : "val-down");
         }
-        const topMult = document.getElementById("top-fy29-mult");
+        const topMult = document.getElementById("top-fy27-mult");
         if (topMult && stock.price > 0) {
-          topMult.textContent = `${roundTo(col.impliedPrice / stock.price, 1).toFixed(1)}× by FY29 (₹${formatInr(col.impliedPrice, 0)})`;
+          topMult.textContent = `${roundTo(col.impliedPrice / stock.price, 1).toFixed(1)}× by FY27 (₹${formatInr(col.impliedPrice, 0)})`;
         }
       }
 
@@ -4262,7 +4290,7 @@
     const dmaBtn = document.getElementById("toggle-dma-btn");
     if (dmaBtn) {
       dmaBtn.addEventListener("click", () => {
-        const cur = state.showDmaBySlug[stock.slug] !== false;
+        const cur = Boolean(state.showDmaBySlug[stock.slug]);
         state.showDmaBySlug[stock.slug] = !cur;
         const body = document.getElementById("price-chart-body");
         if (body) {

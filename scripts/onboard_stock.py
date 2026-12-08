@@ -172,8 +172,8 @@ def fetch_yahoo_1y(ticker: str) -> Dict[str, Any]:
     roc_12m = round(((price - base_12m) / base_12m) * 100, 2) if base_12m > 0 else 0.0
     roc_6m = round(((price - base_6m) / base_6m) * 100, 2) if base_6m > 0 else 0.0
 
-    # Sample 25 evenly spaced points across 1Y along with their exact 50/200 DMA
-    target = 25
+    # Sample 120 evenly spaced daily points across 1Y along with their exact 50/200 DMA
+    target = 120
     if len(one_y_indices) <= target:
         picked = one_y_indices
     else:
