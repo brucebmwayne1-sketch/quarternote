@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "provider": "yahoo+screener",
-  "updatedAt": "2026-12-08T18:10:30+05:30",
+  "updatedAt": "2026-12-09T17:43:45+05:30",
   "snapshotDate": "2026-12-08",
   "snapshotDateLabel": "8 Dec 2026",
   "syncedCount": 0,
@@ -753,7 +753,7 @@
         "fiiPct": 22.66,
         "diiPct": 29.21
       },
-      "marketCapCr": 22087,
+      "marketCapCr": 21905,
       "peHistory": {
         "median": 41.4,
         "low": 19.2,
@@ -1509,7 +1509,7 @@
         "fiiPct": 20.87,
         "diiPct": 27.09
       },
-      "marketCapCr": 21615,
+      "marketCapCr": 21843,
       "peHistory": {
         "median": 93.9,
         "low": 52.8,
@@ -2265,7 +2265,7 @@
         "fiiPct": 3.93,
         "diiPct": 1.42
       },
-      "marketCapCr": 6487,
+      "marketCapCr": 6358,
       "peHistory": {
         "median": 53.3,
         "low": 35.5,
@@ -3021,7 +3021,7 @@
         "fiiPct": 6.78,
         "diiPct": 16.12
       },
-      "marketCapCr": 55398,
+      "marketCapCr": 55561,
       "peHistory": {
         "median": 94.8,
         "low": 69.6,
@@ -3777,7 +3777,7 @@
         "fiiPct": 9.52,
         "diiPct": 14.47
       },
-      "marketCapCr": 32147,
+      "marketCapCr": 31967,
       "peHistory": {
         "median": 71.3,
         "low": 48.7,
@@ -4533,7 +4533,7 @@
         "fiiPct": 11.13,
         "diiPct": 21.82
       },
-      "marketCapCr": 14855,
+      "marketCapCr": 14512,
       "peHistory": {
         "median": 86.5,
         "low": 47.8,
@@ -5289,7 +5289,7 @@
         "fiiPct": 6.08,
         "diiPct": 12.47
       },
-      "marketCapCr": 18428,
+      "marketCapCr": 18238,
       "peHistory": {
         "median": 117.5,
         "low": 50.6,
@@ -8313,7 +8313,7 @@
         "fiiPct": 9.01,
         "diiPct": 13.57
       },
-      "marketCapCr": 964076,
+      "marketCapCr": 974534,
       "peHistory": {
         "median": 28.9,
         "low": 13.9,
