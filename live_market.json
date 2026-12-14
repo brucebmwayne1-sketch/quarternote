@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "provider": "yahoo+screener",
-  "updatedAt": "2026-12-11T17:33:14+05:30",
+  "updatedAt": "2026-12-14T17:50:56+05:30",
   "snapshotDate": "2026-12-08",
   "snapshotDateLabel": "8 Dec 2026",
   "syncedCount": 0,
@@ -753,7 +753,7 @@
         "fiiPct": 22.66,
         "diiPct": 29.21
       },
-      "marketCapCr": 21037,
+      "marketCapCr": 20267,
       "peHistory": {
         "median": 41.4,
         "low": 19.2,
@@ -1509,9 +1509,9 @@
         "fiiPct": 20.87,
         "diiPct": 27.09
       },
-      "marketCapCr": 21896,
+      "marketCapCr": 21649,
       "peHistory": {
-        "median": 93.5,
+        "median": 93.9,
         "low": 52.8,
         "lowDate": "Mar 2023",
         "high": 496.2,
@@ -2265,7 +2265,7 @@
         "fiiPct": 3.93,
         "diiPct": 1.42
       },
-      "marketCapCr": 6212,
+      "marketCapCr": 6061,
       "peHistory": {
         "median": 53.3,
         "low": 35.5,
@@ -3021,7 +3021,7 @@
         "fiiPct": 6.78,
         "diiPct": 16.12
       },
-      "marketCapCr": 52864,
+      "marketCapCr": 54100,
       "peHistory": {
         "median": 94.8,
         "low": 69.6,
@@ -3777,7 +3777,7 @@
         "fiiPct": 9.52,
         "diiPct": 14.47
       },
-      "marketCapCr": 31576,
+      "marketCapCr": 32010,
       "peHistory": {
         "median": 71.3,
         "low": 48.7,
@@ -4533,7 +4533,7 @@
         "fiiPct": 11.13,
         "diiPct": 21.82
       },
-      "marketCapCr": 14185,
+      "marketCapCr": 14700,
       "peHistory": {
         "median": 86.5,
         "low": 47.8,
@@ -5289,9 +5289,9 @@
         "fiiPct": 6.08,
         "diiPct": 12.47
       },
-      "marketCapCr": 18127,
+      "marketCapCr": 17868,
       "peHistory": {
-        "median": 117.5,
+        "median": 117.3,
         "low": 50.6,
         "lowDate": "Jun 2026",
         "high": 203.4,
@@ -8313,7 +8313,7 @@
         "fiiPct": 9.01,
         "diiPct": 13.57
       },
-      "marketCapCr": 957563,
+      "marketCapCr": 945949,
       "peHistory": {
         "median": 28.9,
         "low": 13.9,
