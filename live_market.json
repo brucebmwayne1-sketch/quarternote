@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "provider": "yahoo+screener",
-  "updatedAt": "2026-12-14T17:50:56+05:30",
+  "updatedAt": "2026-12-15T17:37:38+05:30",
   "snapshotDate": "2026-12-08",
   "snapshotDateLabel": "8 Dec 2026",
   "syncedCount": 0,
@@ -753,7 +753,7 @@
         "fiiPct": 22.66,
         "diiPct": 29.21
       },
-      "marketCapCr": 20267,
+      "marketCapCr": 19841,
       "peHistory": {
         "median": 41.4,
         "low": 19.2,
@@ -1509,7 +1509,7 @@
         "fiiPct": 20.87,
         "diiPct": 27.09
       },
-      "marketCapCr": 21649,
+      "marketCapCr": 21367,
       "peHistory": {
         "median": 93.9,
         "low": 52.8,
@@ -2265,7 +2265,7 @@
         "fiiPct": 3.93,
         "diiPct": 1.42
       },
-      "marketCapCr": 6061,
+      "marketCapCr": 6133,
       "peHistory": {
         "median": 53.3,
         "low": 35.5,
@@ -3021,7 +3021,7 @@
         "fiiPct": 6.78,
         "diiPct": 16.12
       },
-      "marketCapCr": 54100,
+      "marketCapCr": 54321,
       "peHistory": {
         "median": 94.8,
         "low": 69.6,
@@ -3777,7 +3777,7 @@
         "fiiPct": 9.52,
         "diiPct": 14.47
       },
-      "marketCapCr": 32010,
+      "marketCapCr": 31023,
       "peHistory": {
         "median": 71.3,
         "low": 48.7,
@@ -4533,7 +4533,7 @@
         "fiiPct": 11.13,
         "diiPct": 21.82
       },
-      "marketCapCr": 14700,
+      "marketCapCr": 14263,
       "peHistory": {
         "median": 86.5,
         "low": 47.8,
@@ -5289,7 +5289,7 @@
         "fiiPct": 6.08,
         "diiPct": 12.47
       },
-      "marketCapCr": 17868,
+      "marketCapCr": 17626,
       "peHistory": {
         "median": 117.3,
         "low": 50.6,
@@ -7557,7 +7557,7 @@
         "fiiPct": 18.06,
         "diiPct": 7.91
       },
-      "marketCapCr": 112279,
+      "marketCapCr": 112400,
       "peHistory": {
         "median": 45.7,
         "low": 33.6,
@@ -13514,8 +13514,24 @@
       },
       "fundamentals": {
         "high52W": 765,
-        "low52W": 281
-      }
+        "low52W": 281,
+        "rocePct": 16.5,
+        "roePct": 11.4,
+        "debtToEquity": 1.04,
+        "promoterPct": 50.1,
+        "promoter1YChange": 0.0,
+        "fiiPct": 8.69,
+        "diiPct": 20.77
+      },
+      "marketCapCr": 7930,
+      "peHistory": {
+        "median": 40.4,
+        "low": 14.5,
+        "lowDate": "Oct 2026",
+        "high": 94.1,
+        "highDate": "Oct 2023"
+      },
+      "concallCount": 70
     }
   }
 }
