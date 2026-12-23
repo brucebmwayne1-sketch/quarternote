@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "provider": "yahoo+screener",
-  "updatedAt": "2026-12-22T16:51:53+05:30",
+  "updatedAt": "2026-12-23T16:52:28+05:30",
   "snapshotDate": "2026-12-08",
   "snapshotDateLabel": "8 Dec 2026",
   "syncedCount": 0,
@@ -753,7 +753,7 @@
         "fiiPct": 22.66,
         "diiPct": 29.21
       },
-      "marketCapCr": 19641,
+      "marketCapCr": 20417,
       "peHistory": {
         "median": 41.4,
         "low": 19.2,
@@ -1509,7 +1509,7 @@
         "fiiPct": 20.87,
         "diiPct": 27.09
       },
-      "marketCapCr": 22550,
+      "marketCapCr": 22701,
       "peHistory": {
         "median": 93.3,
         "low": 52.8,
@@ -2265,7 +2265,7 @@
         "fiiPct": 3.93,
         "diiPct": 1.42
       },
-      "marketCapCr": 6678,
+      "marketCapCr": 6644,
       "peHistory": {
         "median": 54.0,
         "low": 35.5,
@@ -3021,7 +3021,7 @@
         "fiiPct": 6.78,
         "diiPct": 16.12
       },
-      "marketCapCr": 51489,
+      "marketCapCr": 54394,
       "peHistory": {
         "median": 94.7,
         "low": 69.6,
@@ -3777,7 +3777,7 @@
         "fiiPct": 9.52,
         "diiPct": 14.47
       },
-      "marketCapCr": 32592,
+      "marketCapCr": 32743,
       "peHistory": {
         "median": 71.3,
         "low": 48.7,
@@ -4533,7 +4533,7 @@
         "fiiPct": 11.13,
         "diiPct": 21.82
       },
-      "marketCapCr": 15700,
+      "marketCapCr": 16161,
       "peHistory": {
         "median": 86.5,
         "low": 47.8,
@@ -5289,7 +5289,7 @@
         "fiiPct": 6.08,
         "diiPct": 12.47
       },
-      "marketCapCr": 17397,
+      "marketCapCr": 18110,
       "peHistory": {
         "median": 111.1,
         "low": 50.6,
@@ -7557,7 +7557,7 @@
         "fiiPct": 18.06,
         "diiPct": 7.91
       },
-      "marketCapCr": 111740,
+      "marketCapCr": 107682,
       "peHistory": {
         "median": 45.7,
         "low": 33.6,
@@ -13523,7 +13523,7 @@
         "fiiPct": 8.69,
         "diiPct": 20.77
       },
-      "marketCapCr": 8186,
+      "marketCapCr": 8367,
       "peHistory": {
         "median": 40.4,
         "low": 14.5,
