@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "provider": "yahoo+screener",
-  "updatedAt": "2026-12-23T16:52:28+05:30",
+  "updatedAt": "2026-12-24T16:56:40+05:30",
   "snapshotDate": "2026-12-08",
   "snapshotDateLabel": "8 Dec 2026",
   "syncedCount": 0,
@@ -753,7 +753,7 @@
         "fiiPct": 22.66,
         "diiPct": 29.21
       },
-      "marketCapCr": 20417,
+      "marketCapCr": 19986,
       "peHistory": {
         "median": 41.4,
         "low": 19.2,
@@ -1509,9 +1509,9 @@
         "fiiPct": 20.87,
         "diiPct": 27.09
       },
-      "marketCapCr": 22701,
+      "marketCapCr": 22659,
       "peHistory": {
-        "median": 93.3,
+        "median": 92.8,
         "low": 52.8,
         "lowDate": "Mar 2023",
         "high": 300.9,
@@ -2265,7 +2265,7 @@
         "fiiPct": 3.93,
         "diiPct": 1.42
       },
-      "marketCapCr": 6644,
+      "marketCapCr": 7028,
       "peHistory": {
         "median": 54.0,
         "low": 35.5,
@@ -3021,7 +3021,7 @@
         "fiiPct": 6.78,
         "diiPct": 16.12
       },
-      "marketCapCr": 54394,
+      "marketCapCr": 53901,
       "peHistory": {
         "median": 94.7,
         "low": 69.6,
@@ -3777,7 +3777,7 @@
         "fiiPct": 9.52,
         "diiPct": 14.47
       },
-      "marketCapCr": 32743,
+      "marketCapCr": 32453,
       "peHistory": {
         "median": 71.3,
         "low": 48.7,
@@ -4533,7 +4533,7 @@
         "fiiPct": 11.13,
         "diiPct": 21.82
       },
-      "marketCapCr": 16161,
+      "marketCapCr": 15892,
       "peHistory": {
         "median": 86.5,
         "low": 47.8,
@@ -5289,7 +5289,7 @@
         "fiiPct": 6.08,
         "diiPct": 12.47
       },
-      "marketCapCr": 18110,
+      "marketCapCr": 18211,
       "peHistory": {
         "median": 111.1,
         "low": 50.6,
@@ -8313,9 +8313,9 @@
         "fiiPct": 9.01,
         "diiPct": 13.57
       },
-      "marketCapCr": 909225,
+      "marketCapCr": 895440,
       "peHistory": {
-        "median": 28.9,
+        "median": 28.8,
         "low": 13.9,
         "lowDate": "Jul 2026",
         "high": 39.0,
