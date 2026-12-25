@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "provider": "yahoo+screener",
-  "updatedAt": "2026-12-24T16:56:40+05:30",
+  "updatedAt": "2026-12-25T16:51:36+05:30",
   "snapshotDate": "2026-12-08",
   "snapshotDateLabel": "8 Dec 2026",
   "syncedCount": 0,
@@ -4528,8 +4528,8 @@
         "rocePct": 19.3,
         "roePct": 16.7,
         "debtToEquity": 0.43,
-        "promoterPct": 40.35,
-        "promoter1YChange": -4.11,
+        "promoterPct": 38.35,
+        "promoter1YChange": -6.11,
         "fiiPct": 11.13,
         "diiPct": 21.82
       },
@@ -6045,11 +6045,11 @@
         "fiiPct": 6.6,
         "diiPct": 10.76
       },
-      "marketCapCr": 17101,
+      "marketCapCr": 17117,
       "peHistory": {
-        "median": 74.2,
-        "low": 41.5,
-        "lowDate": "Jan 2026",
+        "median": 76.3,
+        "low": 44.4,
+        "lowDate": "Feb 2025",
         "high": 159.6,
         "highDate": "Sep 2022"
       },
@@ -11294,8 +11294,24 @@
       },
       "fundamentals": {
         "high52W": 1728,
-        "low52W": 980
-      }
+        "low52W": 980,
+        "rocePct": 40.0,
+        "roePct": 31.9,
+        "debtToEquity": 0.09,
+        "promoterPct": 13.9,
+        "promoter1YChange": -0.4,
+        "fiiPct": 27.44,
+        "diiPct": 42.66
+      },
+      "marketCapCr": 439747,
+      "peHistory": {
+        "median": 24.9,
+        "low": 13.0,
+        "lowDate": "Sep 2026",
+        "high": 38.0,
+        "highDate": "Dec 2021"
+      },
+      "concallCount": 41
     },
     "solar-industries": {
       "price": 20250.0,
